@@ -29,7 +29,7 @@ internal sealed class WindowsMachineInstallBroker : IMachineInstallBroker, IMach
             string receipt = Convert.ToBase64String(OfficeJson.SerializeToUtf8Bytes(expected));
             var info = new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "Broiler.Launcher.Windows.exe"))
                 { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden };
-            foreach (string arg in new[] { "--office-machine", operation, expected.ProductId, directory, archive, receipt }) info.ArgumentList.Add(arg);
+            foreach (string arg in new[] { "--suite-machine", operation, expected.ProductId, directory, archive, receipt }) info.ArgumentList.Add(arg);
             progress?.Report(new("Awaiting Windows administrator approval", null, false));
             using var process = Process.Start(info);
             if (process is null) return new(false, "Administrator update helper could not start.");
@@ -52,7 +52,7 @@ internal sealed class WindowsMachineInstallBroker : IMachineInstallBroker, IMach
             if (!File.Exists(executable)) return new(false, "The Windows launcher apphost is required for administrator installation.");
             progress?.Report(new("Awaiting Windows administrator approval", null, false));
             var info = new ProcessStartInfo(executable) { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden };
-            foreach (var value in new[] { "--office-machine", "install", productId, Path.GetFullPath(packageDirectory), package.ArchivePath }) info.ArgumentList.Add(value);
+            foreach (var value in new[] { "--suite-machine", "install", productId, Path.GetFullPath(packageDirectory), package.ArchivePath }) info.ArgumentList.Add(value);
             using var process = Process.Start(info);
             if (process is null) return new(false, "The administrator installer could not be started.");
             // Do not abandon or kill an elevated transaction after UAC acceptance. The helper
@@ -69,7 +69,7 @@ internal sealed class WindowsMachineInstallBroker : IMachineInstallBroker, IMach
     public static bool TryHandle(string[] args, out int exitCode)
     {
         exitCode = 0;
-        if (args.Length == 0 || args[0] != "--office-machine") return false;
+        if (args.Length == 0 || args[0] is not ("--suite-machine" or "--office-machine")) return false;
         try
         {
             if (RuntimeInformation.ProcessArchitecture != Architecture.X64 || args.Length is < 3 or > 6)
@@ -92,7 +92,7 @@ internal sealed class WindowsMachineInstallBroker : IMachineInstallBroker, IMach
                     if (args[3].Length > 16384) throw new InvalidDataException("Peer snapshot exceeds limits.");
                     var peers = args[3].Length == 0 ? null : OfficeJson.Deserialize<Dictionary<string, InstallReceipt?>>(Convert.FromBase64String(args[3]));
                     if (peers is not null && (peers.Count != OfficeCatalog.ProductIds.Length - 1 || OfficeCatalog.ProductIds.Where(id => id != productId).Any(id => !peers.ContainsKey(id))))
-                        throw new InvalidDataException("Peer snapshot must cover the other Office products.");
+                        throw new InvalidDataException("Peer snapshot must cover the other Broiler Platform Suite products.");
                     result = installer.Rollback(productId, InstallScope.Machine, expected, peers);
                 }
                 else
@@ -116,7 +116,7 @@ internal sealed class WindowsMachineInstallBroker : IMachineInstallBroker, IMach
                     if (!Path.IsPathFullyQualified(args[4])) throw new InvalidDataException("Archive path must be absolute.");
                     package = package with { ArchivePath = args[4] };
                 }
-                if (!File.Exists(package.ArchivePath)) throw new FileNotFoundException("Machine installation requires a complete bundled archive; download the full Office bundle first.");
+                if (!File.Exists(package.ArchivePath)) throw new FileNotFoundException("Machine installation requires a complete bundled archive; download the full Broiler Platform Suite bundle first.");
                 result = installer.InstallAsync(package, InstallScope.Machine, repair: operation == "repair").GetAwaiter().GetResult();
             }
             else if (operation == "rollback" && args.Length == 3) result = installer.Rollback(productId, InstallScope.Machine);

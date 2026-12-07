@@ -24,6 +24,7 @@ internal static class NativeLauncherSelfTest
                 startProcess: info => { start = info; return 1; });
             foreach (var app in launcher.Apps)
             {
+                if (app.GetPlatform(OperatingSystem.IsWindows()) is null) continue;
                 var package = source.Read(app.Id.ToString().ToLowerInvariant());
                 // GitHub release assets are flat; the installed bootstrap downloads
                 // them into its cache rather than shipping a local packages folder.

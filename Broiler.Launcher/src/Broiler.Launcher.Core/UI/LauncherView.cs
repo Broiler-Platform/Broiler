@@ -85,7 +85,7 @@ public sealed partial class LauncherView : UiElement
         _bossController = services.Boss;
         _releaseCatalog = services.Catalog;
         _updateService = services.Updates;
-        AccessibleName = "Broiler Launcher";
+        AccessibleName = "Broiler Platform Suite Launcher";
 
         _commands = new StandardCommandDispatcher();
         foreach (BroilerAppInfo app in _launcherService.Apps)
@@ -144,7 +144,7 @@ public sealed partial class LauncherView : UiElement
             ("office.boss.install.machine", "Install BOSS for all"), ("office.boss.install.cancel", "Cancel BOSS installation") })
             _bossMenu.Children.Add(new UiMenuItem(entry.Item1, entry.Item2) { CommandName = entry.Item1, IsEnabled = false });
         toolsMenu.Children.Add(_bossMenu);
-        toolsMenu.Children.Add(new UiMenuItem("office.updates.check", "Check for Office updates") { CommandName = "office.updates.check" });
+        toolsMenu.Children.Add(new UiMenuItem("office.updates.check", "Check for Suite updates") { CommandName = "office.updates.check" });
         toolsMenu.Children.Add(new UiMenuItem("office.updates.local", "Use local update bundle...") { CommandName = "office.updates.local" });
         toolsMenu.Children.Add(new UiMenuItem("office.updates.cancel", "Cancel current update") { CommandName = "office.updates.cancel" });
         toolsMenu.Children.Add(new UiMenuItem("office.updates.launcher", "Download newer launcher...") { CommandName = "office.updates.launcher" });
@@ -159,19 +159,19 @@ public sealed partial class LauncherView : UiElement
         }
 
         var helpMenu = new UiMenuItem("menu.help", "Help") { AccessKey = 'H' };
-        helpMenu.Children.Add(new UiMenuItem("help.about", "About Broiler Launcher") { AccessKey = 'A', CommandName = "help.about" });
+        helpMenu.Children.Add(new UiMenuItem("help.about", "About Broiler Platform Suite") { AccessKey = 'A', CommandName = "help.about" });
 
         _menu.SetItems([fileMenu, toolsMenu, helpMenu]);
         AddChild(_menu);
 
-        _titleLabel = StandardLabel.Title(OfficeBuild.IsAllInOne ? "Broiler Office" : "Broiler Launcher");
+        _titleLabel = StandardLabel.Title("Broiler Platform Suite");
         _subtitleLabel = StandardLabel.Muted(OfficeBuild.IsAllInOne
-            ? "All-in-one native workspace suite"
-            : "Unified workspace launcher for native Broiler applications");
+            ? "All-in-one native Broiler Platform Suite"
+            : "Unified launcher for Broiler Platform applications");
         if (OfficeBuild.IsDemo)
         {
-            _titleLabel.Text = "Broiler Office Demo";
-            _subtitleLabel.Text = OfficeBuild.IsBootstrapDemo ? "Unsigned demo · download and install apps for this user" : "Unsigned demo · install only the trusted local bundle";
+            _titleLabel.Text = "Broiler Platform Suite (Preview)";
+            _subtitleLabel.Text = OfficeBuild.IsBootstrapDemo ? "Bluebird preview · download and install apps for this user" : "Bluebird preview · install only the trusted local bundle";
         }
         _settingsHeaderButton = new StandardButton
         {
@@ -190,6 +190,7 @@ public sealed partial class LauncherView : UiElement
         for (int i = 0; i < appCount; i++)
         {
             BroilerAppInfo app = _launcherService.Apps[i];
+            bool platformSupported = app.GetPlatform(_launcherService.IsWindows) is not null;
             AppResolution resolution = _launcherService.ResolveApp(app);
 
             var title = StandardLabel.Subtitle(app.Title);
@@ -200,10 +201,12 @@ public sealed partial class LauncherView : UiElement
                 Font = new BFontStyle("Segoe UI", 12),
                 Foreground = BColor.FromArgb(255, 80, 90, 100),
             };
-            string statusText = resolution.IsAvailable
-                ? resolution.StatusText
-                : (resolution.StatusText ?? "Not Built");
-            var statusRole = resolution.IsAvailable
+            string statusText = !platformSupported
+                ? "Windows only (Preview 0)"
+                : resolution.IsAvailable
+                    ? resolution.StatusText
+                    : (resolution.StatusText ?? "Not Built");
+            var statusRole = platformSupported && resolution.IsAvailable
                 ? (resolution.IsCustom ? StandardLabelRole.Accent : StandardLabelRole.Success)
                 : StandardLabelRole.Muted;
             var status = new StandardLabel(statusText, statusRole)
@@ -214,7 +217,7 @@ public sealed partial class LauncherView : UiElement
             var button = new StandardSplitButton
             {
                 Text = $"Launch {app.ShortName}",
-                IsPrimaryEnabled = resolution.IsAvailable,
+                IsPrimaryEnabled = platformSupported && resolution.IsAvailable,
             };
             button.Primary.CornerRadius = 4;
             button.Trigger.CornerRadius = 4;
@@ -289,20 +292,24 @@ public sealed partial class LauncherView : UiElement
 
     public event EventHandler? SettingsRequested;
 
-    private readonly HashSet<BroilerAppId> _bootstrapAvailable = [];
+    private readonly HashSet<BroilerAppId> _downloadAvailable = [];
 
     public void RefreshApps()
     {
         for (int i = 0; i < _launcherService.Apps.Count; i++)
         {
             BroilerAppInfo app = _launcherService.Apps[i];
+            bool platformSupported = app.GetPlatform(_launcherService.IsWindows) is not null;
             AppResolution resolution = _launcherService.ResolveApp(app);
-            _cardLaunchButtons[i].IsPrimaryEnabled = (resolution.IsAvailable || (OfficeBuild.IsBootstrapDemo && _bootstrapAvailable.Contains(app.Id))) && !_updating && !_installOperations.ContainsKey(app.Id);
-            _cardLaunchButtons[i].Text = OfficeBuild.IsBootstrapDemo && !resolution.IsAvailable ? "Download & start" : $"Launch {app.ShortName}";
-            _cardStatusLabels[i].Text = resolution.IsAvailable
-                ? resolution.StatusText
-                : (resolution.StatusText ?? "Not Built");
-            _cardStatusLabels[i].Role = resolution.IsAvailable
+            bool canDownload = _downloadAvailable.Contains(app.Id);
+            _cardLaunchButtons[i].IsPrimaryEnabled = platformSupported && (resolution.IsAvailable || canDownload) && !_updating && !_installOperations.ContainsKey(app.Id);
+            _cardLaunchButtons[i].Text = platformSupported && !resolution.IsAvailable && (canDownload || OfficeBuild.IsBootstrapDemo) ? "Download & start" : $"Launch {app.ShortName}";
+            _cardStatusLabels[i].Text = !platformSupported
+                ? "Windows only (Preview 0)"
+                : resolution.IsAvailable
+                    ? resolution.StatusText
+                    : (resolution.StatusText ?? "Not Built");
+            _cardStatusLabels[i].Role = platformSupported && resolution.IsAvailable
                 ? (resolution.IsCustom ? StandardLabelRole.Accent : StandardLabelRole.Success)
                 : StandardLabelRole.Muted;
         }
@@ -416,8 +423,14 @@ public sealed partial class LauncherView : UiElement
         {
             var states = new List<(int Index, InstallScope Scope, InstallAvailability Availability)>();
             var builtInIndices = new HashSet<int>();
+            var unsupportedIndices = new HashSet<int>();
             for (int i = 0; i < _launcherService.Apps.Count; i++)
             {
+                if (_launcherService.Apps[i].GetPlatform(_launcherService.IsWindows) is null)
+                {
+                    unsupportedIndices.Add(i);
+                    continue;
+                }
                 if (_launcherService.ResolveApp(_launcherService.Apps[i]).IsBuiltIn)
                 {
                     builtInIndices.Add(i);
@@ -447,7 +460,18 @@ public sealed partial class LauncherView : UiElement
                     _cardActionItems[builtInIndex][0].Text = "Built-in";
                     _cardActionItems[builtInIndex][1].IsEnabled = false;
                     _cardActionItems[builtInIndex][1].Text = "Built-in";
-                    split.Trigger.ToolTipText = "Included in Broiler Office";
+                    split.Trigger.ToolTipText = "Included in Broiler Platform Suite";
+                    split.Menu.Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
+                }
+                foreach (int unsupportedIndex in unsupportedIndices)
+                {
+                    var split = _cardLaunchButtons[unsupportedIndex];
+                    _cardActionItems[unsupportedIndex][0].IsEnabled = false;
+                    _cardActionItems[unsupportedIndex][0].Text = "Windows only (Preview 0)";
+                    _cardActionItems[unsupportedIndex][1].IsEnabled = false;
+                    _cardActionItems[unsupportedIndex][1].Text = "Windows only (Preview 0)";
+                    split.IsPrimaryEnabled = false;
+                    split.Trigger.ToolTipText = "Broiler Mail standalone Linux builds are deferred to Preview 1.";
                     split.Menu.Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
                 }
                 foreach (var state in states)
@@ -458,14 +482,19 @@ public sealed partial class LauncherView : UiElement
                     var item = _cardActionItems[state.Index][menuIndex];
                     item.IsEnabled = state.Availability.CanInstall && !_updating && !_installOperations.ContainsKey(app.Id);
                     item.Text = state.Availability.Installation.State == InstallationState.Installed
-                        ? state.Availability.Reason : menuIndex == 0 ? "Install for user" : "Install for all";
+                        ? state.Availability.Reason
+                        : !string.IsNullOrWhiteSpace(state.Availability.Reason)
+                            ? state.Availability.Reason
+                            : (menuIndex == 0 ? "Install for user" : "Install for all");
                     if (menuIndex == 0) split.Trigger.ToolTipText = state.Availability.Reason;
-                    if (menuIndex == 0 && OfficeBuild.IsBootstrapDemo) {
-                        if (state.Availability.CanInstall) _bootstrapAvailable.Add(app.Id); else _bootstrapAvailable.Remove(app.Id);
+                    bool supportsOnlineCard = state.Availability.RequiresDownload || OfficeBuild.IsBootstrapDemo;
+                    if (menuIndex == 0 && supportsOnlineCard) {
+                        if (state.Availability.CanInstall) _downloadAvailable.Add(app.Id); else _downloadAvailable.Remove(app.Id);
                         bool present = _launcherService.ResolveApp(app).IsAvailable;
                         split.Text = present ? $"Launch {app.ShortName}" : "Download & start";
                         split.IsPrimaryEnabled = (present || state.Availability.CanInstall) && !_updating && !_installOperations.ContainsKey(app.Id);
-                        if (!present && state.Availability.CanInstall) _cardStatusLabels[state.Index].Text = "Downloads and installs for this user";
+                        if (!present && state.Availability.CanInstall)
+                            _cardStatusLabels[state.Index].Text = "Available to download & install";
                     }
                     split.Menu.Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
                 }
@@ -558,8 +587,15 @@ public sealed partial class LauncherView : UiElement
 
         BroilerAppInfo app = _launcherService.Apps[index];
         if (_installOperations.ContainsKey(app.Id)) return;
-        if (OfficeBuild.IsBootstrapDemo && !_launcherService.ResolveApp(app).IsAvailable) {
-            _ = InstallProductAsync(app.Id, InstallScope.User, startAfterInstall: true);
+        if (app.GetPlatform(_launcherService.IsWindows) is null)
+        {
+            _statusLabel.Text = $"Cannot launch {app.Title}: Windows only in Bluebird Preview 0 (Linux deferred to Preview 1).";
+            _statusLabel.Role = StandardLabelRole.Muted;
+            Invalidate(UiInvalidationKind.Render);
+            return;
+        }
+        if (!_launcherService.ResolveApp(app).IsAvailable && (OfficeBuild.IsBootstrapDemo || _downloadAvailable.Contains(app.Id))) {
+            _ = InstallProductAsync(app.Id, _launcherService.Settings.PreferredInstallScope, startAfterInstall: true);
             return;
         }
         DateTimeOffset now = DateTimeOffset.UtcNow;
@@ -593,8 +629,8 @@ public sealed partial class LauncherView : UiElement
 
         var dialog = new StandardAboutDialog
         {
-            ProductName = OfficeBuild.IsAllInOne ? "Broiler Office" : "Broiler Launcher",
-            ProductVersion = "0.1.0-preview.1",
+            ProductName = OfficeCatalog.SuiteName,
+            ProductVersion = "0.1.0-bluebird.0",
         };
         await dialog.ShowModal(OwnerWindow);
     }

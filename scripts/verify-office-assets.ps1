@@ -16,7 +16,8 @@ if ($actual.Count -ne $seen.Count -or @($actual | Where-Object { !$seen.Contains
 $manifest = Get-Content -Raw -LiteralPath (Join-Path $root 'office-release.json') | ConvertFrom-Json
 if (!$manifest.demo -or $manifest.channel -ne 'preview') { throw 'This workflow only publishes complete Office demo prereleases.' }
 $ids = (@($manifest.components.id | Sort-Object) -join ',')
-if ($ids -ne 'boss,browser,cell,launcher,plate,writer' -and $ids -ne 'boss,browser,launcher,writer' -and $ids -ne 'boss,browser,cell,launcher,writer') { throw 'This workflow only publishes complete Office demo prereleases.' }
+$allowedIds = @('boss,browser,cell,launcher,mail,plate,writer', 'browser,cell,launcher,mail,plate,writer', 'boss,browser,cell,launcher,plate,writer', 'browser,cell,launcher,plate,writer')
+if ($allowedIds -notcontains $ids) { throw 'This workflow only publishes complete Broiler Platform Suite prereleases.' }
 foreach ($component in $manifest.components) {
     if (!$seen.ContainsKey($component.asset)) { throw 'Component asset is outside the verified release asset set.' }
     $asset = Join-Path $root $component.asset

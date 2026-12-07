@@ -92,7 +92,7 @@ public sealed class ProductInstaller(OfficeInstallPaths paths, IInstallAccess ac
                 throw new InvalidDataException("The BOSS web bundle is missing.");
             var receipt = new InstallReceipt(1, item.Id, scope, item.Version, item.Rid, package.Release.Tag,
                 item.Asset, item.Sha256, item.EntryPoint, item.Invocation, Guid.NewGuid().ToString("N"), DateTimeOffset.UtcNow) { Demo = package.Release.Demo };
-            await File.WriteAllTextAsync(Path.Combine(payload, ".office-receipt.json"), OfficeJson.Serialize(receipt), cancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(payload, ".suite-receipt.json"), OfficeJson.Serialize(receipt), cancellationToken);
             access.PrepareActivation(payload);
             string destination = paths.VersionDirectory(receipt);
             OfficeInstallPaths.RejectLinks(destination);
@@ -210,7 +210,7 @@ public sealed class ProductInstaller(OfficeInstallPaths paths, IInstallAccess ac
                 string.IsNullOrEmpty(trimmed) || name.Contains('\\') || parts.Any(p => string.IsNullOrEmpty(p) || p is "." or ".." ||
                     p.EndsWith('.') || p.EndsWith(' ') || p.IndexOfAny([':', '*', '?', '"', '<', '>', '|', '\0']) >= 0 ||
                     System.Text.RegularExpressions.Regex.IsMatch(p, @"^(CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])(?:\.|$)", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) ||
-                parts.Any(p => p.StartsWith(".office-", StringComparison.OrdinalIgnoreCase)) || !names.Add(trimmed))
+                (parts.Any(p => p.StartsWith(".office-", StringComparison.OrdinalIgnoreCase) || p.StartsWith(".suite-", StringComparison.OrdinalIgnoreCase))) || !names.Add(trimmed))
                 throw new InvalidDataException("Unsafe or duplicate archive entry.");
             expanded = checked(expanded + entry.Length);
             if (expanded > MaxExpandedBytes) throw new InvalidDataException("Expanded archive exceeds limits.");

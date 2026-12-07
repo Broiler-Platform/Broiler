@@ -43,7 +43,9 @@ public sealed record BroilerAppInfo(
     }
 
     /// <summary>
-    /// Gets the standard suite of Broiler desktop applications.
+    /// Gets the standard Broiler Platform Suite of desktop applications:
+    /// Broiler Browser, Broiler Mail, Broiler Writer, Broiler Cells, and Broiler Plate.
+    /// Experimental products (Broiler Fond, Broiler Code) are intentionally excluded.
     /// </summary>
     public static IReadOnlyList<BroilerAppInfo> CreateDefaultSuite() =>
     [
@@ -67,7 +69,10 @@ public sealed record BroilerAppInfo(
                 "Broiler.Browser/src/Broiler.Browser.Windows/bin/Release-Windows/net10.0-windows/win-x64/Broiler.Browser.Windows.exe",
                 "Broiler.Browser/src/Broiler.Browser.Linux/bin/Release/net10.0/Broiler.Browser.Linux",
                 "Broiler.Browser/src/Broiler.Browser.Linux/bin/Debug/net10.0/Broiler.Browser.Linux",
+                "Broiler.Browser/src/Broiler.Browser.Linux/bin/Release-Linux/net10.0/linux-x64/Broiler.Browser.Linux",
             ]),
+
+        CreateMailAppInfo(),
 
         new BroilerAppInfo(
             Id: BroilerAppId.Writer,
@@ -75,7 +80,7 @@ public sealed record BroilerAppInfo(
             ShortName: "Writer",
             Tagline: "Word processor & documents",
             Description: "Word processor with rich text editing, pagination, format codecs, and export capabilities.",
-            Category: "Office",
+            Category: "Documents",
             BadgeText: "DOC",
             AccentColor: BColor.FromArgb(255, 63, 81, 181), // Indigo
             WindowsExeName: "Broiler.Writer.Windows.exe",
@@ -89,28 +94,33 @@ public sealed record BroilerAppInfo(
                 "Broiler.Writer/src/Broiler.Writer.Windows/bin/Release-Windows/net10.0-windows/win-x64/Broiler.Writer.Windows.exe",
                 "Broiler.Writer/src/Broiler.Writer.Linux/bin/Release/net10.0/Broiler.Writer.Linux",
                 "Broiler.Writer/src/Broiler.Writer.Linux/bin/Debug/net10.0/Broiler.Writer.Linux",
+                "Broiler.Writer/src/Broiler.Writer.Linux/bin/Release-Linux/net10.0/linux-x64/Broiler.Writer.Linux",
             ]),
 
         new BroilerAppInfo(
             Id: BroilerAppId.Cell,
-            Title: "Broiler Cell",
+            Title: "Broiler Cells",
             ShortName: "Cell",
             Tagline: "Spreadsheet & tabular data",
-            Description: "Grid-based spreadsheet editor for tabular data, rapid calculation, and CSV workflow.",
+            Description: "Grid-based spreadsheet editor for tabular data, calculations, and CSV/XLSX/ODS workflows.",
             Category: "Data",
             BadgeText: "SHEET",
             AccentColor: BColor.FromArgb(255, 46, 125, 50), // Green
             WindowsExeName: "Broiler.Cells.Windows.exe",
             WindowsDllName: "Broiler.Cells.Windows.dll",
-            LinuxBinaryName: "", // no Linux head
-            LinuxDllName: "",
+            LinuxBinaryName: "Broiler.Cells.Linux",
+            LinuxDllName: "Broiler.Cells.Linux.dll",
             RelativeProbePaths:
             [
                 "Broiler.Cells/src/Broiler.Cells.Windows/bin/Debug/net10.0-windows/Broiler.Cells.Windows.exe",
                 "Broiler.Cells/src/Broiler.Cells.Windows/bin/Release/net10.0-windows/Broiler.Cells.Windows.exe",
+                "Broiler.Cells/src/Broiler.Cells.Windows/bin/Release-Windows/net10.0-windows/win-x64/Broiler.Cells.Windows.exe",
                 "Broiler.Cells/src/Broiler.Cells.Windows/bin/Debug/net10.0-windows/Broiler.Cells.Windows.dll",
                 "Broiler.Cells/src/Broiler.Cells.Windows/bin/Release/net10.0-windows/Broiler.Cells.Windows.dll",
-            ]) { SupportsLinux = false },
+                "Broiler.Cells/src/Broiler.Cells.Linux/bin/Release/net10.0/Broiler.Cells.Linux",
+                "Broiler.Cells/src/Broiler.Cells.Linux/bin/Debug/net10.0/Broiler.Cells.Linux",
+                "Broiler.Cells/src/Broiler.Cells.Linux/bin/Release-Linux/net10.0/linux-x64/Broiler.Cells.Linux",
+            ]),
 
         new BroilerAppInfo(
             Id: BroilerAppId.Plate,
@@ -159,27 +169,27 @@ public sealed record BroilerAppInfo(
             [
                 "Broiler.Mail/src/Broiler.Mail.Windows/bin/Release/net10.0-windows/Broiler.Mail.Windows.exe",
                 "Broiler.Mail/src/Broiler.Mail.Windows/bin/Debug/net10.0-windows/Broiler.Mail.Windows.exe",
+                "Broiler.Mail/src/Broiler.Mail.Windows/bin/Release-Windows/net10.0-windows/win-x64/Broiler.Mail.Windows.exe",
                 "Broiler.Mail/src/Broiler.Mail.Linux/bin/Release/net10.0/Broiler.Mail.Linux",
                 "Broiler.Mail/src/Broiler.Mail.Linux/bin/Debug/net10.0/Broiler.Mail.Linux",
-            ]);
+                "Broiler.Mail/src/Broiler.Mail.Linux/bin/Release-Linux/net10.0/linux-x64/Broiler.Mail.Linux",
+            ])
+        {
+            // Standalone Broiler.Mail.Linux GUI host is deferred to Preview 1; All-In-One enables it in CreateOfficeSuite().
+            SupportsLinux = false,
+        };
 
     /// <summary>
-    /// Gets the all-in-one Broiler Office suite of applications bundled into a single executable.
+    /// Gets the all-in-one Broiler Platform Suite applications bundled into a single executable.
     /// Browser is excluded by default until Browser NativeAOT support stabilizes.
     /// </summary>
     public static IReadOnlyList<BroilerAppInfo> CreateOfficeSuite(bool includeBrowser = false)
     {
         var defaultSuite = CreateDefaultSuite();
-        var apps = new List<BroilerAppInfo>(includeBrowser ? 5 : 4);
-        if (includeBrowser)
-        {
-            apps.Add(defaultSuite[0]); // Browser
-        }
-        apps.Add(CreateMailAppInfo());
-        apps.Add(defaultSuite[1]); // Writer
-        apps.Add(defaultSuite[2] with { SupportsLinux = true }); // Cell (supported on Linux in All-In-One)
-        apps.Add(defaultSuite[3]); // Plate
-        return apps;
+        var mailAllInOne = defaultSuite[1] with { SupportsLinux = true };
+        return includeBrowser
+            ? [defaultSuite[0], mailAllInOne, defaultSuite[2], defaultSuite[3], defaultSuite[4]]
+            : [mailAllInOne, defaultSuite[2], defaultSuite[3], defaultSuite[4]];
     }
 }
 

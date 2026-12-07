@@ -38,7 +38,7 @@ public partial class LauncherViewTests
         using var view = new LauncherView(launcher, installer, new FakeBossController(), new UpdateCatalog(), updates);
         Assert.All(UpdateButtons(view), x => Assert.Equal(UiVisibility.Collapsed, x.Visibility));
         await view.CheckUpdatesAsync();
-        Assert.Equal(UiVisibility.Visible, UpdateButtons(view)[1].Visibility);
+        Assert.Equal(UiVisibility.Visible, UpdateButtons(view)[2].Visibility);
         Assert.Equal(UiVisibility.Collapsed, UpdateButtons(view)[0].Visibility);
         var pending = view.UpdateProductAsync("writer", InstallScope.Machine);
         Assert.Equal(InstallScope.Machine, (await updates.Started.Task.WaitAsync(TimeSpan.FromSeconds(5))).Expected.Scope);
@@ -46,10 +46,10 @@ public partial class LauncherViewTests
         Assert.Equal(0, launcher.LaunchCount);
         await view.InstallProductAsync(BroilerAppId.Browser, InstallScope.User);
         Assert.Equal(0, installer.Calls);
-        Assert.False(UpdateButtons(view)[1].IsEnabled);
+        Assert.False(UpdateButtons(view)[2].IsEnabled);
         updates.Completion.SetResult(new(true, "Updated"));
         await pending;
-        Assert.True(UpdateButtons(view)[1].IsEnabled);
+        Assert.True(UpdateButtons(view)[2].IsEnabled);
     }
 
     [Fact]

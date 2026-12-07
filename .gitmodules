@@ -120,3 +120,9 @@
 [submodule "Broiler.Broadplay"]
 	path = Broiler.Broadplay
 	url = https://github.com/Broiler-Platform/Broiler.Broadplay.git
+[submodule "Broiler.Data"]
+	path = Broiler.Data
+	url = https://github.com/Broiler-Platform/Broiler.Data.git
+[submodule "Broiler.Documents.Codecs.Pdf"]
+	path = Broiler.Documents.Codecs.Pdf
+	url = https://github.com/Broiler-Platform/Broiler.Documents.Codecs.Pdf.git

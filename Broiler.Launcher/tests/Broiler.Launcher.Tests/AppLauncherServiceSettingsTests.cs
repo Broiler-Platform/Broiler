@@ -34,7 +34,7 @@ public class AppLauncherServiceSettingsTests
             appSetting.UseAutoDetect = false;
 
             var service = new AppLauncherService(settingsStore: store, inventory: new EmptyInstallationInventory());
-            var writerApp = BroilerAppInfo.CreateDefaultSuite()[1]; // Writer
+            var writerApp = BroilerAppInfo.CreateDefaultSuite().Single(a => a.Id == BroilerAppId.Writer);
 
             var resolution = service.ResolveApp(writerApp);
 
@@ -61,7 +61,7 @@ public class AppLauncherServiceSettingsTests
         appSetting.UseAutoDetect = false;
 
         var service = new AppLauncherService(settingsStore: store, inventory: new EmptyInstallationInventory());
-        var writerApp = BroilerAppInfo.CreateDefaultSuite()[1]; // Writer
+        var writerApp = BroilerAppInfo.CreateDefaultSuite().Single(a => a.Id == BroilerAppId.Writer);
 
         var resolution = service.ResolveApp(writerApp);
 
@@ -110,7 +110,7 @@ public class AppLauncherServiceSettingsTests
         appSetting.UseAutoDetect = false;
 
         var service = new AppLauncherService(settingsStore: store, inventory: new EmptyInstallationInventory());
-        var cellApp = BroilerAppInfo.CreateDefaultSuite()[2]; // Cell
+        var cellApp = BroilerAppInfo.CreateDefaultSuite().Single(a => a.Id == BroilerAppId.Cell);
 
         // AutoDetect ignores custom path overrides completely
         var resolution = service.AutoDetect(cellApp, baseDirectory: Path.GetTempPath());

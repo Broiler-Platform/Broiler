@@ -13,6 +13,9 @@
   <PropertyGroup Condition="'$(BroilerOfficeBootstrapDemo)' == 'true'">
     <DefineConstants>$(DefineConstants);BROILER_OFFICE_BOOTSTRAP_DEMO</DefineConstants>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(BroilerSuiteOnline)' == 'true'">
+    <DefineConstants>$(DefineConstants);BROILER_SUITE_ONLINE</DefineConstants>
+  </PropertyGroup>
   <PropertyGroup Condition="'$(BroilerOfficeAllInOne)' == 'true'">
     <DefineConstants>$(DefineConstants);BROILER_OFFICE_ALL_IN_ONE</DefineConstants>
     <DefineConstants Condition="'$(BroilerIncludeBrowser)' == 'true'">$(DefineConstants);BROILER_INCLUDE_BROWSER</DefineConstants>

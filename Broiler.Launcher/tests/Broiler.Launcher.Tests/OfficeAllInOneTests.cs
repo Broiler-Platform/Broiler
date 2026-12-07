@@ -169,8 +169,9 @@ public sealed class OfficeAllInOneTests : IDisposable
         }
         else
         {
-            Assert.Equal(4, service.Apps.Count);
+            Assert.Equal(5, service.Apps.Count);
             Assert.Contains(service.Apps, a => a.Id == BroilerAppId.Browser);
+            Assert.Contains(service.Apps, a => a.Id == BroilerAppId.Mail);
         }
     }
 }

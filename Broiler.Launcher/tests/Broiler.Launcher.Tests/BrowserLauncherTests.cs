@@ -17,7 +17,7 @@ public class BrowserLauncherTests
         var launcher = new BrowserLauncher(_ => throw new Exception("disabled product navigated"), new Preferences());
         Assert.False(launcher.Capabilities.CanInstall); Assert.False(launcher.Capabilities.CanStartServer);
         Assert.False(launcher.Capabilities.CanUpdateNativeProducts); Assert.False(launcher.Capabilities.CanConfigureExecutablePaths);
-        Assert.False(launcher.Launch("browser")); Assert.False(launcher.Launch("unknown"));
+        Assert.False(launcher.Launch("browser")); Assert.False(launcher.Launch("mail")); Assert.False(launcher.Launch("unknown"));
     }
     [Theory]
     [InlineData("writer", "https://writer.broiler.app/")]

@@ -21,14 +21,15 @@ public partial class LauncherViewTests
         prefs.ShowInstallActions = false; prefs.ShowUpdateActions = false; prefs.ShowBossAction = false;
         using var view = new LauncherView(service, new ControlledInstaller(), new FakeBossController(), new UpdateCatalog(), new ControlledUpdates());
         await view.CheckUpdatesAsync(); view.RefreshApps();
-        Assert.Equal("launcher.settings", Assert.Single(Splits(view)[1].Menu.Items).CommandName);
-        Assert.Equal(UiVisibility.Collapsed, UpdateButtons(view)[1].Visibility);
+        int writerIndex = service.Apps.ToList().FindIndex(a => a.Id == BroilerAppId.Writer);
+        Assert.Equal("launcher.settings", Assert.Single(Splits(view)[writerIndex].Menu.Items).CommandName);
+        Assert.Equal(UiVisibility.Collapsed, UpdateButtons(view)[writerIndex].Visibility);
         service.Settings.PreferredInstallScope = InstallScope.Machine;
         prefs.ShowInstallActions = true; prefs.ShowUpdateActions = true; prefs.ShowBossAction = true;
         prefs.PreferredInstalledScope = InstallScope.Machine; view.RefreshApps();
-        Assert.Contains("install.machine", Splits(view)[1].Menu.Items[0].CommandName!);
-        Assert.Equal("Update all", UpdateButtons(view)[1].Text);
-        Assert.Contains("all users", UpdateButtons(view)[1].ToolTipText!);
+        Assert.Contains("install.machine", Splits(view)[writerIndex].Menu.Items[0].CommandName!);
+        Assert.Equal("Update all", UpdateButtons(view)[writerIndex].Text);
+        Assert.Contains("all users", UpdateButtons(view)[writerIndex].ToolTipText!);
     }
     [Fact]
     public async Task SettingsNavigationIsDeferredWhileInstallationIsRunning()

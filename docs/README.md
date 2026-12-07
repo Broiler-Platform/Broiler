@@ -10,8 +10,11 @@ conformance, and implementation work belongs with that component.
 | Document | Purpose |
 | --- | --- |
 | [Root roadmap](ROADMAP.md) | The unfinished cross-repository work and its exit gates |
+| [Broiler Platform Suite — Bluebird roadmap](broiler-platform-suite-roadmap.md) | Rebranding `Broiler.Launcher` from Broiler Office to Broiler Platform Suite, delivering offline and online packages for Browser, Mail, Writer, Plate, and Cells (excluding Fond/Code), **Bluebird Preview 0** (.NET Foundation application), and **Preview 1** (faster JavaScript engine) |
+| [Bluebird Preview 0 — Security boundaries & review reconciliation](bluebird-preview-0-security-boundaries.md) | Explicit runtime trust boundaries (`Broiler.JS`, `Broiler.Mail`, parsers), pending human-review ledger status, and unsigned Preview 0 verification policy |
+| [.NET Foundation project application dossier](dotnet-foundation-application.md) | Copy-ready .NET Foundation application packet linking root governance, Apache-2.0 licensing, notices, CycloneDX SBOM, and Preview 0 → Preview 1 roadmap for maintainer submission |
 | [Broiler NuGet maintenance roadmap](nuget-maintenance-roadmap.md) | Proposed global dependency patching, package validation, cross-dependency checks, and NuGet.org publication |
-| [Broiler Office package roadmap](broiler-office-roadmap.md) | Launcher review, installation actions, Office release packaging, BOSS startup, updates, and settings across Windows and Linux |
+| [Broiler Office package roadmap](broiler-office-roadmap.md) | *(Superseded for suite branding by the Bluebird roadmap above)* Historical M0–M6 Launcher review, installation actions, packaging, BOSS startup, updates, and settings records |
 | [WebRTC implementation roadmap](webrtc-roadmap.md) | The cross-component architecture, security boundary, native-backend decision, phased delivery, conformance, interoperability, platform, and release gates for peer connections, data channels, and real-time media |
 | [Printing roadmap](printing-roadmap.md) | The page model, print dialog, platform print hosts and application printing: what the first slice implements on the component branches, the release order it needs, and the vector, PDF-export and web-platform phases after it |
 | [Broiler Code roadmap](../Broiler.Code/docs/broiler-code-roadmap.md) | **Moved into the `Broiler.Code` submodule on 2026-09-04.** The phased plan for a shared C#/.NET IDE, multi-project editing, diagnostics, and .NET/Android/WebAssembly builds |

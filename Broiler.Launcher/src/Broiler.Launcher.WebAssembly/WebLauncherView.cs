@@ -11,8 +11,8 @@ namespace Broiler.Launcher.WebAssembly;
 internal sealed class WebLauncherView : UiElement
 {
     private readonly BrowserLauncher _launcher;
-    private readonly StandardLabel _title = StandardLabel.Title("Choose your app");
-    private readonly StandardLabel _subtitle = StandardLabel.Muted("Documents and spreadsheets in your browser.");
+    private readonly StandardLabel _title = StandardLabel.Title("Broiler Platform Suite");
+    private readonly StandardLabel _subtitle = StandardLabel.Muted("Documents, spreadsheets, and viewers in your browser.");
     private readonly StandardButton _theme, _tabs;
     private readonly List<(StandardLabel Name, StandardLabel Detail, StandardLabel Version, StandardButton Open, bool CanLaunch, bool HasArtwork)> _cards = [];
     private readonly List<BRect> _bounds = [];
@@ -30,18 +30,20 @@ internal sealed class WebLauncherView : UiElement
                 "writer" => "Create and edit documents.",
                 "cell" => "Create and edit spreadsheets.",
                 "plate" => "View documents and graphics.",
-                _ => "Available in the desktop edition.",
+                "browser" => "Available in Desktop Suite (native browser).",
+                "mail" => "Available in Desktop Suite (desktop email client).",
+                _ => "Available in Desktop Suite.",
             };
             string version = product.Id switch {
                 "writer" => deployment.WriterVersion,
                 "cell" => deployment.CellVersion,
                 "plate" => deployment.PlateVersion,
-                _ => "Desktop app"
+                _ => "Available in Desktop Suite"
             };
             var name = StandardLabel.Subtitle(product.Name);
             var description = new StandardLabel(detail) { Font = new BFontStyle("Segoe UI", 13) };
             var release = StandardLabel.Caption(version);
-            var open = Button(product.CanLaunch ? "Open " + product.Name.Replace("Broiler ", "") : "Desktop edition", () => launcher.Launch(product.Id));
+            var open = Button(product.CanLaunch ? "Open " + product.Name.Replace("Broiler ", "") : "Available in Desktop Suite", () => launcher.Launch(product.Id));
             open.IsEnabled = product.CanLaunch;
             release.Visibility = UiVisibility.Collapsed;
             _cards.Add((name, description, release, open, product.CanLaunch, product.Id is "writer" or "cell" or "browser" or "plate")); _bounds.Add(default);
@@ -92,7 +94,7 @@ internal sealed class WebLauncherView : UiElement
             controls.Name.Arrange(new(card.X + 20, card.Y + 14, textWidth, 28));
             controls.Detail.Arrange(new(card.X + 20, card.Y + 48, textWidth, 24));
             controls.Version.Arrange(new(card.X + 20, card.Y + 78, cardWidth - 40, 20));
-            controls.Open.Arrange(new(card.X + 20, card.Y + (_showDetails ? 110 : 92), Math.Min(170, cardWidth - 40), 34));
+            controls.Open.Arrange(new(card.X + 20, card.Y + (_showDetails ? 110 : 92), Math.Min(210, cardWidth - 40), 34));
         }
     }
     protected override void RenderCore(UiRenderContext context)

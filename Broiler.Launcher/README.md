@@ -1,10 +1,10 @@
-# Broiler Launcher
+# Broiler Platform Suite Launcher
 
-Unified workspace launcher application for the Broiler Platform suite: **Broiler Browser**, **Broiler Mail**, **Broiler Writer**, **Broiler Cell**, and **Broiler Plate**.
+Unified launcher application for the **Broiler Platform Suite** (codename **Bluebird**): **Broiler Browser**, **Broiler Mail**, **Broiler Writer**, **Broiler Cells**, and **Broiler Plate**. Experimental products (**Broiler Fond**, **Broiler Code**) are intentionally excluded.
 
-## All-In-One Single NativeAOT ("Broiler Office")
+## All-In-One Single NativeAOT
 
-The `Office-Windows` and `Office-Linux` configurations build **Broiler Office** as a single self-contained NativeAOT executable (`Broiler.Office.exe` on Windows, `Broiler.Office` on Linux) bundling **Mail**, **Writer**, **Cells**, and **Plate** via their `*.Core` / shared UI projects.
+The `Office-Windows` and `Office-Linux` configurations build the all-in-one self-contained NativeAOT executable (`Broiler.Office.exe` on Windows, `Broiler.Office` on Linux) bundling **Mail**, **Writer**, **Cells**, and **Plate** via their `*.Core` / shared UI projects.
 
 Before restoring an Office build in a fresh checkout, run the following command from the repository root.
 It packs the required `Broiler.Documents` and `Broiler.Documents.Codecs` libraries into `artifacts/local-feed`.
@@ -51,9 +51,10 @@ available for independent browser releases.
 | Application | Role | Component / Executable |
 | :--- | :--- | :--- |
 | **Broiler Browser** | Fast web browser powered by the native HTML, CSS, DOM, and JS engine | `Broiler.Browser.Windows.exe` / `Broiler.Browser.Linux` |
+| **Broiler Mail** | Desktop IMAP/SMTP email client with offline search and multi-account profiles | `Broiler.Mail.Windows.exe` / `Broiler.Mail.Linux` |
 | **Broiler Writer** | Distraction-free word processor with pagination and multi-format export | `Broiler.Writer.Windows.exe` / `Broiler.Writer.Linux` |
-| **Broiler Cell** | Grid-based spreadsheet editor for tabular data, calculations, and CSV files | `Broiler.Cells.Windows.exe` / `Broiler.Cells.Windows.dll` |
-| **Broiler Plate** | Hardware-accelerated document and graphics viewer (PDF, Markdown, Images) | `Broiler.Plate.Windows.exe` / `Broiler.Plate.Windows.dll` |
+| **Broiler Cells** | Grid-based spreadsheet editor for tabular data, calculations, and CSV/XLSX/ODS files | `Broiler.Cells.Windows.exe` / `Broiler.Cells.Linux` |
+| **Broiler Plate** | Hardware-accelerated document and graphics viewer (PDF, Markdown, Images) | `Broiler.Plate.Windows.exe` / `Broiler.Plate.Linux` |
 
 For an in-depth reference on how and where the launcher discovers binaries, see the [Application Discovery Guide](docs/application-discovery.md).
 
@@ -156,9 +157,10 @@ To open Settings:
 ## Keyboard Shortcuts
 
 - <kbd>Ctrl</kbd> + <kbd>1</kbd>: Launch Broiler Browser
-- <kbd>Ctrl</kbd> + <kbd>2</kbd>: Launch Broiler Writer
-- <kbd>Ctrl</kbd> + <kbd>3</kbd>: Launch Broiler Cell
-- <kbd>Ctrl</kbd> + <kbd>4</kbd>: Launch Broiler Plate
+- <kbd>Ctrl</kbd> + <kbd>2</kbd>: Launch Broiler Mail
+- <kbd>Ctrl</kbd> + <kbd>3</kbd>: Launch Broiler Writer
+- <kbd>Ctrl</kbd> + <kbd>4</kbd>: Launch Broiler Cells
+- <kbd>Ctrl</kbd> + <kbd>5</kbd>: Launch Broiler Plate
 - <kbd>Ctrl</kbd> + <kbd>,</kbd>: Open Settings
 - <kbd>F5</kbd>: Refresh status of installed applications
 - <kbd>Escape</kbd>: Return from Settings to Dashboard

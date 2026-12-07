@@ -41,3 +41,18 @@ It is consumed as an unmodified NuGet package by
 [`tests/octane/jint-host`](tests/octane/jint-host), a benchmark tool that is not part of
 any shipped Broiler component and carries no Jint code. Jint is used here only as a
 measurement reference; its authors have not reviewed or endorsed Broiler.
+
+## ECMAScript Language Specification (ECMA-262)
+
+`Broiler.VM` (`Broiler.VM.Profile.JavaScript`) retains the referenced ECMAScript specification
+text for feature-manifest provenance alongside its Ecma text copyright notice, permitting
+copying and distribution with attribution retained.
+
+## .NET Runtime, Extensions & SQLite Tooling
+
+- `.NET 10`, `Microsoft.Extensions.Hosting.Systemd`, `Microsoft.Extensions.Hosting.WindowsServices`,
+  and `Microsoft.Data.Sqlite` are consumed as unmodified NuGet packages under the MIT License
+  (with upstream SQLite C sources dedicated to the public domain).
+- Test and benchmark packages (`xunit`, `xunit.v3`, `xunit.runner.visualstudio` under Apache-2.0;
+  `BenchmarkDotNet` and `Microsoft.NET.Test.Sdk` under MIT) are development/verification tools
+  and are excluded from shipped runtime binaries.

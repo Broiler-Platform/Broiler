@@ -104,7 +104,7 @@ public static class LauncherCliHandler
 
     private static void PrintHelp(IAppLauncherService launcherService)
     {
-        Console.WriteLine("Broiler Launcher — Unified workspace launcher for Broiler Platform applications");
+        Console.WriteLine("Broiler Platform Suite Launcher — Unified launcher for Broiler Platform applications");
         Console.WriteLine();
         Console.WriteLine("Usage: Broiler.Launcher [options]");
         Console.WriteLine();
@@ -113,10 +113,10 @@ public static class LauncherCliHandler
         Console.WriteLine("  --list, -l         List all supported applications and their resolved binary paths");
         Console.WriteLine("  --config, -c       Display persistent configuration file location and custom settings");
         Console.WriteLine("  --help, -h         Display this help text");
-        Console.WriteLine("  --office-install <product> [--package-directory <absolute-directory>]  Install for user");
-        Console.WriteLine("  --office-repair <product> [--package-directory <absolute-directory>]   Repair for user");
-        Console.WriteLine("  --office-rollback <product>     Activate the previous user installation");
-        Console.WriteLine("  --office-unregister <product>   Remove user registration; retain data and version files");
+        Console.WriteLine("  --suite-install <product> [--package-directory <absolute-directory>]  Install for user");
+        Console.WriteLine("  --suite-repair <product> [--package-directory <absolute-directory>]   Repair for user");
+        Console.WriteLine("  --suite-rollback <product>     Activate the previous user installation");
+        Console.WriteLine("  --suite-unregister <product>   Remove user registration; retain data and version files");
         Console.WriteLine("  --boss-start      Start or reuse BOSS (default: keep it running after launcher exit)");
         Console.WriteLine("  --boss-status     Check BOSS identity, web assets, and availability");
         Console.WriteLine();
@@ -129,7 +129,7 @@ public static class LauncherCliHandler
 
     private static void PrintList(IAppLauncherService launcherService)
     {
-        Console.WriteLine("Broiler Suite Applications:");
+        Console.WriteLine("Broiler Platform Suite Applications:");
         Console.WriteLine();
         foreach (BroilerAppInfo app in launcherService.Apps)
         {
@@ -149,7 +149,7 @@ public static class LauncherCliHandler
 
     private static void PrintConfig(IAppLauncherService launcherService)
     {
-        Console.WriteLine("Broiler Launcher Configuration:");
+        Console.WriteLine("Broiler Platform Suite Launcher Configuration:");
         Console.WriteLine();
         var store = new LauncherSettingsStore();
         Console.WriteLine($"  Config file: {store.SettingsFilePath}");

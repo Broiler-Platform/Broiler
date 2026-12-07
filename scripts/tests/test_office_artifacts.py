@@ -46,7 +46,7 @@ class OfficeArtifactsTests(unittest.TestCase):
     def test_assembles_linux_office_suite_with_linux_artifacts(self):
         linux_lock = dict(schemaVersion=1, suite="1.0.0-demo.9", channel="preview",
                           minimumLauncherVersion="0.1.0-demo.1", rid="linux-x64", components=[])
-        for index, product in enumerate(["launcher", "boss", "browser", "writer", "cell"], 1):
+        for index, product in enumerate(["launcher", "boss", "browser", "writer", "cell", "plate"], 1):
             entry = office.LINUX_ENTRY_POINTS[product]
             archive = self.root / (product + "-linux.zip")
             with zipfile.ZipFile(archive, "w") as output:
@@ -78,7 +78,7 @@ class OfficeArtifactsTests(unittest.TestCase):
         assets = archive.parent
         manifest = office.read_json(assets / "office-release.json")
         self.assertEqual(self.lock["suite"], manifest["officeVersion"])
-        self.assertEqual(6, len({p["version"] for p in manifest["components"]}))
+        self.assertEqual(7, len({p["version"] for p in manifest["components"]}))
         for pin in self.lock["components"]:
             self.assertEqual(pin["sha256"], office.digest(assets / pin["asset"]))
             with zipfile.ZipFile(archive) as bundle:
@@ -89,9 +89,62 @@ class OfficeArtifactsTests(unittest.TestCase):
         self.assertTrue(info["offlineRehearsal"])
         self.assertEqual(office.digest(self.lock_path), info["lockSha256"])
         catalog = office.read_json(assets / "downloads.json")
-        self.assertEqual("office-approved-lock", catalog["compatibilityPolicy"])
+        self.assertEqual("suite-approved-lock", catalog["compatibilityPolicy"])
         self.assertEqual(office.digest(archive), catalog["suite"]["sha256"])
         self.assertEqual({p["version"] for p in self.lock["components"]}, {p["version"] for p in catalog["components"]})
+
+    def test_excluded_experimental_products_are_rejected(self):
+        for excluded in ("fond", "fonds", "code"):
+            bad_lock = copy.deepcopy(self.lock)
+            bad_lock["components"].append(dict(bad_lock["components"][0], id=excluded, repository="Broiler-Platform/Broiler." + excluded.title()))
+            with self.subTest(excluded=excluded), self.assertRaisesRegex(ValueError, "Excluded"):
+                office.validate_lock(bad_lock)
+
+    def test_bluebird_five_product_suite_assembles_without_boss(self):
+        suite_lock = dict(schemaVersion=1, suite="0.1.0-bluebird.0", codename="Bluebird",
+                          suiteProfile="desktop-5", channel="preview",
+                          minimumLauncherVersion="0.1.0-bluebird.0", components=[
+                              p for p in self.lock["components"] if p["id"] != "boss"
+                          ])
+        lock_path = self.root / "suite.lock.json"
+        office.write_json(lock_path, suite_lock)
+        with patch.object(office, "api", side_effect=AssertionError("offline fixtures must not use the network")):
+            archive = office.assemble(lock_path, self.root / "out-bluebird", self.cache, "d" * 40, offline=True)
+        self.assertEqual("Broiler-Platform-Suite-0.1.0-bluebird.0-win-x64.zip", archive.name)
+        manifest = office.read_json(archive.parent / "suite-release.json")
+        self.assertEqual("Bluebird", manifest["codename"])
+        self.assertEqual("suite-v0.1.0-bluebird.0", manifest["tag"])
+        self.assertEqual({"launcher", "browser", "mail", "writer", "cell", "plate"}, {p["id"] for p in manifest["components"]})
+
+    def test_bluebird_linux_suite_assembles_without_mail_or_boss(self):
+        linux_suite = dict(schemaVersion=1, suite="0.1.0-bluebird.0", codename="Bluebird",
+                           suiteProfile="desktop-5", channel="preview", rid="linux-x64",
+                           minimumLauncherVersion="0.1.0-bluebird.0", components=[])
+        for index, product in enumerate(["launcher", "browser", "writer", "cell", "plate"], 1):
+            entry = office.LINUX_ENTRY_POINTS[product]
+            archive = self.root / ("bluebird-" + product + "-linux.zip")
+            with zipfile.ZipFile(archive, "w") as output:
+                output.writestr(entry, ("linux-" + product).encode())
+            sha = office.digest(archive)
+            archive.rename(self.cache / (sha + ".zip"))
+            linux_suite["components"].append(dict(id=product, version=f"0.{index}.0-preview.1",
+                repository="Broiler-Platform/" + office.PRODUCTS[product][0], tag=product + "-v0.1.0-preview.1",
+                commit="a" * 40, releaseId=index + 400, assetId=index + 500,
+                asset=archive.name, size=(self.cache / (sha + ".zip")).stat().st_size,
+                sha256=sha, rid="linux-x64", archive="zip", entryPoint=entry, invocation="native",
+                publishMode="self-contained", prerelease=True))
+        lock_path = self.root / "suite.linux.lock.json"
+        office.write_json(lock_path, linux_suite)
+        with patch.object(office, "api", side_effect=AssertionError("offline fixtures must not use the network")):
+            archive = office.assemble(lock_path, self.root / "out-bluebird-linux", self.cache, "e" * 40, offline=True, tar_gz=True)
+        self.assertEqual("Broiler-Platform-Suite-0.1.0-bluebird.0-linux-x64.zip", archive.name)
+        manifest = office.read_json(archive.parent / "suite-release.json")
+        self.assertEqual({"launcher", "browser", "writer", "cell", "plate"}, {p["id"] for p in manifest["components"]})
+        self.assertFalse(manifest["demo"])
+        self.assertTrue((archive.parent / "Broiler-Platform-Suite-0.1.0-bluebird.0-linux-x64.tar.gz").is_file())
+        with zipfile.ZipFile(archive) as bundle:
+            entry = bundle.getinfo("Broiler-Platform-Suite-0.1.0-bluebird.0-linux-x64/products/cell/Broiler.Cells.Linux")
+            self.assertEqual(0o755, (entry.external_attr >> 16) & 0o777)
 
     def test_missing_component_never_falls_back_to_build_or_latest(self):
         self.lock["components"].pop()
@@ -139,7 +192,7 @@ class OfficeArtifactsTests(unittest.TestCase):
         return archive
 
     def test_archive_escapes_aliases_and_receipts_are_rejected(self):
-        for index, name in enumerate(("../outside", "C:/outside", "/outside", "a\\b", "a/../b", "a/./b", "a//b", "CON.exe", "a. /x", ".office-receipt.json", "a/.office-receipt.json")):
+        for index, name in enumerate(("../outside", "C:/outside", "/outside", "a\\b", "a/../b", "a/./b", "a//b", "CON.exe", "a. /x", ".office-receipt.json", "a/.office-receipt.json", ".suite-receipt.json", "a/.suite-receipt.json")):
             with self.subTest(name=name), self.assertRaises(ValueError):
                 office.extract(self.malicious_zip([name]), self.root / ("extract" + str(index)))
 
@@ -203,10 +256,38 @@ class OfficeArtifactsTests(unittest.TestCase):
             self.assertEqual(office.digest(output / pin["asset"]), pin["sha256"])
             self.assertEqual(b"existing archive bytes", (output / pin["asset"]).read_bytes())
 
+    def test_component_producer_manifest_hashes_mail_assets(self):
+        path = Path(office.__file__).resolve().parent.parent / "eng/write-component-manifest.py"
+        spec = importlib.util.spec_from_file_location("component_manifest", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        output = self.root / "producer-mail"
+        output.mkdir()
+        for name in ("Broiler.Mail-2.0.0-preview.1-win-x64-self-contained.zip", "Broiler.Mail-2.0.0-preview.1-win-arm64-framework-dependent.zip"):
+            (output / name).write_bytes(b"existing mail archive bytes")
+        args = [str(path), "--directory", str(output), "--product", "mail", "--version", "2.0.0-preview.1",
+                "--repository", "Broiler-Platform/Broiler.Mail", "--tag", "mail-v2.0.0-preview.1", "--commit", "a" * 40, "--self-contained-mode", "native-aot"]
+        with patch.object(sys, "argv", args):
+            module.main()
+        manifest = office.read_json(output / "component-release.json")
+        self.assertEqual({"win-x64", "win-arm64"}, {p["rid"] for p in manifest["artifacts"]})
+        self.assertEqual({"mail"}, {p["id"] for p in manifest["artifacts"]})
+        self.assertEqual({"Broiler.Mail.Windows.exe"}, {p["entryPoint"] for p in manifest["artifacts"]})
+
+    def test_root_licensing_governance_and_sbom_audit_passes(self):
+        import audit_licensing
+        root = Path(office.__file__).resolve().parent.parent
+        sbom = audit_licensing.audit(root, write_sbom=False)
+        self.assertEqual("CycloneDX", sbom["bomFormat"])
+        names = {c["name"] for c in sbom["components"]}
+        self.assertIn("Broiler Platform Suite - Browser", names)
+        self.assertIn("Broiler Platform Suite - Mail", names)
+        self.assertFalse(any("fond" in n.lower() or "broiler.code" in n.lower() for n in names))
+
     def test_producer_contract_is_identical_in_each_independent_repository(self):
         root = Path(office.__file__).resolve().parent.parent
         contract = (root / "eng/write-component-manifest.py").read_bytes()
-        for repository in ("Broiler.Browser", "Broiler.Writer", "Broiler.Cells", "Broiler.Plate"):
+        for repository in ("Broiler.Browser", "Broiler.Mail", "Broiler.Writer", "Broiler.Cells", "Broiler.Plate"):
             self.assertEqual(contract, (root / repository / "eng/write-component-manifest.py").read_bytes())
 
 

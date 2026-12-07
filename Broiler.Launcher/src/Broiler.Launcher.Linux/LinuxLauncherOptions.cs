@@ -84,7 +84,7 @@ internal sealed record LinuxLauncherOptions(
 
     public static void PrintHelp()
     {
-        Console.WriteLine("Broiler Launcher (Linux)");
+        Console.WriteLine("Broiler Platform Suite Launcher (Linux)");
         Console.WriteLine();
         Console.WriteLine("Usage: Broiler.Launcher.Linux [options]");
         Console.WriteLine();

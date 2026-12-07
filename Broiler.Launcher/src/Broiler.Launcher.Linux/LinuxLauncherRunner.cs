@@ -34,7 +34,7 @@ internal static class LinuxLauncherRunner
 
         using LinuxOpenGlRenderer renderer = new();
         BSurfaceDescriptor descriptor = BSurfaceDescriptor.Default(new BSize(options.Width, options.Height));
-        string windowTitle = OfficeBuild.IsAllInOne ? "Broiler Office" : "Broiler Launcher";
+        string windowTitle = OfficeBuild.IsDemo ? "Broiler Platform Suite (Preview)" : "Broiler Platform Suite";
         using IBroilerSurface surface = options.OpenWindow
             ? renderer.CreateX11WindowSurface(descriptor, windowTitle)
             : renderer.CreateSurface(descriptor);
@@ -62,7 +62,7 @@ internal static class LinuxLauncherRunner
         session.AddRoot(rootWindow);
         StandardThemeController.Apply(session, LauncherView.Theme);
 
-        await using LinuxInputCoordinator input = new(canUseEvdev, Console.WriteLine, externalPointer: x11Window is not null, applicationName: "Broiler Launcher");
+        await using LinuxInputCoordinator input = new(canUseEvdev, Console.WriteLine, externalPointer: x11Window is not null, applicationName: "Broiler Platform Suite");
         await input.InitializeAsync(cancellationToken).ConfigureAwait(false);
 
         DateTimeOffset start = DateTimeOffset.UtcNow;

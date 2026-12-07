@@ -37,8 +37,10 @@ public sealed class OfficeReleaseCatalog(HttpClient client, string cacheDirector
     public OfficeReleaseCandidate ReadLocal(string directory)
     {
         directory = Path.GetFullPath(directory);
-        var manifest = OfficeInstallPaths.ReadBounded(Path.Combine(directory, "office-release.json"), 1024 * 1024);
-        string signaturePath = Path.Combine(directory, "office-release.signature.json");
+        string suiteManifest = Path.Combine(directory, OfficeCatalog.SuiteManifestFileName);
+        bool useSuiteManifest = File.Exists(suiteManifest);
+        var manifest = OfficeInstallPaths.ReadBounded(useSuiteManifest ? suiteManifest : Path.Combine(directory, OfficeCatalog.LegacyManifestFileName), 1024 * 1024);
+        string signaturePath = Path.Combine(directory, useSuiteManifest ? OfficeCatalog.SuiteSignatureFileName : OfficeCatalog.LegacySignatureFileName);
         var signature = File.Exists(signaturePath) ? OfficeInstallPaths.ReadBounded(signaturePath, 16 * 1024) : [];
         var release = verifier.Verify(manifest, signature, allowNewerLauncher: true);
         return new(release, directory, verifier.IsCompatible(release), true);
@@ -77,7 +79,7 @@ public sealed class OfficeReleaseCatalog(HttpClient client, string cacheDirector
                 else
                 {
                     using var request = new HttpRequestMessage(HttpMethod.Get, url);
-                    request.Headers.UserAgent.ParseAdd("Broiler-Office-Launcher/1.0");
+                    request.Headers.UserAgent.ParseAdd("Broiler-Platform-Suite-Launcher/1.0");
                     request.Headers.Accept.ParseAdd("application/vnd.github+json");
                     request.Headers.Add("X-GitHub-Api-Version", "2026-03-10");
                     if (old?.Etag is { } etag) request.Headers.TryAddWithoutValidation("If-None-Match", etag);
@@ -111,29 +113,33 @@ public sealed class OfficeReleaseCatalog(HttpClient client, string cacheDirector
                 foreach (var entry in document.RootElement.EnumerateArray())
                 {
                     string tag = entry.GetProperty("tag_name").GetString() ?? "";
-                    if (entry.GetProperty("draft").GetBoolean() || !tag.StartsWith("office-v", StringComparison.Ordinal)) continue;
+                    if (entry.GetProperty("draft").GetBoolean() || !OfficeCatalog.TryParseReleaseTag(tag, out string rawVersion)) continue;
                     OfficeVersion version;
-                    try { version = OfficeVersion.Parse(tag[8..]); } catch { continue; }
-                    bool preview = entry.GetProperty("prerelease").GetBoolean() || tag[8..].Split('+')[0].Contains('-');
+                    try { version = OfficeVersion.Parse(rawVersion); } catch { continue; }
+                    bool preview = entry.GetProperty("prerelease").GetBoolean() || rawVersion.Split('+')[0].Contains('-');
                     if (channel == "stable" && preview) continue;
-                    // Ignore source-only/NuGet releases without the Office contract.
+                    // Ignore source-only/NuGet releases without the Suite/Office contract.
                     var names = entry.GetProperty("assets").EnumerateArray().Select(x => x.GetProperty("name").GetString()).ToHashSet();
-                    if (!names.Contains("office-release.json")) continue;
+                    bool hasSuiteManifest = names.Contains(OfficeCatalog.SuiteManifestFileName);
+                    bool hasLegacyManifest = names.Contains(OfficeCatalog.LegacyManifestFileName);
+                    if (!hasSuiteManifest && !hasLegacyManifest) continue;
+                    string manifestAsset = hasSuiteManifest ? OfficeCatalog.SuiteManifestFileName : OfficeCatalog.LegacyManifestFileName;
+                    string sigAsset = hasSuiteManifest ? OfficeCatalog.SuiteSignatureFileName : OfficeCatalog.LegacySignatureFileName;
                     try
                     {
                         string directory = Path.Combine(cacheDirectory, tag);
                         if (!cached)
                         {
                             string prefix = "https://github.com/Broiler-Platform/Broiler/releases/download/" + Uri.EscapeDataString(tag) + "/";
-                            byte[] manifest = await GetBytes(prefix + "office-release.json", 1024 * 1024, deadline.Token);
-                            byte[] signature = names.Contains("office-release.signature.json")
-                                ? await GetBytes(prefix + "office-release.signature.json", 16 * 1024, deadline.Token) : [];
+                            byte[] manifest = await GetBytes(prefix + manifestAsset, 1024 * 1024, deadline.Token);
+                            byte[] signature = names.Contains(sigAsset)
+                                ? await GetBytes(prefix + sigAsset, 16 * 1024, deadline.Token) : [];
                             var verified = verifier.Verify(manifest, signature, allowNewerLauncher: true);
                             if (verified.Tag != tag) throw new InvalidDataException("Release tag does not match its manifest.");
                             OfficeInstallPaths.RejectLinks(directory);
                             Directory.CreateDirectory(directory);
-                            AtomicBytes(Path.Combine(directory, "office-release.json"), manifest);
-                            AtomicBytes(Path.Combine(directory, "office-release.signature.json"), signature);
+                            AtomicBytes(Path.Combine(directory, manifestAsset), manifest);
+                            AtomicBytes(Path.Combine(directory, sigAsset), signature);
                         }
                         var candidate = ReadLocal(directory) with { Local = false };
                         if (candidate.Release.Tag != tag || (channel == "stable" && candidate.Release.Channel != "stable")) continue;
@@ -148,8 +154,8 @@ public sealed class OfficeReleaseCatalog(HttpClient client, string cacheDirector
             }
             if (!cached) Save("state.json", new CheckState(Now, DateTimeOffset.MinValue, channel, Now,
                 rejected == 0 ? null : $"{rejected} release(s) rejected by verification."));
-            return new(releases.OrderByDescending(x => OfficeVersion.Parse(x.Release.OfficeVersion)).ToArray(),
-                (cached ? "Using cached release information." : "Office release check completed.") +
+            return new(releases.OrderByDescending(x => OfficeVersion.Parse(x.Release.EffectiveVersion)).ToArray(),
+                (cached ? "Using cached release information." : "Suite release check completed.") +
                 (rejected == 0 ? "" : $" {rejected} release(s) rejected by verification or compatibility checks."));
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
@@ -182,8 +188,8 @@ public sealed class OfficeReleaseCatalog(HttpClient client, string cacheDirector
                     try
                     {
                         string tag = entry.GetProperty("tag_name").GetString() ?? "";
-                        if (entry.GetProperty("draft").GetBoolean() || !tag.StartsWith("office-v", StringComparison.Ordinal)) continue;
-                        _ = OfficeVersion.Parse(tag[8..]);
+                        if (entry.GetProperty("draft").GetBoolean() || !OfficeCatalog.TryParseReleaseTag(tag, out string rawVersion)) continue;
+                        _ = OfficeVersion.Parse(rawVersion);
                         var candidate = ReadLocal(Path.Combine(cacheDirectory, tag)) with { Local = false };
                         if (candidate.Release.Tag != tag || (channel == "stable" && (entry.GetProperty("prerelease").GetBoolean() || candidate.Release.Channel != "stable"))) continue;
                         result.Add(candidate);
@@ -194,7 +200,7 @@ public sealed class OfficeReleaseCatalog(HttpClient client, string cacheDirector
             catch { }
             if (data.Next is null) break;
         }
-        return result.OrderByDescending(x => OfficeVersion.Parse(x.Release.OfficeVersion)).ToArray();
+        return result.OrderByDescending(x => OfficeVersion.Parse(x.Release.EffectiveVersion)).ToArray();
     }
     private async Task<byte[]> GetBytes(string url, int limit, CancellationToken token)
     {

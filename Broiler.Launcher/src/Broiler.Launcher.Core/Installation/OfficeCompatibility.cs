@@ -1,6 +1,6 @@
 namespace Broiler.Launcher.Installation;
 
-/// <summary>Stable component operations must leave the managed scope on an approved Office vector.</summary>
+/// <summary>Stable component operations must leave the managed scope on an approved Broiler Platform Suite vector.</summary>
 public static class OfficeCompatibility
 {
     public static IReadOnlyDictionary<string, InstallReceipt?> CapturePeers(string targetId, InstallScope scope, IInstallationInventory inventory) =>
@@ -13,7 +13,7 @@ public static class OfficeCompatibility
             OfficeCatalog.ValidateId(id);
             var actual = inventory.Find(id, scope);
             if (actual.State == InstallationState.Invalid || actual.Receipt != receipt)
-                return "Another product changed during BOSS readiness. Automatic rollback was deferred to preserve the current Office combination.";
+                return "Another product changed during BOSS readiness. Automatic rollback was deferred to preserve the current suite combination.";
         }
         return null;
     }
@@ -28,7 +28,7 @@ public static class OfficeCompatibility
             var approved = release.Components.SingleOrDefault(c => c.Id == id && c.Rid == installed.Receipt?.Rid);
             if (installed.State != InstallationState.Installed || installed.Receipt is not { } receipt || approved is null ||
                 approved.Version != receipt.Version || approved.Sha256 != receipt.Sha256)
-                return $"Stable operation deferred: {id} in this scope does not match the Office-approved combination. Select a compatible Office release or have the combination integration-tested first.";
+                return $"Stable operation deferred: {id} in this scope does not match the Suite-approved combination. Select a compatible suite release or have the combination integration-tested first.";
         }
         return null;
     }

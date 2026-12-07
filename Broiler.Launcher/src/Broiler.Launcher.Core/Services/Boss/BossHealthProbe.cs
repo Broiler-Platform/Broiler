@@ -22,7 +22,8 @@ public sealed class BossHealthProbe(HttpClient client) : IBossHealthProbe
             using var info = JsonDocument.Parse(await ReadAsync(new Uri(address, "api/info"), 65536, deadline.Token));
             var root = info.RootElement;
             if (!root.TryGetProperty("server", out var server) || server.GetString() != "BOSS" ||
-                !root.TryGetProperty("product", out var product) || product.GetString() != "Broiler Office Standalone Server")
+                !root.TryGetProperty("product", out var product) ||
+                product.GetString() is not ("Broiler Office Standalone Server" or "Broiler Platform Suite Server"))
                 return new(BossProbeKind.Conflict, Error: "The port is occupied by a different application.");
             string index = await ReadAsync(address, 1024 * 1024, deadline.Token);
             var map = Regex.Match(index, "<script\\s+type=\"importmap\"[^>]*>(.*?)</script>", RegexOptions.Singleline, TimeSpan.FromSeconds(1));

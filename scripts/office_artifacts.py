@@ -18,6 +18,7 @@ PRODUCTS = {
     "launcher": ("Broiler", "Broiler.Launcher.Windows.exe"),
     "boss": ("Broiler", "Broiler.Office.Server.exe"),
     "browser": ("Broiler.Browser", "Broiler.Browser.Windows.exe"),
+    "mail": ("Broiler.Mail", "Broiler.Mail.Windows.exe"),
     "writer": ("Broiler.Writer", "Broiler.Writer.Windows.exe"),
     "cell": ("Broiler.Cells", "Broiler.Cells.Windows.exe"),
     "plate": ("Broiler.Plate", "Broiler.Plate.Windows.exe"),
@@ -26,10 +27,14 @@ LINUX_ENTRY_POINTS = {
     "launcher": "Broiler.Launcher.Linux",
     "boss": "Broiler.Office.Server",
     "browser": "Broiler.Browser.Linux",
+    "mail": "Broiler.Mail.Linux",
     "writer": "Broiler.Writer.Linux",
     "cell": "Broiler.Cells.Linux",
     "plate": "Broiler.Plate.Linux",
 }
+SUITE_PRODUCTS = {"launcher", "browser", "mail", "writer", "cell", "plate"}
+SUITE_LINUX_PRODUCTS = {"launcher", "browser", "writer", "cell", "plate"}
+EXCLUDED_PRODUCTS = {"fond", "fonds", "code"}
 SEMVER = re.compile(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?\Z")
 HEX = re.compile(r"[a-f0-9]{64}\Z")
 SHA = re.compile(r"[a-f0-9]{40}\Z")
@@ -85,6 +90,8 @@ def digest(path):
 
 def validate_pin(pin, suite_channel):
     product = pin["id"]
+    if product.casefold() in EXCLUDED_PRODUCTS:
+        raise ValueError("Excluded experimental product cannot be included in Broiler Platform Suite: " + product)
     if product not in PRODUCTS or pin["repository"] != "Broiler-Platform/" + PRODUCTS[product][0]:
         raise ValueError("Unexpected product repository")
     version(pin["version"])
@@ -120,16 +127,23 @@ def validate_lock(lock, allow_incomplete=False):
     if lock["channel"] == "stable" and "-" in lock["suite"].split("+")[0]:
         raise ValueError("Stable suite version cannot be a prerelease")
     pins = lock["components"]
-    if not isinstance(pins, list) or len(pins) > len(PRODUCTS):
+    if not isinstance(pins, list):
+        raise ValueError("Invalid Office component set")
+    for p in pins:
+        if isinstance(p, dict) and str(p.get("id", "")).casefold() in EXCLUDED_PRODUCTS:
+            raise ValueError("Excluded experimental product cannot be included in Broiler Platform Suite: " + str(p.get("id")))
+    if len(pins) > len(PRODUCTS):
         raise ValueError("Invalid Office component set")
     ids = [validate_pin(p, lock["channel"])["id"] for p in pins]
     if len(set(ids)) != len(ids):
         raise ValueError("Duplicate component pin")
     if len({p["asset"].casefold() for p in pins}) != len(pins):
         raise ValueError("Component asset filenames must be unique across the suite")
-    expected = set(PRODUCTS)
-    if lock.get("rid") == "linux-x64":
-        expected = {"launcher", "boss", "browser", "writer", "cell"}
+    rid = lock.get("rid") or (pins[0].get("rid") if pins else "win-x64")
+    if lock.get("suiteProfile") == "desktop-5":
+        expected = SUITE_LINUX_PRODUCTS if rid == "linux-x64" else SUITE_PRODUCTS
+    else:
+        expected = (set(PRODUCTS) - {"mail"}) if rid == "linux-x64" else set(PRODUCTS)
     missing = sorted(expected - set(ids))
     if missing and not allow_incomplete:
         raise ValueError("Publish component releases and pin them first; missing: " + ", ".join(missing))
@@ -245,7 +259,7 @@ def extract(archive, destination):
             # PurePosixPath normalizes '.', so explicitly reject the raw segments too.
             if any(p in ("", ".", "..") for p in name.rstrip("/").split("/")):
                 raise ValueError("Unsafe archive entry")
-            if any(p.lower().startswith(".office-") for p in parts):
+            if any(p.lower().startswith((".office-", ".suite-")) for p in parts):
                 raise ValueError("Archive attempts to supply installation receipts")
             mode = entry.external_attr >> 16
             if stat.S_IFMT(mode) not in (0, stat.S_IFREG, stat.S_IFDIR) or entry.external_attr & 0x400:
@@ -274,11 +288,25 @@ def extract(archive, destination):
                     shutil.copyfileobj(input_stream, output, 1024 * 1024)
 
 
-def assemble(lock_path, output, cache, commit, offline=False):
+def _tar_info_filter(info, exec_names):
+    info.uid = 0
+    info.gid = 0
+    info.uname = ""
+    info.gname = ""
+    info.mtime = 1767225600
+    is_exec = info.name.endswith(".sh") or info.name.rsplit("/", 1)[-1] in exec_names
+    if info.isdir():
+        info.mode = 0o755
+    else:
+        info.mode = 0o755 if is_exec else 0o644
+    return info
+
+
+def assemble(lock_path, output, cache, commit, offline=False, tar_gz=False):
     lock = validate_lock(read_json(lock_path))
     # Signed production assembly is still a separate final release gate.
-    if lock["channel"] != "preview" or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+-demo\.[1-9][0-9]*", lock["suite"]):
-        raise ValueError("Unsigned assembly requires an explicit demo suite version")
+    if lock["channel"] != "preview" or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+-(?:demo|bluebird)\.(?:0|[1-9][0-9]*)", lock["suite"]):
+        raise ValueError("Unsigned assembly requires an explicit demo or bluebird suite version")
     if not SHA.fullmatch(commit):
         raise ValueError("Full integration source commit required")
     output = Path(output).resolve()
@@ -286,8 +314,13 @@ def assemble(lock_path, output, cache, commit, offline=False):
         raise ValueError("Office output must be new")
     archives = {p["id"]: acquire(p, cache, offline) for p in lock["components"]}
     bundle_rid = lock.get("rid", next((p.get("rid") for p in lock["components"]), "win-x64"))
+    is_bluebird = lock.get("suiteProfile") == "desktop-5" or "-bluebird." in lock["suite"]
+    bundle_prefix = "Broiler-Platform-Suite-" if is_bluebird else "Broiler-Office-"
+    manifest_name = "suite-release.json" if is_bluebird else "office-release.json"
+    lock_name = "suite.lock.json" if is_bluebird else "office.lock.json"
+    tag_prefix = "suite-v" if is_bluebird else "office-v"
     assets = output / "assets"
-    bundle = output / "bundle" / ("Broiler-Office-" + lock["suite"] + "-" + bundle_rid)
+    bundle = output / "bundle" / (bundle_prefix + lock["suite"] + "-" + bundle_rid)
     (bundle / "packages").mkdir(parents=True)
     assets.mkdir()
     components = []
@@ -306,14 +339,17 @@ def assemble(lock_path, output, cache, commit, offline=False):
         if pin["id"] == "boss" and not (destination / "wwwroot/index.html").is_file():
             raise ValueError("BOSS must include the Writer web bundle approved by its producer")
         components.append({key: pin[key] for key in ("id", "version", "rid", "asset", "size", "sha256", "archive", "entryPoint", "invocation", "publishMode")})
-    manifest = dict(schemaVersion=1, officeVersion=lock["suite"], channel=lock["channel"],
-                    tag="office-v" + lock["suite"], commit=commit,
-                    minimumLauncherVersion=lock["minimumLauncherVersion"], demo=True,
+    manifest = dict(schemaVersion=1, officeVersion=lock["suite"], suiteVersion=lock["suite"],
+                    codename=lock.get("codename", "Bluebird"), channel=lock["channel"],
+                    tag=tag_prefix + lock["suite"], commit=commit,
+                    minimumLauncherVersion=lock["minimumLauncherVersion"],
+                    demo=bool(lock.get("demo", "-demo." in lock["suite"])),
+                    online=bool(lock.get("online", False)),
                     components=components)
-    write_json(bundle / "office-release.json", manifest)
+    write_json(bundle / manifest_name, manifest)
     # Approval is the reviewed lock plus successful suite tests. Launcher release
-    # discovery still consumes only Office manifests, never arbitrary product releases.
-    shutil.copyfile(lock_path, bundle / "office.lock.json")
+    # discovery consumes only verified Suite/Office manifests, never arbitrary product releases.
+    shutil.copyfile(lock_path, bundle / lock_name)
     write_json(bundle / "BUILD-INFO.json", dict(version=lock["suite"], commit=commit,
         demo=True, rid=bundle_rid, artifactFirst=True, offlineRehearsal=offline,
         lockSha256=digest(lock_path), sources=lock["components"]))
@@ -322,30 +358,44 @@ def assemble(lock_path, output, cache, commit, offline=False):
                          hashes=[dict(alg="SHA-256", content=p["sha256"])],
                          externalReferences=[dict(type="distribution", url="https://github.com/" + p["repository"] + "/releases/tag/" + p["tag"])]) for p in lock["components"]]))
     root = Path(__file__).resolve().parent.parent
-    shutil.copyfile(root / "Broiler.Launcher/packaging/README-demo.md", bundle / "README.md")
+    readme_rel = "Broiler.Launcher/packaging/README-bluebird.md" if is_bluebird else "Broiler.Launcher/packaging/README-demo.md"
+    shutil.copyfile(root / readme_rel, bundle / "README.md")
     (bundle / "licenses").mkdir()
     shutil.copyfile(root / "LICENSE", bundle / "licenses/LICENSE")
     if bundle_rid == "win-x64":
-        (bundle / "Start-Broiler-Office.cmd").write_text('@echo off\nstart "Broiler Office Demo" "%~dp0launcher\\Broiler.Launcher.Windows.exe"\n', encoding="ascii")
+        cmd_name = "Start-Broiler-Suite.cmd" if is_bluebird else "Start-Broiler-Office.cmd"
+        (bundle / cmd_name).write_text('@echo off\nstart "Broiler Platform Suite" "%~dp0launcher\\Broiler.Launcher.Windows.exe"\n', encoding="ascii")
     else:
-        (bundle / "start-broiler-office.sh").write_text('#!/bin/sh\nexec "$(dirname "$0")/launcher/Broiler.Launcher.Linux" "$@"\n', encoding="utf-8")
-    for name in ("office-release.json", "office.lock.json", "BUILD-INFO.json", "SBOM.cdx.json", "README.md"):
+        sh_name = "start-broiler-suite.sh" if is_bluebird else "start-broiler-office.sh"
+        (bundle / sh_name).write_text('#!/bin/sh\nexec "$(dirname "$0")/launcher/Broiler.Launcher.Linux" "$@"\n', encoding="utf-8")
+    for name in (manifest_name, lock_name, "BUILD-INFO.json", "SBOM.cdx.json", "README.md"):
         shutil.copyfile(bundle / name, assets / name)
+    exec_names = {p["entryPoint"] for p in lock["components"] if p.get("rid") == "linux-x64"}
     # Reconstruct the suite envelope deterministically; original component ZIPs
     # inside it are copied verbatim, including producer timestamps/signatures.
     with zipfile.ZipFile(assets / (bundle.name + ".zip"), "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for path in sorted(bundle.rglob("*")):
             if path.is_file():
-                info = zipfile.ZipInfo(path.relative_to(bundle.parent).as_posix(), (1980, 1, 1, 0, 0, 0))
+                rel = path.relative_to(bundle.parent).as_posix()
+                info = zipfile.ZipInfo(rel, (1980, 1, 1, 0, 0, 0))
                 info.compress_type = zipfile.ZIP_DEFLATED
-                info.external_attr = (stat.S_IFREG | 0o644) << 16
+                info.create_system = 3
+                is_exec = path.name.endswith(".sh") or path.name in exec_names
+                info.external_attr = (stat.S_IFREG | (0o755 if is_exec else 0o644)) << 16
                 with path.open("rb") as source, archive.open(info, "w") as target:
                     shutil.copyfileobj(source, target, 1024 * 1024)
+    if tar_gz:
+        import tarfile
+        with tarfile.open(assets / (bundle.name + ".tar.gz"), "w:gz") as tar:
+            for path in sorted(bundle.rglob("*")):
+                tar.add(path, arcname=path.relative_to(bundle.parent).as_posix(),
+                        recursive=False, filter=lambda ti: _tar_info_filter(ti, exec_names))
     base_url = "https://github.com/Broiler-Platform/Broiler/releases/download/" + urllib.parse.quote(manifest["tag"], safe="") + "/"
     suite_zip = assets / (bundle.name + ".zip")
     write_json(assets / "downloads.json", dict(schemaVersion=1, officeVersion=lock["suite"],
-        channel=lock["channel"], compatibilityPolicy="office-approved-lock", releaseTag=manifest["tag"],
-        updateManifest=base_url + "office-release.json", lockfile=base_url + "office.lock.json",
+        suiteVersion=lock["suite"], codename=lock.get("codename", "Bluebird"),
+        channel=lock["channel"], compatibilityPolicy="suite-approved-lock", releaseTag=manifest["tag"],
+        updateManifest=base_url + manifest_name, lockfile=base_url + lock_name,
         suite=dict(asset=suite_zip.name, size=suite_zip.stat().st_size, sha256=digest(suite_zip), url=base_url + suite_zip.name),
         components=[dict(id=p["id"], version=p["version"], rid=p["rid"], asset=p["asset"],
             size=p["size"], sha256=p["sha256"], url=base_url + urllib.parse.quote(p["asset"], safe=""),
@@ -366,7 +416,7 @@ def pin_release(lock_path, product, tag, asset_name, publish_mode, suite_version
     asset = next((a for a in release["assets"] if a["name"] == asset_name), None)
     if asset is None or not re.fullmatch(r"sha256:[a-f0-9]{64}", asset.get("digest") or ""):
         raise ValueError("Release asset with GitHub SHA-256 digest required")
-    prefix = {"launcher": "launcher-v", "boss": "boss-v", "browser": "browser-v", "writer": "writer-v", "cell": "cells-v", "plate": "plate-v"}[product]
+    prefix = {"launcher": "launcher-v", "boss": "boss-v", "browser": "browser-v", "mail": "mail-v", "writer": "writer-v", "cell": "cells-v", "plate": "plate-v"}[product]
     if not tag.startswith(prefix):
         raise ValueError("Unexpected product tag")
     expected_entry = PRODUCTS[product][1] if rid == "win-x64" else LINUX_ENTRY_POINTS[product]
@@ -439,7 +489,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     check = sub.add_parser("validate-lock"); check.add_argument("lock"); check.add_argument("--allow-incomplete", action="store_true")
-    build = sub.add_parser("assemble"); build.add_argument("lock"); build.add_argument("--output", required=True); build.add_argument("--cache", required=True); build.add_argument("--commit", required=True); build.add_argument("--offline", action="store_true")
+    build = sub.add_parser("assemble"); build.add_argument("lock"); build.add_argument("--output", required=True); build.add_argument("--cache", required=True); build.add_argument("--commit", required=True); build.add_argument("--offline", action="store_true"); build.add_argument("--tar-gz", action="store_true")
     pin = sub.add_parser("pin"); pin.add_argument("lock"); pin.add_argument("--product", choices=PRODUCTS, required=True); pin.add_argument("--tag", required=True); pin.add_argument("--asset", required=True); pin.add_argument("--publish-mode", choices=("self-contained", "framework-dependent", "native-aot"), required=True); pin.add_argument("--suite-version"); pin.add_argument("--rid", choices=("win-x64", "linux-x64"), default="win-x64")
     web = sub.add_parser("pin-web"); web.add_argument("--tag", required=True); web.add_argument("--asset", required=True); web.add_argument("--output", required=True)
     fetch = sub.add_parser("fetch-web"); fetch.add_argument("lock"); fetch.add_argument("--cache", required=True); fetch.add_argument("--output", required=True); fetch.add_argument("--offline", action="store_true")
@@ -447,7 +497,7 @@ def main():
     if args.command == "validate-lock":
         validate_lock(read_json(args.lock), args.allow_incomplete); print("Office lock validated")
     elif args.command == "assemble":
-        print(assemble(args.lock, args.output, args.cache, args.commit, args.offline))
+        print(assemble(args.lock, args.output, args.cache, args.commit, args.offline, tar_gz=args.tar_gz))
     elif args.command == "pin":
         print(json.dumps(pin_release(args.lock, args.product, args.tag, args.asset, args.publish_mode, args.suite_version, args.rid), indent=2))
     elif args.command == "pin-web":

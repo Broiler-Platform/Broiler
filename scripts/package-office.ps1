@@ -15,7 +15,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction SilentlyCon
 $repoRoot = Split-Path $PSScriptRoot -Parent
 $catalogPath = if ($CatalogFile) { $CatalogFile } elseif ($Rid -eq 'linux-x64') { Join-Path $repoRoot 'eng/office-products-linux.json' } else { Join-Path $repoRoot 'eng/office-products.json' }
 $catalog = Get-Content -Raw -LiteralPath $catalogPath | ConvertFrom-Json
-$expectedProducts = if ($catalog.rid -eq 'win-x64') { 'boss,browser,cell,launcher,plate,writer' } else { 'boss,browser,launcher,writer' }
+$expectedProducts = if ($Rid -eq 'linux-x64') { 'boss,browser,cell,launcher,plate,writer' } else { 'boss,browser,cell,launcher,mail,plate,writer' }
 if ($catalog.schemaVersion -ne 1 -or $catalog.rid -ne $Rid -or
     (@($catalog.products.id | Sort-Object) -join ',') -ne $expectedProducts) { throw 'Invalid Office product catalog.' }
 $publish = (Resolve-Path -LiteralPath $PublishRoot).Path
@@ -79,7 +79,7 @@ Copy-Item -LiteralPath (Join-Path $repoRoot 'LICENSE') -Destination (Join-Path $
 if ($Rid -eq 'win-x64') {
 @'
 @echo off
-start "Broiler Office Demo" "%~dp0launcher\Broiler.Launcher.Windows.exe"
+start "Broiler Platform Suite" "%~dp0launcher\Broiler.Launcher.Windows.exe"
 '@ | Set-Content -LiteralPath (Join-Path $bundle 'Start-Broiler-Office.cmd') -Encoding ascii
 } else {
 @'

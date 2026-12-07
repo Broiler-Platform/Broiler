@@ -9,11 +9,12 @@ public sealed class OfficePackageDownloader(HttpClient client, string cacheDirec
     public static Uri DownloadUri(OfficeRelease release, OfficeComponent component)
     {
         OfficeCatalog.ValidateComponent(component);
-        if (release.Tag != "office-v" + release.OfficeVersion) throw new InvalidDataException("Invalid Office release identity.");
+        string version = release.EffectiveVersion;
+        if (release.Tag != OfficeCatalog.SuiteTagPrefix + version && release.Tag != OfficeCatalog.LegacyOfficeTagPrefix + version)
+            throw new InvalidDataException("Invalid suite release identity.");
         string repository = "Broiler-Platform/Broiler", tag = release.Tag;
-        if (OfficeBuild.IsBootstrapDemo && release.Demo) {
-            // Old bootstrap manifests omitted provenance fields. The four known
-            // product IDs/version pairs still resolve to the same fixed sources.
+        if (release.Online || (OfficeBuild.IsBootstrapDemo && release.Demo)) {
+            // Online suite manifests (and legacy bootstrap manifests) resolve component downloads directly from pinned producer releases.
             var source = OfficeCatalog.ProductSource(component);
             repository = component.SourceRepository ?? source.Repository;
             tag = component.SourceTag ?? source.Tag;
@@ -25,13 +26,16 @@ public sealed class OfficePackageDownloader(HttpClient client, string cacheDirec
     public async Task<VerifiedPackage> EnsureArchiveAsync(VerifiedPackage package, IProgress<InstallProgress>? progress = null, CancellationToken token = default)
     {
         if (File.Exists(package.ArchivePath)) return package; // Installer rehashes the protected snapshot.
-        if (package.Release.Demo && !OfficeBuild.IsBootstrapDemo) throw new InvalidDataException("Unsigned demo packages are local-only and cannot be downloaded automatically.");
+        if (package.Release.Demo && !package.Release.Online && !OfficeBuild.IsBootstrapDemo)
+            throw new InvalidDataException("Unsigned demo packages are local-only and cannot be downloaded automatically.");
         CancellationToken callerToken = token;
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(TimeSpan.FromMinutes(10));
         token = timeout.Token;
         OfficeCatalog.ValidateComponent(package.Component);
-        if (package.Release.Tag != "office-v" + package.Release.OfficeVersion) throw new InvalidDataException("Invalid Office release identity.");
+        string version = package.Release.EffectiveVersion;
+        if (package.Release.Tag != OfficeCatalog.SuiteTagPrefix + version && package.Release.Tag != OfficeCatalog.LegacyOfficeTagPrefix + version)
+            throw new InvalidDataException("Invalid suite release identity.");
         string cache = Path.GetFullPath(cacheDirectory);
         OfficeInstallPaths.RejectLinks(cache);
         Directory.CreateDirectory(cache);
@@ -77,7 +81,7 @@ public sealed class OfficePackageDownloader(HttpClient client, string cacheDirec
         }
         catch (OperationCanceledException) when (!callerToken.IsCancellationRequested)
         {
-            throw new TimeoutException("The Office package download timed out; retry when the connection is available.");
+            throw new TimeoutException($"The {OfficeCatalog.SuiteName} package download timed out; retry when the connection is available.");
         }
         finally { if (File.Exists(temporary)) File.Delete(temporary); }
     }

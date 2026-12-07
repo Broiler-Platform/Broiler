@@ -46,8 +46,8 @@ internal sealed class LauncherWindow : Direct2DWindow, IUiHost, IUiCursorHost
     public LauncherWindow(bool ownsMessageLoop = true) : base(new BWindowOptions
     {
         Title = OfficeBuild.IsDemo
-            ? "Broiler Office Demo (unsigned)"
-            : OfficeBuild.IsAllInOne ? "Broiler Office" : "Broiler Launcher",
+            ? "Broiler Platform Suite (Preview)"
+            : "Broiler Platform Suite",
         ClientWidth = 840,
         ClientHeight = 560,
         MinClientWidth = 640,

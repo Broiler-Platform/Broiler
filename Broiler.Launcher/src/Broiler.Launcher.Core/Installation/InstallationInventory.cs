@@ -13,6 +13,15 @@ public sealed class OfficeInstallPaths(string userRoot, string machineRoot)
         string machine = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
         if (!Path.IsPathFullyQualified(user) || !Path.IsPathFullyQualified(machine))
             throw new InvalidOperationException("The operating system installation directories are unavailable.");
+        return new(Path.Combine(user, "Broiler", "Suite"), Path.Combine(machine, "Broiler", "Suite"));
+    }
+
+    public static OfficeInstallPaths CreateLegacyOfficeDefault()
+    {
+        string user = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        string machine = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
+        if (!Path.IsPathFullyQualified(user) || !Path.IsPathFullyQualified(machine))
+            throw new InvalidOperationException("The operating system installation directories are unavailable.");
         return new(Path.Combine(user, "Broiler", "Office"), Path.Combine(machine, "Broiler", "Office"));
     }
     public string Root(InstallScope scope) => scope switch
@@ -96,18 +105,21 @@ public sealed class InstallationInventory(OfficeInstallPaths paths, Func<string,
     internal string ValidateReceipt(InstallReceipt receipt, string id, InstallScope scope)
     {
         if (receipt.SchemaVersion != 1 || receipt.ProductId != id || receipt.Scope != scope || receipt.InstalledAtUtc == default ||
-            receipt.ReleaseTag.Length > 128 || !receipt.ReleaseTag.StartsWith("office-v", StringComparison.Ordinal))
-            throw new InvalidDataException("Invalid installed Office receipt.");
+            receipt.ReleaseTag.Length > 128 || !OfficeCatalog.IsSuiteReleaseTag(receipt.ReleaseTag))
+            throw new InvalidDataException("Invalid installed suite receipt.");
         OfficeCatalog.ValidateComponent(new(id, receipt.Version, receipt.Rid, receipt.Asset, 1,
             receipt.Sha256, "zip", receipt.EntryPoint, receipt.Invocation, "self-contained"));
         string versionDir = paths.VersionDirectory(receipt);
         OfficeInstallPaths.RejectLinks(versionDir);
-        var saved = OfficeJson.Deserialize<InstallReceipt>(OfficeInstallPaths.ReadBounded(Path.Combine(versionDir, ".office-receipt.json"), 64 * 1024));
+        string suiteReceiptPath = Path.Combine(versionDir, ".suite-receipt.json");
+        string legacyReceiptPath = Path.Combine(versionDir, ".office-receipt.json");
+        string receiptPath = File.Exists(suiteReceiptPath) ? suiteReceiptPath : legacyReceiptPath;
+        var saved = OfficeJson.Deserialize<InstallReceipt>(OfficeInstallPaths.ReadBounded(receiptPath, 64 * 1024));
         if (saved != receipt) throw new InvalidDataException("The active record and version receipt disagree.");
         string executable = Path.Combine(versionDir, receipt.EntryPoint);
         OfficeInstallPaths.RejectLinks(executable);
-        if (!File.Exists(executable)) throw new InvalidDataException("The installed Office entry point is missing.");
-        if (scope == InstallScope.Machine && (!IsMachinePathTrusted(executable) || !IsMachinePathTrusted(Path.Combine(versionDir, ".office-receipt.json"))))
+        if (!File.Exists(executable)) throw new InvalidDataException("The installed suite entry point is missing.");
+        if (scope == InstallScope.Machine && (!IsMachinePathTrusted(executable) || !IsMachinePathTrusted(receiptPath)))
             throw new InvalidDataException("The machine product files are not protected from ordinary user writes.");
         if (id == "boss" && !File.Exists(Path.Combine(versionDir, "wwwroot", "index.html")))
             throw new InvalidDataException("The BOSS web assets are missing.");
@@ -123,7 +135,8 @@ public sealed class BundledOfficePackageSource(string directory, OfficeReleaseVe
     public static BundledOfficePackageSource CreateDefault()
     {
         string directory = AppContext.BaseDirectory;
-        if (!File.Exists(Path.Combine(directory, "office-release.json")) &&
+        if (!File.Exists(Path.Combine(directory, OfficeCatalog.SuiteManifestFileName)) &&
+            !File.Exists(Path.Combine(directory, OfficeCatalog.LegacyManifestFileName)) &&
             Path.GetFileName(Path.TrimEndingDirectorySeparator(directory)).Equals("launcher", StringComparison.OrdinalIgnoreCase))
             directory = Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(directory))!;
         return new(directory, OfficeReleaseVerifier.CreateDefault());
@@ -131,18 +144,22 @@ public sealed class BundledOfficePackageSource(string directory, OfficeReleaseVe
     public VerifiedPackage Read(string productId)
     {
         OfficeCatalog.ValidateId(productId);
-        if (!verifier.CanReadPackages) throw new InvalidDataException("No trusted Office release key is configured in this launcher.");
-        byte[] manifest = OfficeInstallPaths.ReadBounded(Path.Combine(DirectoryPath, "office-release.json"), 1024 * 1024);
-        string signaturePath = Path.Combine(DirectoryPath, "office-release.signature.json");
+        if (!verifier.CanReadPackages) throw new InvalidDataException($"No trusted {OfficeCatalog.SuiteName} release key is configured in this launcher.");
+        string suiteManifest = Path.Combine(DirectoryPath, OfficeCatalog.SuiteManifestFileName);
+        bool useSuiteManifest = File.Exists(suiteManifest);
+        string manifestPath = useSuiteManifest ? suiteManifest : Path.Combine(DirectoryPath, OfficeCatalog.LegacyManifestFileName);
+        byte[] manifest = OfficeInstallPaths.ReadBounded(manifestPath, 1024 * 1024);
+        string signaturePath = Path.Combine(DirectoryPath, useSuiteManifest ? OfficeCatalog.SuiteSignatureFileName : OfficeCatalog.LegacySignatureFileName);
         byte[] signature = File.Exists(signaturePath) ? OfficeInstallPaths.ReadBounded(signaturePath, 16 * 1024) : [];
         var release = verifier.Verify(manifest, signature);
         string currentRid = OperatingSystem.IsWindows() ? "win-x64" : "linux-x64";
         var component = release.Components.SingleOrDefault(c => c.Id == productId && c.Rid == currentRid)
             ?? release.Components.SingleOrDefault(c => c.Id == productId)
-            ?? throw new InvalidDataException("This Office package does not contain the selected product.");
+            ?? throw new InvalidDataException($"This {OfficeCatalog.SuiteName} package does not contain the selected product.");
         string archive = Path.Combine(DirectoryPath, "packages", component.Asset);
         OfficeInstallPaths.RejectLinks(archive);
-        if (release.Demo && !OfficeBuild.IsBootstrapDemo && !File.Exists(archive)) throw new InvalidDataException("Demo installation requires the bundled local archive.");
+        if (release.Demo && !release.Online && !OfficeBuild.IsBootstrapDemo && !File.Exists(archive))
+            throw new InvalidDataException("Demo installation requires the bundled local archive.");
         return new(release, component, archive);
     }
 }

@@ -22,7 +22,7 @@ public sealed partial class LauncherView
     public IReleaseCatalogClient ReleaseCatalog => _releaseCatalog;
     public void AcceptReleaseCheck(ReleaseCheck check) { _releaseCandidates = check.Releases; RefreshUpdateActions(); }
     public bool IsOperationInProgress => _updating || _bossBusy || _bossInstall is not null || _installOperations.Count != 0;
-    public void ReportSettingsBusy() => _statusLabel.Text = "Finish or cancel the current Office operation before editing settings.";
+    public void ReportSettingsBusy() => _statusLabel.Text = "Finish or cancel the current Suite operation before editing settings.";
     private readonly IReleaseCatalogClient _releaseCatalog;
     private readonly IUpdateService _updateService;
     private readonly List<StandardButton> _updateButtons = [];
@@ -65,11 +65,11 @@ public sealed partial class LauncherView
     }
     private void OpenLauncherUpdate()
     {
-        if (_launcherUpdatePage is null) { _statusLabel.Text = "Check for Office updates first; no newer launcher is currently known."; return; }
+        if (_launcherUpdatePage is null) { _statusLabel.Text = "Check for Suite updates first; no newer launcher is currently known."; return; }
         try
         {
             Process.Start(new ProcessStartInfo(_launcherUpdatePage.AbsoluteUri) { UseShellExecute = true })?.Dispose();
-            _statusLabel.Text = "Download the Office bundle, verify its manifest/signature, then close this launcher and start the new copy.";
+            _statusLabel.Text = "Download the Broiler Platform Suite bundle, verify its manifest/signature, then close this launcher and start the new copy.";
         }
         catch (Exception ex) { _statusLabel.Text = "Launcher update: " + ex.Message; }
     }
@@ -105,7 +105,7 @@ public sealed partial class LauncherView
     {
         if (OwnerWindow is null || _updating) return;
         var dialog = new StandardFileDialog { Mode = UiFileDialogMode.Open, PreferredSize = new BSize(640, 420) };
-        dialog.SetFileTypeFilters([new UiFileDialogFilter("Office manifest (office-release.json)", "office-release.json")]);
+        dialog.SetFileTypeFilters([new UiFileDialogFilter("Suite manifest (suite-release.json;office-release.json)", "suite-release.json;office-release.json")]);
         var size = OwnerWindow.Bounds.Size;
         var placement = new BRect(20, 20, Math.Min(640, Math.Max(300, size.Width - 40)), Math.Min(420, Math.Max(260, size.Height - 40)));
         var result = await dialog.ShowOpenModal(OwnerWindow, placement);
@@ -158,8 +158,8 @@ public sealed partial class LauncherView
         if (plan is null) return;
         if (!plan.Candidate.Compatible || (plan.Candidate.Release.Demo && !plan.Candidate.Local))
         {
-            _statusLabel.Text = !plan.Candidate.Compatible ? "Install the newer launcher from the Office bundle first."
-                : "Download and extract the demo Office bundle, then choose Tools > Use local update bundle.";
+            _statusLabel.Text = !plan.Candidate.Compatible ? "Install the newer launcher from the Broiler Platform Suite bundle first."
+                : "Download and extract the suite bundle, then choose Tools > Use local update bundle.";
             try { Process.Start(new ProcessStartInfo(plan.Candidate.ReleasePage.AbsoluteUri) { UseShellExecute = true })?.Dispose(); }
             catch (Exception ex) { _statusLabel.Text += " " + ex.Message; }
             return;

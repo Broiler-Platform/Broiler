@@ -62,15 +62,14 @@ public sealed class P0LaunchTests : IDisposable
         Assert.False(started);
     }
 
-    [Theory]
-    [InlineData(BroilerAppId.Cell)]
-    public void UnsupportedLinuxProductsCannotBypassCapabilityWithCustomPath(BroilerAppId id)
+    [Fact]
+    public void UnsupportedLinuxProductsCannotBypassCapabilityWithCustomPath()
     {
-        var app = BroilerAppInfo.CreateDefaultSuite().Single(a => a.Id == id);
+        var app = BroilerAppInfo.CreateDefaultSuite().Single(a => a.Id == BroilerAppId.Cell) with { SupportsLinux = false };
         string binary = Path.Combine(_root, "custom.dll");
         File.WriteAllText(binary, "fixture");
         var store = new Store();
-        store.Value.Apps[id] = new() { UseAutoDetect = false, ExecutablePath = binary };
+        store.Value.Apps[app.Id] = new() { UseAutoDetect = false, ExecutablePath = binary };
         var service = new AppLauncherService([app], store, isWindows: false, inventory: new EmptyInstallationInventory());
         Assert.Null(app.GetPlatform(false));
         Assert.False(service.ResolveApp(app, _root).IsAvailable);

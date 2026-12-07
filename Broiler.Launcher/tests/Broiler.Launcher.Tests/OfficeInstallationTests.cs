@@ -126,6 +126,7 @@ public sealed partial class OfficeInstallationTests : IDisposable
     [InlineData("CON.txt")]
     [InlineData("trailing.")]
     [InlineData(".office-receipt.json")]
+    [InlineData(".suite-receipt.json")]
     public async Task UnsafeArchivePathsCannotActivate(string name)
     {
         WritePackage(names: ["Broiler.Writer.Windows.exe", name]);
@@ -478,8 +479,10 @@ public sealed partial class OfficeInstallationTests : IDisposable
     [Theory]
     [InlineData("launcher", "Broiler.Launcher.Linux")]
     [InlineData("browser", "Broiler.Browser.Linux")]
+    [InlineData("mail", "Broiler.Mail.Linux")]
     [InlineData("writer", "Broiler.Writer.Linux")]
     [InlineData("cell", "Broiler.Cells.Linux")]
+    [InlineData("plate", "Broiler.Plate.Linux")]
     [InlineData("boss", "Broiler.Office.Server")]
     public void LinuxComponentEntryPointsAndRidAreValidated(string id, string entryPoint)
     {
@@ -518,6 +521,59 @@ public sealed partial class OfficeInstallationTests : IDisposable
         Assert.Equal("1.0.0", res.InstalledVersion);
         Assert.Equal(InstallScope.User, res.InstallScope);
         Assert.Equal(Path.Combine(versionDir, "Broiler.Writer.Linux"), res.ResolvedPath);
+    }
+
+    [Theory]
+    [InlineData("fond")]
+    [InlineData("fonds")]
+    [InlineData("code")]
+    public void ExcludedExperimentalProductsAreRejectedBySuiteCatalog(string excludedId)
+    {
+        Assert.True(OfficeCatalog.IsExcluded(excludedId));
+        var ex = Assert.Throws<InvalidDataException>(() => OfficeCatalog.ValidateId(excludedId));
+        Assert.Contains("Excluded experimental product", ex.Message);
+        Assert.DoesNotContain(excludedId, OfficeCatalog.SuiteProductIds);
+        Assert.DoesNotContain(excludedId, OfficeCatalog.ProductIds);
+    }
+
+    [Fact]
+    public void BluebirdManifestAndSuiteInstallPathsAreSupported()
+    {
+        var defaults = OfficeInstallPaths.CreateDefault();
+        Assert.EndsWith(Path.Combine("Broiler", "Suite"), defaults.UserRoot);
+        Assert.EndsWith(Path.Combine("Broiler", "Suite"), defaults.MachineRoot);
+
+        Assert.Equal(["browser", "mail", "writer", "cell", "plate"], OfficeCatalog.SuiteProductIds);
+        Assert.Equal("Broiler.Mail.Windows.exe", OfficeCatalog.EntryPoint("mail", "native", "win-x64"));
+        Assert.Equal(("Broiler-Platform/Broiler.Mail", "mail-v0.1.0-bluebird.0"),
+            OfficeCatalog.ProductSource(new("mail", "0.1.0-bluebird.0", "win-x64", "Broiler.Mail-0.1.0-bluebird.0-win-x64.zip",
+                1024, new string('a', 64), "zip", "Broiler.Mail.Windows.exe", "native", "native-aot")));
+
+        string suiteDir = Path.Combine(_root, "bluebird-bundle");
+        Directory.CreateDirectory(Path.Combine(suiteDir, "packages"));
+        string archive = Path.Combine(suiteDir, "packages", "mail.zip");
+        using (var zip = ZipFile.Open(archive, ZipArchiveMode.Create))
+        using (var writer = new StreamWriter(zip.CreateEntry("Broiler.Mail.Windows.exe").Open()))
+            writer.Write("bluebird-mail");
+        var mailComponent = new OfficeComponent("mail", "0.1.0-bluebird.0", "win-x64", "mail.zip", new FileInfo(archive).Length,
+            Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(archive))), "zip", "Broiler.Mail.Windows.exe", "native", "native-aot");
+        var suiteRelease = new OfficeRelease(1, "0.1.0-bluebird.0", "preview", "suite-v0.1.0-bluebird.0",
+            new string('d', 40), "0.1.0-bluebird.0", [mailComponent])
+        {
+            SuiteVersion = "0.1.0-bluebird.0",
+            Codename = "Bluebird",
+            Demo = false,
+        };
+        byte[] data = JsonSerializer.SerializeToUtf8Bytes(suiteRelease, OfficeJson.Options);
+        File.WriteAllBytes(Path.Combine(suiteDir, OfficeCatalog.SuiteManifestFileName), data);
+        byte[] signature = _rsa.SignData(data, HashAlgorithmName.SHA256, RSASignaturePadding.Pss);
+        File.WriteAllText(Path.Combine(suiteDir, OfficeCatalog.SuiteSignatureFileName),
+            JsonSerializer.Serialize(new ReleaseSignature(1, "fixture", Convert.ToBase64String(signature)), OfficeJson.Options));
+
+        var source = new BundledOfficePackageSource(suiteDir, _verifier);
+        var verified = source.Read("mail");
+        Assert.Equal("Bluebird", verified.Release.Codename);
+        Assert.Equal("suite-v0.1.0-bluebird.0", verified.Release.Tag);
     }
 
     private sealed class DownloadHandler(byte[] bytes) : HttpMessageHandler

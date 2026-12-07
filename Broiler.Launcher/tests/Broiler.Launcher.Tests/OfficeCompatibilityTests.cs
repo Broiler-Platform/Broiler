@@ -12,7 +12,7 @@ public sealed partial class OfficeInstallationTests
         Assert.True((await Install()).Succeeded);
         BossPackage("1.1.0");
         var blocked = await Installer().InstallAsync(_source.Read("boss"), InstallScope.User);
-        Assert.False(blocked.Succeeded); Assert.Contains("Office-approved", blocked.Message);
+        Assert.False(blocked.Succeeded); Assert.Contains("Suite-approved", blocked.Message);
         Assert.Equal("1.0.0", Installed().Receipt!.Version);
         _release = _release with { Components = [.. _release.Components, writer with { Asset = "retained-writer.zip" }] };
         Sign();
@@ -33,7 +33,7 @@ public sealed partial class OfficeInstallationTests
         _release = _release with { Components = [nextWriter, boss with { Version = "1.1.0" }] }; Sign();
         var updater = Updater(); var plan = Assert.Single(updater.FindUpdates([Candidate()]), p => p.Component.Id == "writer");
         var blocked = await updater.ApplyAsync(plan);
-        Assert.False(blocked.Succeeded); Assert.Contains("Office-approved", blocked.Message);
+        Assert.False(blocked.Succeeded); Assert.Contains("Suite-approved", blocked.Message);
         Assert.Equal("1.0.0", Installed().Receipt!.Version);
         // A separately tested single-component change has a valid intermediate vector.
         _release = _release with { Components = [nextWriter, boss] }; Sign();

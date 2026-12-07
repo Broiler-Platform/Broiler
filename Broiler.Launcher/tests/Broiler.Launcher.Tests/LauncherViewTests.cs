@@ -20,6 +20,7 @@ public partial class LauncherViewTests
         public BroilerAppInfo? LastLaunchedApp { get; private set; }
         public int LaunchCount { get; private set; }
         public bool IsAvailable { get; set; } = true;
+        public bool IsWindows { get; set; } = true;
         public LauncherSettings Settings { get; set; } = new();
 
         public void UpdateSettings(LauncherSettings settings) => Settings = settings;
@@ -73,13 +74,13 @@ public partial class LauncherViewTests
         view.Measure(new BSize(840, 560));
         view.Arrange(new BRect(0, 0, 840, 560));
 
-        // Press Ctrl+2 for Writer
+        // Press Ctrl+3 for Writer (0: Browser, 1: Mail, 2: Writer)
         var keyEvent = UiInputEvent.FromKeyboardKey(new KeyboardKeyEvent(
             new InputEventHeader(InputDeviceId.FromOpaqueValue("test"), new InputTimestamp(1, 1000, "test"), 1),
-            KeyboardKey.FromName("2"),
+            KeyboardKey.FromName("3"),
             KeyboardKeyTransition.Down,
             KeyboardModifierState.Control,
-            0x32,
+            0x33,
             0,
             0,
             false,
@@ -220,6 +221,20 @@ public partial class LauncherViewTests
     }
 
     [Fact]
+    public async Task LauncherView_OnLinux_DisablesUnsupportedMailCardAndSkipsInstall()
+    {
+        var mockService = new MockLauncherService { IsWindows = false };
+        var installation = new ControlledInstaller();
+        using var view = new LauncherView(mockService, installation, new FakeBossController());
+        await view.RefreshInstallationActionsAsync();
+
+        // Mail is index 1 (Browser, Mail, Writer, Cell, Plate) and returns null for GetPlatform(false).
+        view.LaunchByIndex(1);
+        Assert.Equal(0, mockService.LaunchCount);
+        Assert.Equal(0, installation.Calls);
+    }
+
+    [Fact]
     public async Task BossInstallationTargetsBossRatherThanTheSelectedDesktopApp()
     {
         var installation = new ControlledInstaller();
@@ -251,8 +266,61 @@ public partial class LauncherViewTests
         public void Dispose() { }
     }
 
+    [Fact]
+    public async Task LauncherView_OnlineDownloadMode_EnablesDownloadAndStartInBothScopesWithoutDemoFlag()
+    {
+        var mockService = new MockLauncherService { IsAvailable = false, IsWindows = true };
+        var installer = new ControlledInstaller { RequiresDownload = true };
+        using var view = new LauncherView(mockService, installer, new FakeBossController());
+        await view.RefreshInstallationActionsAsync();
+
+        var splits = Splits(view);
+        for (int i = 0; i < 5; i++)
+        {
+            Assert.Equal("Download & start", splits[i].Text);
+            Assert.True(splits[i].IsPrimaryEnabled);
+            Assert.Equal("Download & install for user", splits[i].Menu.Items[0].Text);
+            Assert.True(splits[i].Menu.Items[0].IsEnabled);
+            Assert.Equal("Download & install for all", splits[i].Menu.Items[1].Text);
+            Assert.True(splits[i].Menu.Items[1].IsEnabled);
+        }
+    }
+
+    [Theory]
+    [InlineData(640, 480)]
+    [InlineData(1280, 960)]
+    public void LauncherView_FiveProductCards_ArrangeInTwoColumnsWithoutOverlap(double width, double height)
+    {
+        var mockService = new MockLauncherService();
+        using var view = new LauncherView(mockService, new ControlledInstaller(), new FakeBossController());
+        view.Measure(new BSize(width, height));
+        view.Arrange(new BRect(0, 0, width, height));
+
+        var rects = (List<BRect>)typeof(LauncherView).GetField("_cardRects", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(view)!;
+        Assert.Equal(5, rects.Count);
+        for (int i = 0; i < rects.Count; i++)
+        {
+            Assert.False(rects[i].IsEmpty);
+            Assert.True(rects[i].Width > 200);
+            Assert.True(rects[i].Height >= 90);
+            Assert.True(rects[i].Right <= width);
+            Assert.True(rects[i].Bottom <= height - 32 + 0.01);
+            for (int j = i + 1; j < rects.Count; j++)
+            {
+                bool overlaps = rects[i].X < rects[j].Right && rects[i].Right > rects[j].X &&
+                                rects[i].Y < rects[j].Bottom && rects[i].Bottom > rects[j].Y;
+                Assert.False(overlaps, $"Card {i} and card {j} overlap at {width}x{height}");
+            }
+        }
+        // Two-column layout puts cards 0 & 1 on the same row and cards 2 & 3 on row 2.
+        Assert.Equal(rects[0].Y, rects[1].Y);
+        Assert.True(rects[1].X > rects[0].Right);
+        Assert.True(rects[2].Y > rects[0].Bottom);
+    }
+
     private sealed class ControlledInstaller : IProductInstallationService
     {
+        public bool RequiresDownload;
         public int Calls;
         public IProgress<InstallProgress>? Progress;
         public CancellationToken Token;
@@ -260,7 +328,12 @@ public partial class LauncherViewTests
         public InstallScope Scope;
         public TaskCompletionSource<InstallResult> Completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public Task<InstallAvailability> GetAvailabilityAsync(string productId, InstallScope scope, CancellationToken token = default) =>
-            Task.FromResult(new InstallAvailability(true, "Install", new(productId, scope, InstallationState.NotInstalled)));
+            Task.FromResult(new InstallAvailability(true,
+                scope == InstallScope.User
+                    ? (RequiresDownload ? "Download & install for user" : "Install")
+                    : (RequiresDownload ? "Download & install for all" : "Install"),
+                new(productId, scope, InstallationState.NotInstalled),
+                RequiresDownload));
         public Task<InstallResult> InstallAsync(string productId, InstallScope scope, IProgress<InstallProgress>? progress = null, CancellationToken token = default)
         {
             Calls++;

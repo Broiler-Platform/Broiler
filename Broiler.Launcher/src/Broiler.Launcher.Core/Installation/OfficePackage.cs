@@ -19,6 +19,11 @@ public sealed record OfficeRelease(int SchemaVersion, string OfficeVersion, stri
     string Commit, string MinimumLauncherVersion, OfficeComponent[] Components)
 {
     public bool Demo { get; init; }
+    public bool Online { get; init; }
+    public string? SuiteVersion { get; init; }
+    public string? Codename { get; init; }
+    [JsonIgnore]
+    public string EffectiveVersion => !string.IsNullOrEmpty(SuiteVersion) ? SuiteVersion : OfficeVersion;
 }
 public sealed record ReleaseSignature(int SchemaVersion, string KeyId, string Signature);
 public sealed record VerifiedPackage(OfficeRelease Release, OfficeComponent Component, string ArchivePath);
@@ -33,7 +38,7 @@ public sealed record InstallationInfo(string ProductId, InstallScope Scope, Inst
     InstallReceipt? Receipt = null, string? ExecutablePath = null, string? Diagnostic = null);
 public sealed record InstallProgress(string Stage, int? Percent = null, bool CanCancel = true);
 public sealed record InstallResult(bool Succeeded, string Message, bool Canceled = false);
-public sealed record InstallAvailability(bool CanInstall, string Reason, InstallationInfo Installation);
+public sealed record InstallAvailability(bool CanInstall, string Reason, InstallationInfo Installation, bool RequiresDownload = false);
 
 public static class OfficeJson
 {
@@ -57,10 +62,50 @@ public static class OfficeJson
 
 public static class OfficeCatalog
 {
-    public static readonly string[] ProductIds = ["browser", "writer", "cell", "plate", "boss"];
+    public const string SuiteName = "Broiler Platform Suite";
+    public const string DefaultCodename = "Bluebird";
+    public const string BluebirdPreview0Version = "0.1.0-bluebird.0";
+    public const string SuiteTagPrefix = "suite-v";
+    public const string LegacyOfficeTagPrefix = "office-v";
+    public const string SuiteManifestFileName = "suite-release.json";
+    public const string SuiteSignatureFileName = "suite-release.signature.json";
+    public const string LegacyManifestFileName = "office-release.json";
+    public const string LegacySignatureFileName = "office-release.signature.json";
+
+    public static readonly string[] SuiteProductIds = ["browser", "mail", "writer", "cell", "plate"];
+    public static readonly string[] OptionalProductIds = ["boss"];
+    public static readonly string[] ExcludedProductIds = ["fond", "fonds", "code"];
+    public static readonly string[] ProductIds = ["browser", "mail", "writer", "cell", "plate", "boss"];
+
+    public static bool IsExcluded(string id) =>
+        ExcludedProductIds.Contains(id, StringComparer.OrdinalIgnoreCase);
+
+    public static bool IsSuiteReleaseTag(string tag) =>
+        tag.StartsWith(SuiteTagPrefix, StringComparison.Ordinal) ||
+        tag.StartsWith(LegacyOfficeTagPrefix, StringComparison.Ordinal);
+
+    public static bool TryParseReleaseTag(string tag, out string version)
+    {
+        if (tag.StartsWith(SuiteTagPrefix, StringComparison.Ordinal))
+        {
+            version = tag[SuiteTagPrefix.Length..];
+            return true;
+        }
+        if (tag.StartsWith(LegacyOfficeTagPrefix, StringComparison.Ordinal))
+        {
+            version = tag[LegacyOfficeTagPrefix.Length..];
+            return true;
+        }
+        version = string.Empty;
+        return false;
+    }
+
     public static void ValidateId(string id)
     {
-        if (!ProductIds.Contains(id, StringComparer.Ordinal)) throw new InvalidDataException("Unknown Office product.");
+        if (IsExcluded(id))
+            throw new InvalidDataException($"Excluded experimental product '{id}' cannot be registered in {SuiteName}.");
+        if (!ProductIds.Contains(id, StringComparer.Ordinal))
+            throw new InvalidDataException($"Unknown {SuiteName} product.");
     }
 
     public static string EntryPoint(string id, string invocation) => EntryPoint(id, invocation, "win-x64");
@@ -72,6 +117,7 @@ public static class OfficeCatalog
         string name = id switch
         {
             "browser" => isLinux ? "Broiler.Browser.Linux" : "Broiler.Browser.Windows",
+            "mail" => isLinux ? "Broiler.Mail.Linux" : "Broiler.Mail.Windows",
             "writer" => isLinux ? "Broiler.Writer.Linux" : "Broiler.Writer.Windows",
             "cell" => isLinux ? "Broiler.Cells.Linux" : "Broiler.Cells.Windows",
             "plate" => isLinux ? "Broiler.Plate.Linux" : "Broiler.Plate.Windows",
@@ -85,6 +131,7 @@ public static class OfficeCatalog
     public static (string Repository, string Tag) ProductSource(OfficeComponent item) => item.Id switch
     {
         "browser" => ("Broiler-Platform/Broiler.Browser", "browser-v" + item.Version),
+        "mail" => ("Broiler-Platform/Broiler.Mail", "mail-v" + item.Version),
         "writer" => ("Broiler-Platform/Broiler.Writer", "writer-v" + item.Version),
         "cell" => ("Broiler-Platform/Broiler.Cells", "cells-v" + item.Version),
         "plate" => ("Broiler-Platform/Broiler.Plate", "plate-v" + item.Version),
@@ -171,18 +218,21 @@ public sealed class OfficeReleaseVerifier(IReadOnlyDictionary<string, string> pu
     private OfficeRelease ValidateManifest(byte[] manifest, bool unsigned, bool allowNewerLauncher)
     {
         var release = OfficeJson.Deserialize<OfficeRelease>(manifest) ?? throw new InvalidDataException("Missing release manifest.");
+        string version = release.EffectiveVersion;
         if ((unsigned && !release.Demo) || (release.Demo && (!allowUnsignedDemo || release.Channel != "preview" ||
-            !Regex.IsMatch(release.OfficeVersion, @"^[0-9]+\.[0-9]+\.[0-9]+-demo\.[1-9][0-9]*\z"))))
+            !Regex.IsMatch(version, @"^[0-9]+\.[0-9]+\.[0-9]+-(?:demo|bluebird)\.(?:0|[1-9][0-9]*)\z"))))
             throw new InvalidDataException("Unsigned packages require a demo launcher and an explicitly marked demo prerelease.");
-        _ = OfficeVersion.Parse(release.OfficeVersion);
+        _ = OfficeVersion.Parse(version);
+        bool validTag = release.Tag == OfficeCatalog.SuiteTagPrefix + version ||
+                        release.Tag == OfficeCatalog.LegacyOfficeTagPrefix + version;
         if (release.SchemaVersion != 1 || release.Channel is not ("stable" or "preview") ||
-            release.Tag != "office-v" + release.OfficeVersion || !Regex.IsMatch(release.Commit, @"^[a-f0-9]{40}\z") ||
-            (release.Channel == "stable" && release.OfficeVersion.Split('+')[0].Contains('-')) ||
+            !validTag || !Regex.IsMatch(release.Commit, @"^[a-f0-9]{40}\z") ||
+            (release.Channel == "stable" && version.Split('+')[0].Contains('-')) ||
             (!IsCompatible(release) && !allowNewerLauncher) ||
             release.Components is null || release.Components.Length is < 1 or > 32)
-            throw new InvalidDataException("Invalid or incompatible Office release manifest.");
+            throw new InvalidDataException($"Invalid or incompatible {OfficeCatalog.SuiteName} release manifest.");
         foreach (var component in release.Components) OfficeCatalog.ValidateComponent(component);
-        if (release.Components.GroupBy(c => (c.Id, c.Rid)).Any(g => g.Count() != 1)) throw new InvalidDataException("Duplicate Office component.");
+        if (release.Components.GroupBy(c => (c.Id, c.Rid)).Any(g => g.Count() != 1)) throw new InvalidDataException("Duplicate suite component.");
         return release;
     }
 }
@@ -193,6 +243,11 @@ public static class OfficeBuild
     public static bool IsBootstrapDemo => true;
 #else
     public static bool IsBootstrapDemo => false;
+#endif
+#if BROILER_SUITE_ONLINE || BROILER_OFFICE_BOOTSTRAP_DEMO
+    public static bool IsOnlineSuite => true;
+#else
+    public static bool IsOnlineSuite => false;
 #endif
 #if BROILER_OFFICE_DEMO
     public static bool IsDemo => true;

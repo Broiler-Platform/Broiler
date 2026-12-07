@@ -115,15 +115,29 @@ public sealed class AppLauncherService : IAppLauncherService
         }
 
         // Managed scope identity comes from receipts, independently of portable/workspace discovery.
+        // Check Broiler Platform Suite root first, then fall back to legacy Broiler Office installs if any exist.
         var preferredScope = _settings.GetOrCreate(app.Id).PreferredInstalledScope;
+        string appIdLower = app.Id.ToString().ToLowerInvariant();
+        string expectedRid = _isWindows ? "win-x64" : "linux-x64";
         foreach (var scope in new[] { preferredScope, preferredScope == InstallScope.User ? InstallScope.Machine : InstallScope.User })
         {
-            var installed = _inventory.Find(app.Id.ToString().ToLowerInvariant(), scope);
-            string expectedRid = _isWindows ? "win-x64" : "linux-x64";
+            var installed = _inventory.Find(appIdLower, scope);
             if (installed.State == InstallationState.Installed && installed.Receipt?.Rid == expectedRid)
                 return AppResolution.Available(installed.ExecutablePath!, installed.Receipt!.Invocation == "dotnet",
                     $"Installed for {(scope == InstallScope.User ? "user" : "all users")} ({installed.Receipt.Version})") with
                 { InstallScope = scope, InstalledVersion = installed.Receipt.Version };
+        }
+        if (_inventory is InstallationInventory)
+        {
+            var legacyInventory = new InstallationInventory(OfficeInstallPaths.CreateLegacyOfficeDefault());
+            foreach (var scope in new[] { preferredScope, preferredScope == InstallScope.User ? InstallScope.Machine : InstallScope.User })
+            {
+                var installed = legacyInventory.Find(appIdLower, scope);
+                if (installed.State == InstallationState.Installed && installed.Receipt?.Rid == expectedRid)
+                    return AppResolution.Available(installed.ExecutablePath!, installed.Receipt!.Invocation == "dotnet",
+                        $"Installed for {(scope == InstallScope.User ? "user" : "all users")} ({installed.Receipt.Version})") with
+                    { InstallScope = scope, InstalledVersion = installed.Receipt.Version };
+            }
         }
 
         // 1. Direct local lookup in application directory

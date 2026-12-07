@@ -36,13 +36,19 @@ public sealed class ProductInstallationService(BundledOfficePackageSource source
             return new InstallAvailability(false, $"Installed for {(scope == InstallScope.User ? "user" : "all users")} ({installed.Receipt!.Version})", installed);
         if (installed.State == InstallationState.Invalid)
             return new InstallAvailability(false, $"Installation needs repair: {installed.Diagnostic}", installed);
-        if (!PlatformSupported) return new InstallAvailability(false, "Office installation currently supports Windows x64 and Linux x64.", installed);
+        if (!PlatformSupported) return new InstallAvailability(false, "Broiler Platform Suite installation currently supports Windows x64 and Linux x64.", installed);
+        if (OperatingSystem.IsLinux() && string.Equals(productId, "mail", StringComparison.OrdinalIgnoreCase))
+            return new InstallAvailability(false, "Broiler Mail standalone Linux builds are deferred to Preview 1.", installed);
         if (scope == InstallScope.Machine && machineBroker is null)
             return new InstallAvailability(false, "Machine installation requires the Windows administrator helper.", installed);
         try
         {
-            _ = source.Read(productId);
-            return new InstallAvailability(true, scope == InstallScope.User ? "Install for user" : "Install for all", installed);
+            var package = source.Read(productId);
+            bool requiresDownload = !File.Exists(package.ArchivePath);
+            string actionLabel = scope == InstallScope.User
+                ? (requiresDownload ? "Download & install for user" : "Install for user")
+                : (requiresDownload ? "Download & install for all" : "Install for all");
+            return new InstallAvailability(true, actionLabel, installed, RequiresDownload: requiresDownload);
         }
         catch (Exception ex) { return new InstallAvailability(false, ex.Message, installed); }
     }, token);

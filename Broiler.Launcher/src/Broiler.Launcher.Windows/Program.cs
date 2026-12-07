@@ -37,7 +37,7 @@ internal static class Program
         }
         catch (Exception error)
         {
-            _ = WindowNative.MessageBox(0, error.ToString(), "Broiler Launcher", 0x10);
+            _ = WindowNative.MessageBox(0, error.ToString(), "Broiler Platform Suite", 0x10);
             return 1;
         }
     }

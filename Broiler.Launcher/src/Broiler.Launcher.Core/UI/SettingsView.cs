@@ -47,8 +47,8 @@ public sealed class SettingsView : UiElement
     public SettingsView(IAppLauncherService? launcherService = null, IReleaseCatalogClient? catalog = null)
     {
         _launcherService = NativeLauncherServices.ResolveLauncher(launcherService); _catalog = catalog;
-        AccessibleName = "Broiler Office settings";
-        _backButton = Button("Back (discard)", Discard); _titleLabel = StandardLabel.Title("Office settings");
+        AccessibleName = "Broiler Platform Suite settings";
+        _backButton = Button("Back (discard)", Discard); _titleLabel = StandardLabel.Title("Suite settings");
         _saveButton = Button("Save settings", SaveCurrentSettings); _cancelButton = Button("Cancel", Discard);
         _footerStatusLabel = StandardLabel.Muted("Save applies all sections. Back, Cancel and Escape discard edits.");
         _footerStatusLabel.Wrapping = UiTextWrapping.Wrap;
@@ -100,7 +100,7 @@ public sealed class SettingsView : UiElement
         _bossMode.SelectionChanged += (_, _) => UpdateBossMode();
         _bossPath.TextChanged += (_, _) => UpdateBossMode();
         var updates = _forms[3]; updates.Heading("Release checks");
-        _channel = Choice("Office release channel", "Stable", "Preview (includes prereleases)"); updates.Field("Release channel", _channel);
+        _channel = Choice("Suite release channel", "Stable", "Preview (includes prereleases)"); updates.Field("Release channel", _channel);
         _startupCheck = Check("Check for updates on launcher startup"); updates.Row(_startupCheck);
         _interval = Edit("Release check interval in hours"); updates.Field("Check interval (1–168 hours)", _interval);
         _checkNow = Button("Check now", () => _ = CheckNowAsync()); updates.Row(_checkNow);
