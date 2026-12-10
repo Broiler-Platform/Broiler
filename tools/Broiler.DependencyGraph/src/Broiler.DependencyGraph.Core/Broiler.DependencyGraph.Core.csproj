@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Broiler.DependencyGraph.Core</RootNamespace>
+    <AssemblyName>Broiler.DependencyGraph.Core</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Build.Locator" />
+    <PackageReference Include="Microsoft.Build" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Build.Framework" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Build.Utilities.Core" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.VisualStudio.SolutionPersistence" />
+    <PackageReference Include="NuGet.ProjectModel" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Rendering\Assets\viewer.html" LogicalName="Broiler.DependencyGraph.Core.Rendering.Assets.viewer.html" />
+    <EmbeddedResource Include="Rendering\Assets\viewer.css" LogicalName="Broiler.DependencyGraph.Core.Rendering.Assets.viewer.css" />
+    <EmbeddedResource Include="Rendering\Assets\viewer.js" LogicalName="Broiler.DependencyGraph.Core.Rendering.Assets.viewer.js" />
+  </ItemGroup>
+
+</Project>

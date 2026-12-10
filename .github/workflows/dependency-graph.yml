@@ -1,0 +1,59 @@
+name: Dependency Graph Documentation
+
+on:
+  workflow_dispatch:
+    inputs:
+      include_external_dot:
+        description: Include external NuGet packages in complete DOT export
+        required: false
+        default: 'true'
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  generate-dependency-graph:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository (with submodules)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Install Graphviz
+        run: sudo apt-get update && sudo apt-get install -y graphviz
+
+      - name: Build and test dependency graph tool
+        run: |
+          dotnet test tools/Broiler.DependencyGraph/Broiler.DependencyGraph.slnx -c Release
+
+      - name: Scan repository (read-only)
+        run: |
+          mkdir -p artifacts/dependency-graph
+          dotnet run --project tools/Broiler.DependencyGraph/src/Broiler.DependencyGraph.Cli -c Release -- \
+            scan . \
+            --output artifacts/dependency-graph/graph.json \
+            --exclude tools/Broiler.DependencyGraph \
+            --verbose
+
+      - name: Render HTML, DOT, SVG, and Markdown summary
+        run: |
+          CLI="dotnet run --project tools/Broiler.DependencyGraph/src/Broiler.DependencyGraph.Cli -c Release --no-build --"
+          $CLI render artifacts/dependency-graph/graph.json --format html --output artifacts/dependency-graph/dependencies.html
+          $CLI render artifacts/dependency-graph/graph.json --format dot --mode overview --output artifacts/dependency-graph/overview.dot
+          $CLI render artifacts/dependency-graph/graph.json --format svg --mode overview --output artifacts/dependency-graph/overview.svg
+          $CLI render artifacts/dependency-graph/graph.json --format dot --mode complete --output artifacts/dependency-graph/dependencies.dot
+          $CLI render artifacts/dependency-graph/graph.json --format svg --mode complete --no-external --output artifacts/dependency-graph/dependencies.svg
+          $CLI summary artifacts/dependency-graph/graph.json --output artifacts/dependency-graph/SUMMARY.md
+
+      - name: Upload dependency graph artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-graph-docs
+          path: artifacts/dependency-graph/

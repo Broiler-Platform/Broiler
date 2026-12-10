@@ -1,0 +1,15 @@
+<Project>
+  <!--
+    Standalone build configuration for Broiler.DependencyGraph.
+    Intentionally does NOT import the parent repository's Directory.Build.props so
+    the tool remains completely independent of the scanned repository.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <Deterministic>true</Deterministic>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>

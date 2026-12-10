@@ -1,0 +1,2766 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "pkg:broiler/platform-suite@0.1.0-bluebird.0",
+      "name": "Broiler Platform Suite (Bluebird - Preview 0)",
+      "version": "0.1.0-bluebird.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "broiler:codename",
+        "value": "Bluebird"
+      },
+      {
+        "name": "broiler:excludedProducts",
+        "value": "Broiler.Fond, Broiler.Code"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "application",
+      "bom-ref": "pkg:broiler/launcher@0.1.0-bluebird.0",
+      "name": "Broiler Platform Suite - Launcher",
+      "version": "0.1.0-bluebird.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "application",
+      "bom-ref": "pkg:broiler/browser@0.1.0-bluebird.0",
+      "name": "Broiler Platform Suite - Browser",
+      "version": "0.1.0-bluebird.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "application",
+      "bom-ref": "pkg:broiler/mail@0.1.0-bluebird.0",
+      "name": "Broiler Platform Suite - Mail",
+      "version": "0.1.0-bluebird.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "application",
+      "bom-ref": "pkg:broiler/writer@0.1.0-bluebird.0",
+      "name": "Broiler Platform Suite - Writer",
+      "version": "0.1.0-bluebird.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "application",
+      "bom-ref": "pkg:broiler/cell@0.1.0-bluebird.0",
+      "name": "Broiler Platform Suite - Cells",
+      "version": "0.1.0-bluebird.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "application",
+      "bom-ref": "pkg:broiler/plate@0.1.0-bluebird.0",
+      "name": "Broiler Platform Suite - Plate",
+      "version": "0.1.0-bluebird.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required"
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/BenchmarkDotNet@0.14.0",
+      "name": "BenchmarkDotNet",
+      "version": "0.14.0",
+      "purl": "pkg:nuget/BenchmarkDotNet@0.14.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "test-benchmark-only"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.CSS.Dom@0.1.0-preview.18",
+      "name": "Broiler.CSS.Dom",
+      "version": "0.1.0-preview.18",
+      "purl": "pkg:nuget/Broiler.CSS.Dom@0.1.0-preview.18",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Data.AdoNet@0.1.0-preview.2",
+      "name": "Broiler.Data.AdoNet",
+      "version": "0.1.0-preview.2",
+      "purl": "pkg:nuget/Broiler.Data.AdoNet@0.1.0-preview.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Mail"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Documents@0.1.0-preview.52",
+      "name": "Broiler.Documents",
+      "version": "0.1.0-preview.52",
+      "purl": "pkg:nuget/Broiler.Documents@0.1.0-preview.52",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Cells, Broiler.Launcher"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Csv@0.1.0-preview.52",
+      "name": "Broiler.Documents.Csv",
+      "version": "0.1.0-preview.52",
+      "purl": "pkg:nuget/Broiler.Documents.Csv@0.1.0-preview.52",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Cells, Broiler.Launcher"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Doc@0.1.0-preview",
+      "name": "Broiler.Documents.Doc",
+      "version": "0.1.0-preview",
+      "purl": "pkg:nuget/Broiler.Documents.Doc@0.1.0-preview",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Docx@0.1.0-preview.39",
+      "name": "Broiler.Documents.Docx",
+      "version": "0.1.0-preview.39",
+      "purl": "pkg:nuget/Broiler.Documents.Docx@0.1.0-preview.39",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Documents.FormatCodes@0.1.0-preview.37",
+      "name": "Broiler.Documents.FormatCodes",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.Documents.FormatCodes@0.1.0-preview.37",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Html@0.1.0-preview.52",
+      "name": "Broiler.Documents.Html",
+      "version": "0.1.0-preview.52",
+      "purl": "pkg:nuget/Broiler.Documents.Html@0.1.0-preview.52",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Cells, Broiler.Launcher, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Documents.LegacyOffice@0.1.0-preview",
+      "name": "Broiler.Documents.LegacyOffice",
+      "version": "0.1.0-preview",
+      "purl": "pkg:nuget/Broiler.Documents.LegacyOffice@0.1.0-preview",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Markdown@0.1.0-preview.39",
+      "name": "Broiler.Documents.Markdown",
+      "version": "0.1.0-preview.39",
+      "purl": "pkg:nuget/Broiler.Documents.Markdown@0.1.0-preview.39",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Model@0.1.0-preview.52",
+      "name": "Broiler.Documents.Model",
+      "version": "0.1.0-preview.52",
+      "purl": "pkg:nuget/Broiler.Documents.Model@0.1.0-preview.52",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Cells, Broiler.Launcher, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Ods@0.1.0-preview.52",
+      "name": "Broiler.Documents.Ods",
+      "version": "0.1.0-preview.52",
+      "purl": "pkg:nuget/Broiler.Documents.Ods@0.1.0-preview.52",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Cells, Broiler.Launcher"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Odt@0.1.0-preview.37",
+      "name": "Broiler.Documents.Odt",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.Documents.Odt@0.1.0-preview.37",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Pagination@0.1.0-preview.52",
+      "name": "Broiler.Documents.Pagination",
+      "version": "0.1.0-preview.52",
+      "purl": "pkg:nuget/Broiler.Documents.Pagination@0.1.0-preview.52",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Cells, Broiler.Launcher, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Pdf@0.1.0-preview.52",
+      "name": "Broiler.Documents.Pdf",
+      "version": "0.1.0-preview.52",
+      "purl": "pkg:nuget/Broiler.Documents.Pdf@0.1.0-preview.52",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Cells, Broiler.Launcher, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Pdf.Fonts@0.1.0-preview.37",
+      "name": "Broiler.Documents.Pdf.Fonts",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.Documents.Pdf.Fonts@0.1.0-preview.37",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Pdf.Images@0.1.0-preview.40",
+      "name": "Broiler.Documents.Pdf.Images",
+      "version": "0.1.0-preview.40",
+      "purl": "pkg:nuget/Broiler.Documents.Pdf.Images@0.1.0-preview.40",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Rtf@0.1.0-preview.39",
+      "name": "Broiler.Documents.Rtf",
+      "version": "0.1.0-preview.39",
+      "purl": "pkg:nuget/Broiler.Documents.Rtf@0.1.0-preview.39",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Xls@0.1.0-preview",
+      "name": "Broiler.Documents.Xls",
+      "version": "0.1.0-preview",
+      "purl": "pkg:nuget/Broiler.Documents.Xls@0.1.0-preview",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Xlsx@0.1.0-preview.52",
+      "name": "Broiler.Documents.Xlsx",
+      "version": "0.1.0-preview.52",
+      "purl": "pkg:nuget/Broiler.Documents.Xlsx@0.1.0-preview.52",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Cells, Broiler.Launcher"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Dom.Html@0.1.0-preview.17",
+      "name": "Broiler.Dom.Html",
+      "version": "0.1.0-preview.17",
+      "purl": "pkg:nuget/Broiler.Dom.Html@0.1.0-preview.17",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Graphics@0.1.0-preview.20",
+      "name": "Broiler.Graphics",
+      "version": "0.1.0-preview.20",
+      "purl": "pkg:nuget/Broiler.Graphics@0.1.0-preview.20",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Cells, Broiler.Launcher, Broiler.Mail, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Graphics.Android@0.1.0-preview.20",
+      "name": "Broiler.Graphics.Android",
+      "version": "0.1.0-preview.20",
+      "purl": "pkg:nuget/Broiler.Graphics.Android@0.1.0-preview.20",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Mail"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Graphics.Linux@0.1.0-preview.19",
+      "name": "Broiler.Graphics.Linux",
+      "version": "0.1.0-preview.19",
+      "purl": "pkg:nuget/Broiler.Graphics.Linux@0.1.0-preview.19",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Cells, Broiler.Launcher, Broiler.Mail, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Graphics.Linux.OpenGL@0.1.0-preview.20",
+      "name": "Broiler.Graphics.Linux.OpenGL",
+      "version": "0.1.0-preview.20",
+      "purl": "pkg:nuget/Broiler.Graphics.Linux.OpenGL@0.1.0-preview.20",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Cells, Broiler.Launcher, Broiler.Mail, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Graphics.WebAssembly@0.1.0-preview.19",
+      "name": "Broiler.Graphics.WebAssembly",
+      "version": "0.1.0-preview.19",
+      "purl": "pkg:nuget/Broiler.Graphics.WebAssembly@0.1.0-preview.19",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Cells, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Graphics.Windows@0.1.0-preview.20",
+      "name": "Broiler.Graphics.Windows",
+      "version": "0.1.0-preview.20",
+      "purl": "pkg:nuget/Broiler.Graphics.Windows@0.1.0-preview.20",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Cells, Broiler.Launcher, Broiler.Mail, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.HTML.Core@0.1.0-preview.35",
+      "name": "Broiler.HTML.Core",
+      "version": "0.1.0-preview.35",
+      "purl": "pkg:nuget/Broiler.HTML.Core@0.1.0-preview.35",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher, Broiler.Mail"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.HTML.Graphics@0.1.0-preview.34",
+      "name": "Broiler.HTML.Graphics",
+      "version": "0.1.0-preview.34",
+      "purl": "pkg:nuget/Broiler.HTML.Graphics@0.1.0-preview.34",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.HTML.Image@0.1.0-preview.35",
+      "name": "Broiler.HTML.Image",
+      "version": "0.1.0-preview.35",
+      "purl": "pkg:nuget/Broiler.HTML.Image@0.1.0-preview.35",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Launcher, Broiler.Mail"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.HTML.Image.Compat@0.1.0-preview.35",
+      "name": "Broiler.HTML.Image.Compat",
+      "version": "0.1.0-preview.35",
+      "purl": "pkg:nuget/Broiler.HTML.Image.Compat@0.1.0-preview.35",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher, Broiler.Mail"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Hosting.Android@0.1.0-preview.18",
+      "name": "Broiler.Hosting.Android",
+      "version": "0.1.0-preview.18",
+      "purl": "pkg:nuget/Broiler.Hosting.Android@0.1.0-preview.18",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Cells, Broiler.Mail, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Hosting.Linux@0.1.0-preview.18",
+      "name": "Broiler.Hosting.Linux",
+      "version": "0.1.0-preview.18",
+      "purl": "pkg:nuget/Broiler.Hosting.Linux@0.1.0-preview.18",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Cells, Broiler.Launcher, Broiler.Mail, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Hosting.WebAssembly@0.1.0-preview.16",
+      "name": "Broiler.Hosting.WebAssembly",
+      "version": "0.1.0-preview.16",
+      "purl": "pkg:nuget/Broiler.Hosting.WebAssembly@0.1.0-preview.16",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Cells, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Hosting.Windows@0.1.0-preview.18",
+      "name": "Broiler.Hosting.Windows",
+      "version": "0.1.0-preview.18",
+      "purl": "pkg:nuget/Broiler.Hosting.Windows@0.1.0-preview.18",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Cells, Broiler.Launcher, Broiler.Mail, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.HtmlBridge.Core@0.1.0-preview.29",
+      "name": "Broiler.HtmlBridge.Core",
+      "version": "0.1.0-preview.29",
+      "purl": "pkg:nuget/Broiler.HtmlBridge.Core@0.1.0-preview.29",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.HtmlBridge.Dom@0.1.0-preview.29",
+      "name": "Broiler.HtmlBridge.Dom",
+      "version": "0.1.0-preview.29",
+      "purl": "pkg:nuget/Broiler.HtmlBridge.Dom@0.1.0-preview.29",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.HtmlBridge.Scripting@0.1.0-preview.29",
+      "name": "Broiler.HtmlBridge.Scripting",
+      "version": "0.1.0-preview.29",
+      "purl": "pkg:nuget/Broiler.HtmlBridge.Scripting@0.1.0-preview.29",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.HtmlBridge.Scripting.Vm@0.1.0-preview.28",
+      "name": "Broiler.HtmlBridge.Scripting.Vm",
+      "version": "0.1.0-preview.28",
+      "purl": "pkg:nuget/Broiler.HtmlBridge.Scripting.Vm@0.1.0-preview.28",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Input@0.1.0-preview.9",
+      "name": "Broiler.Input",
+      "version": "0.1.0-preview.9",
+      "purl": "pkg:nuget/Broiler.Input@0.1.0-preview.9",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher, Broiler.Mail"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Input.Android@0.1.0-preview.7",
+      "name": "Broiler.Input.Android",
+      "version": "0.1.0-preview.7",
+      "purl": "pkg:nuget/Broiler.Input.Android@0.1.0-preview.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Cells, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Input.Keyboard@0.1.0-preview.9",
+      "name": "Broiler.Input.Keyboard",
+      "version": "0.1.0-preview.9",
+      "purl": "pkg:nuget/Broiler.Input.Keyboard@0.1.0-preview.9",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Launcher, Broiler.Mail, Broiler.Plate"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Input.Keyboard.Android@0.1.0-preview.7",
+      "name": "Broiler.Input.Keyboard.Android",
+      "version": "0.1.0-preview.7",
+      "purl": "pkg:nuget/Broiler.Input.Keyboard.Android@0.1.0-preview.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Cells, Broiler.Mail, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Input.Keyboard.Linux@0.1.0-preview.9",
+      "name": "Broiler.Input.Keyboard.Linux",
+      "version": "0.1.0-preview.9",
+      "purl": "pkg:nuget/Broiler.Input.Keyboard.Linux@0.1.0-preview.9",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Cells, Broiler.Launcher, Broiler.Mail, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Input.Keyboard.Windows@0.1.0-preview.7",
+      "name": "Broiler.Input.Keyboard.Windows",
+      "version": "0.1.0-preview.7",
+      "purl": "pkg:nuget/Broiler.Input.Keyboard.Windows@0.1.0-preview.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Launcher, Broiler.Mail"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Input.Linux@0.1.0-preview.9",
+      "name": "Broiler.Input.Linux",
+      "version": "0.1.0-preview.9",
+      "purl": "pkg:nuget/Broiler.Input.Linux@0.1.0-preview.9",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Cells, Broiler.Launcher, Broiler.Mail, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Input.Mouse@0.1.0-preview.9",
+      "name": "Broiler.Input.Mouse",
+      "version": "0.1.0-preview.9",
+      "purl": "pkg:nuget/Broiler.Input.Mouse@0.1.0-preview.9",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Launcher, Broiler.Mail"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Input.Mouse.Linux@0.1.0-preview.9",
+      "name": "Broiler.Input.Mouse.Linux",
+      "version": "0.1.0-preview.9",
+      "purl": "pkg:nuget/Broiler.Input.Mouse.Linux@0.1.0-preview.9",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Cells, Broiler.Launcher, Broiler.Mail, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Input.Mouse.Windows@0.1.0-preview.7",
+      "name": "Broiler.Input.Mouse.Windows",
+      "version": "0.1.0-preview.7",
+      "purl": "pkg:nuget/Broiler.Input.Mouse.Windows@0.1.0-preview.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Launcher, Broiler.Mail"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Input.Pen.Android@0.1.0-preview.7",
+      "name": "Broiler.Input.Pen.Android",
+      "version": "0.1.0-preview.7",
+      "purl": "pkg:nuget/Broiler.Input.Pen.Android@0.1.0-preview.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Input.Text.Android@0.1.0-preview.7",
+      "name": "Broiler.Input.Text.Android",
+      "version": "0.1.0-preview.7",
+      "purl": "pkg:nuget/Broiler.Input.Text.Android@0.1.0-preview.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Mail, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Input.Touch@0.1.0-preview.7",
+      "name": "Broiler.Input.Touch",
+      "version": "0.1.0-preview.7",
+      "purl": "pkg:nuget/Broiler.Input.Touch@0.1.0-preview.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Input.Touch.Android@0.1.0-preview.7",
+      "name": "Broiler.Input.Touch.Android",
+      "version": "0.1.0-preview.7",
+      "purl": "pkg:nuget/Broiler.Input.Touch.Android@0.1.0-preview.7",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Mail, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Layout@0.1.0-preview.24",
+      "name": "Broiler.Layout",
+      "version": "0.1.0-preview.24",
+      "purl": "pkg:nuget/Broiler.Layout@0.1.0-preview.24",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Media.Image@0.1.0-preview.19",
+      "name": "Broiler.Media.Image",
+      "version": "0.1.0-preview.19",
+      "purl": "pkg:nuget/Broiler.Media.Image@0.1.0-preview.19",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Media.Image.Managed@0.1.0-preview.20",
+      "name": "Broiler.Media.Image.Managed",
+      "version": "0.1.0-preview.20",
+      "purl": "pkg:nuget/Broiler.Media.Image.Managed@0.1.0-preview.20",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Cells, Broiler.Launcher, Broiler.Mail, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Native@0.1.0-preview.12",
+      "name": "Broiler.Native",
+      "version": "0.1.0-preview.12",
+      "purl": "pkg:nuget/Broiler.Native@0.1.0-preview.12",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Mail"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Native.Android@0.1.0-preview.12",
+      "name": "Broiler.Native.Android",
+      "version": "0.1.0-preview.12",
+      "purl": "pkg:nuget/Broiler.Native.Android@0.1.0-preview.12",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Mail"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Native.Linux@0.1.0-preview.12",
+      "name": "Broiler.Native.Linux",
+      "version": "0.1.0-preview.12",
+      "purl": "pkg:nuget/Broiler.Native.Linux@0.1.0-preview.12",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher, Broiler.Mail"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Native.Windows@0.1.0-preview.12",
+      "name": "Broiler.Native.Windows",
+      "version": "0.1.0-preview.12",
+      "purl": "pkg:nuget/Broiler.Native.Windows@0.1.0-preview.12",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Cells, Broiler.Launcher, Broiler.Mail, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.Net@0.1.0-preview.4",
+      "name": "Broiler.Net",
+      "version": "0.1.0-preview.4",
+      "purl": "pkg:nuget/Broiler.Net@0.1.0-preview.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Launcher, Broiler.Mail"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI@0.1.0-preview.35",
+      "name": "Broiler.UI",
+      "version": "0.1.0-preview.35",
+      "purl": "pkg:nuget/Broiler.UI@0.1.0-preview.35",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Cells, Broiler.Launcher, Broiler.Mail, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.AboutDialog@0.1.0-preview.36",
+      "name": "Broiler.UI.AboutDialog",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.AboutDialog@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Mail, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.AboutDialog.Standard@0.1.0-preview.36",
+      "name": "Broiler.UI.AboutDialog.Standard",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.AboutDialog.Standard@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Cells, Broiler.Launcher, Broiler.Mail, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.Button.Standard@0.1.0-preview.36",
+      "name": "Broiler.UI.Button.Standard",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.Button.Standard@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Cells, Broiler.Launcher, Broiler.Mail, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.CheckBox.Standard@0.1.0-preview.35",
+      "name": "Broiler.UI.CheckBox.Standard",
+      "version": "0.1.0-preview.35",
+      "purl": "pkg:nuget/Broiler.UI.CheckBox.Standard@0.1.0-preview.35",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Launcher"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.ColorDialog.Standard@0.1.0-preview.36",
+      "name": "Broiler.UI.ColorDialog.Standard",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.ColorDialog.Standard@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Cells, Broiler.Launcher, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.ComboBox.Standard@0.1.0-preview.36",
+      "name": "Broiler.UI.ComboBox.Standard",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.ComboBox.Standard@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher, Broiler.Mail, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.Dialog.Standard@0.1.0-preview.36",
+      "name": "Broiler.UI.Dialog.Standard",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.Dialog.Standard@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Cells, Broiler.Launcher, Broiler.Mail, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.Edit@0.1.0-preview.35",
+      "name": "Broiler.UI.Edit",
+      "version": "0.1.0-preview.35",
+      "purl": "pkg:nuget/Broiler.UI.Edit@0.1.0-preview.35",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.Edit.Standard@0.1.0-preview.36",
+      "name": "Broiler.UI.Edit.Standard",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.Edit.Standard@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Cells, Broiler.Launcher, Broiler.Mail, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.FileDialog@0.1.0-preview.36",
+      "name": "Broiler.UI.FileDialog",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.FileDialog@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher, Broiler.Mail"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.FileDialog.Standard@0.1.0-preview.36",
+      "name": "Broiler.UI.FileDialog.Standard",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.FileDialog.Standard@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Cells, Broiler.Launcher, Broiler.Mail, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.FontDialog.Standard@0.1.0-preview.36",
+      "name": "Broiler.UI.FontDialog.Standard",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.FontDialog.Standard@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.FormatCodeView@0.1.0-preview.36",
+      "name": "Broiler.UI.FormatCodeView",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.FormatCodeView@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.FormatCodeView.Standard@0.1.0-preview.36",
+      "name": "Broiler.UI.FormatCodeView.Standard",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.FormatCodeView.Standard@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.Forms.Standard@0.1.0-preview.36",
+      "name": "Broiler.UI.Forms.Standard",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.Forms.Standard@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher, Broiler.Mail"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.ImageView.Standard@0.1.0-preview.36",
+      "name": "Broiler.UI.ImageView.Standard",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.ImageView.Standard@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher, Broiler.Plate"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.Label.Standard@0.1.0-preview.36",
+      "name": "Broiler.UI.Label.Standard",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.Label.Standard@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Cells, Broiler.Launcher, Broiler.Mail, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.ListView.Standard@0.1.0-preview.36",
+      "name": "Broiler.UI.ListView.Standard",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.ListView.Standard@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher, Broiler.Mail"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.Menu.Standard@0.1.0-preview.36",
+      "name": "Broiler.UI.Menu.Standard",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.Menu.Standard@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Cells, Broiler.Launcher, Broiler.Mail, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.Panel.Standard@0.1.0-preview.36",
+      "name": "Broiler.UI.Panel.Standard",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.Panel.Standard@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Launcher, Broiler.Mail"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.PrintDialog.Standard@0.1.0-preview.36",
+      "name": "Broiler.UI.PrintDialog.Standard",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.PrintDialog.Standard@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Cells, Broiler.Launcher, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.RadioButton.Standard@0.1.0-preview.27",
+      "name": "Broiler.UI.RadioButton.Standard",
+      "version": "0.1.0-preview.27",
+      "purl": "pkg:nuget/Broiler.UI.RadioButton.Standard@0.1.0-preview.27",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.RichEdit@0.1.0-preview.36",
+      "name": "Broiler.UI.RichEdit",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.RichEdit@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.RichEdit.Standard@0.1.0-preview.36",
+      "name": "Broiler.UI.RichEdit.Standard",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.RichEdit.Standard@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher, Broiler.Mail, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.ScanDialog.Standard@0.1.0-preview.36",
+      "name": "Broiler.UI.ScanDialog.Standard",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.ScanDialog.Standard@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher, Broiler.Plate"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.ScrollView.Standard@0.1.0-preview.36",
+      "name": "Broiler.UI.ScrollView.Standard",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.ScrollView.Standard@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Cells, Broiler.Launcher, Broiler.Mail"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.Splitter.Standard@0.1.0-preview.36",
+      "name": "Broiler.UI.Splitter.Standard",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.Splitter.Standard@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher, Broiler.Mail, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.Standard@0.1.0-preview.35",
+      "name": "Broiler.UI.Standard",
+      "version": "0.1.0-preview.35",
+      "purl": "pkg:nuget/Broiler.UI.Standard@0.1.0-preview.35",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Cells, Broiler.Launcher"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.TabView@0.1.0-preview.35",
+      "name": "Broiler.UI.TabView",
+      "version": "0.1.0-preview.35",
+      "purl": "pkg:nuget/Broiler.UI.TabView@0.1.0-preview.35",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.TabView.Standard@0.1.0-preview.36",
+      "name": "Broiler.UI.TabView.Standard",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.TabView.Standard@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Cells, Broiler.Launcher, Broiler.Mail"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.Toolbar.Standard@0.1.0-preview.36",
+      "name": "Broiler.UI.Toolbar.Standard",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.Toolbar.Standard@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Cells, Broiler.Launcher, Broiler.Mail, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.Tooltip.Standard@0.1.0-preview.36",
+      "name": "Broiler.UI.Tooltip.Standard",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.Tooltip.Standard@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Cells, Broiler.Launcher, Broiler.Mail, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.TreeView@0.1.0-preview.35",
+      "name": "Broiler.UI.TreeView",
+      "version": "0.1.0-preview.35",
+      "purl": "pkg:nuget/Broiler.UI.TreeView@0.1.0-preview.35",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.TreeView.Standard@0.1.0-preview.35",
+      "name": "Broiler.UI.TreeView.Standard",
+      "version": "0.1.0-preview.35",
+      "purl": "pkg:nuget/Broiler.UI.TreeView.Standard@0.1.0-preview.35",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Broiler.UI.Window.Standard@0.1.0-preview.36",
+      "name": "Broiler.UI.Window.Standard",
+      "version": "0.1.0-preview.36",
+      "purl": "pkg:nuget/Broiler.UI.Window.Standard@0.1.0-preview.36",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "first-party"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Browser, Broiler.Cells, Broiler.Launcher, Broiler.Mail, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Jint@4.15.3",
+      "name": "Jint",
+      "version": "4.15.3",
+      "purl": "pkg:nuget/Jint@4.15.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-2-Clause"
+          }
+        }
+      ],
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "test-benchmark-only"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Microsoft.Data.Sqlite@11.0.0",
+      "name": "Microsoft.Data.Sqlite",
+      "version": "11.0.0",
+      "purl": "pkg:nuget/Microsoft.Data.Sqlite@11.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "runtime-mail-legacy"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Launcher, Broiler.Mail"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Hosting.Systemd@10.0.0",
+      "name": "Microsoft.Extensions.Hosting.Systemd",
+      "version": "10.0.0",
+      "purl": "pkg:nuget/Microsoft.Extensions.Hosting.Systemd@10.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "runtime-optional-boss"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Microsoft.Extensions.Hosting.WindowsServices@10.0.0",
+      "name": "Microsoft.Extensions.Hosting.WindowsServices",
+      "version": "10.0.0",
+      "purl": "pkg:nuget/Microsoft.Extensions.Hosting.WindowsServices@10.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "scope": "required",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "runtime-optional-boss"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "."
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Microsoft.NET.Test.Sdk@18.12.0",
+      "name": "Microsoft.NET.Test.Sdk",
+      "version": "18.12.0",
+      "purl": "pkg:nuget/Microsoft.NET.Test.Sdk@18.12.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "test-only"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "., Broiler.Browser, Broiler.Cells, Broiler.Launcher, Broiler.Mail, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/xunit@2.9.3",
+      "name": "xunit",
+      "version": "2.9.3",
+      "purl": "pkg:nuget/xunit@2.9.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "test-only"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "., Broiler.Browser, Broiler.Cells"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/xunit.runner.visualstudio@4.0.2",
+      "name": "xunit.runner.visualstudio",
+      "version": "4.0.2",
+      "purl": "pkg:nuget/xunit.runner.visualstudio@4.0.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "test-only"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "., Broiler.Browser, Broiler.Cells, Broiler.Launcher, Broiler.Mail, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/xunit.v3@4.0.4",
+      "name": "xunit.v3",
+      "version": "4.0.4",
+      "purl": "pkg:nuget/xunit.v3@4.0.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "broiler:dependencyScope",
+          "value": "test-only"
+        },
+        {
+          "name": "broiler:repositories",
+          "value": "Broiler.Cells, Broiler.Launcher, Broiler.Mail, Broiler.Plate, Broiler.Writer"
+        }
+      ]
+    }
+  ]
+}

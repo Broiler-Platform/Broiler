@@ -1,0 +1,140 @@
+name: Broiler Platform Suite — Bluebird Release & Clean Smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Bluebird suite version (e.g. 0.1.0-bluebird.0)
+        required: true
+        default: '0.1.0-bluebird.0'
+        type: string
+      product_tags:
+        description: Optional JSON tag overrides keyed by browser, mail, writer, cell, plate.
+        default: '{}'
+        type: string
+      platform:
+        description: Target platform RID (win-x64 or linux-x64)
+        type: choice
+        options: [win-x64, linux-x64]
+        default: win-x64
+      create_draft:
+        description: Keep generated suite release private as draft
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: broiler-suite-${{ inputs.platform }}
+  cancel-in-progress: false
+
+jobs:
+  suite:
+    runs-on: ${{ inputs.platform == 'linux-x64' && 'ubuntu-24.04' || 'windows-latest' }}
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      SUITE_VERSION: ${{ inputs.version }}
+      PRODUCT_TAGS: ${{ inputs.product_tags }}
+      PLATFORM: ${{ inputs.platform }}
+      GH_TOKEN: ${{ github.token }}
+      PYTHONDONTWRITEBYTECODE: '1'
+
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+          dotnet-quality: ga
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install NativeAOT and Xvfb prerequisites on Linux
+        if: inputs.platform == 'linux-x64'
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev xvfb
+
+      - name: Initialize staging workspace
+        shell: pwsh
+        run: '"SUITE_STAGE=$env:RUNNER_TEMP/bluebird-suite" >> $env:GITHUB_ENV'
+
+      - name: Resolve immutable product releases (Bluebird Online + Lock)
+        shell: pwsh
+        run: |
+          if ($env:SUITE_VERSION -notmatch '^\d+\.\d+\.\d+-bluebird\.(?:0|[1-9]\d*)$') {
+            throw 'Explicit bluebird.N suite version required.'
+          }
+          python scripts/office_desktop_demo.py resolve --directory $env:SUITE_STAGE --version $env:SUITE_VERSION --overrides $env:PRODUCT_TAGS --rid $env:PLATFORM --mode suite --verification-only
+          if ($LASTEXITCODE -ne 0) { throw 'Bluebird product resolution failed.' }
+
+      - name: Run Launcher & Packaging regression tests
+        shell: pwsh
+        run: |
+          $config = if ($env:PLATFORM -eq 'linux-x64') { 'Release-Linux' } else { 'Release-Windows' }
+          dotnet test Broiler.Launcher/tests/Broiler.Launcher.Tests -c $config
+          if ($LASTEXITCODE -ne 0) { throw 'Launcher unit tests failed.' }
+          dotnet test Broiler.Launcher/tests/Broiler.Launcher.Tests -c $config -p:BroilerSuiteOnline=true
+          if ($LASTEXITCODE -ne 0) { throw 'Online suite tests failed.' }
+          python -m unittest discover -s scripts/tests -p "test_office*.py" -v
+          if ($LASTEXITCODE -ne 0) { throw 'Suite Python packaging tests failed.' }
+          python scripts/audit_licensing.py
+          if ($LASTEXITCODE -ne 0) { throw 'Licensing and CycloneDX SBOM audit failed.' }
+
+      - name: Publish NativeAOT Production Online Launcher
+        shell: pwsh
+        run: |
+          if ($env:PLATFORM -eq 'linux-x64') {
+            dotnet publish Broiler.Launcher/src/Broiler.Launcher.Linux/Broiler.Launcher.Linux.csproj -c Release-Linux -r linux-x64 --self-contained true -p:PublishAot=true -p:PublishReadyToRun=false -p:BroilerSuiteOnline=true "-p:Version=$env:SUITE_VERSION" -p:ILLinkTreatWarningsAsErrors=true -p:IlcTreatWarningsAsErrors=true -o "$env:SUITE_STAGE/launcher"
+          } else {
+            dotnet publish Broiler.Launcher/src/Broiler.Launcher.Windows/Broiler.Launcher.Windows.csproj -c Release-Windows -r win-x64 --self-contained true -p:PublishAot=true -p:PublishReadyToRun=false -p:BroilerSuiteOnline=true "-p:Version=$env:SUITE_VERSION" -p:ILLinkTreatWarningsAsErrors=true -p:IlcTreatWarningsAsErrors=true -o "$env:SUITE_STAGE/launcher"
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'NativeAOT Online Launcher publish failed.' }
+
+      - name: Build Online Suite Launcher package
+        shell: pwsh
+        run: |
+          $tarFlag = if ($env:PLATFORM -eq 'linux-x64') { @('--tar-gz') } else { @() }
+          python scripts/office_desktop_demo.py package --directory $env:SUITE_STAGE --rid $env:PLATFORM --mode suite @tarFlag
+          if ($LASTEXITCODE -ne 0) { throw 'Online suite packaging failed.' }
+
+      - name: Pin Launcher and assemble Offline Suite package
+        shell: pwsh
+        run: |
+          $offlineOut = Join-Path $env:RUNNER_TEMP 'bluebird-offline'
+          ./scripts/build-suite.ps1 -LockFile "$env:SUITE_STAGE/suite.lock.json" -OutputRoot $offlineOut -Rid $env:PLATFORM -CacheDirectory "$env:SUITE_STAGE/cache" -Offline -TarGz:($env:PLATFORM -eq 'linux-x64')
+          if ($LASTEXITCODE -ne 0) { throw 'Offline suite assembly failed.' }
+
+      - name: Clean-runner Online Suite verification (networked download / repair / rollback)
+        shell: pwsh
+        run: |
+          $onlineZip = "$env:SUITE_STAGE/release-assets/Broiler-Platform-Suite-$($env:SUITE_VERSION)-$($env:PLATFORM)-online.zip"
+          if ($env:PLATFORM -eq 'linux-x64') {
+            xvfb-run --auto-servernum pwsh -File ./scripts/smoke-test-suite.ps1 -Mode Online -Archive $onlineZip -AssetsDirectory "$env:SUITE_STAGE/release-assets"
+          } else {
+            ./scripts/smoke-test-suite.ps1 -Mode Online -Archive $onlineZip -AssetsDirectory "$env:SUITE_STAGE/release-assets"
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'Clean-runner Online verification failed.' }
+
+      - name: Attest build provenance (Online + Offline archives and SBOM)
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            ${{ runner.temp }}/bluebird-suite/release-assets/Broiler-Platform-Suite-*
+            ${{ runner.temp }}/bluebird-offline/package/assets/Broiler-Platform-Suite-*
+            ${{ runner.temp }}/bluebird-offline/package/assets/SBOM.cdx.json
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: bluebird-suite-${{ inputs.platform }}-${{ inputs.version }}
+          path: |
+            ${{ runner.temp }}/bluebird-suite/release-assets/Broiler-Platform-Suite-*-online.*
+            ${{ runner.temp }}/bluebird-suite/release-assets/suite-release.json
+            ${{ runner.temp }}/bluebird-suite/release-assets/SHA256SUMS.txt
+            ${{ runner.temp }}/bluebird-offline/package/assets/Broiler-Platform-Suite-*
+            ${{ runner.temp }}/bluebird-offline/package/assets/SBOM.cdx.json
+            SBOM.cdx.json
+          if-no-files-found: error

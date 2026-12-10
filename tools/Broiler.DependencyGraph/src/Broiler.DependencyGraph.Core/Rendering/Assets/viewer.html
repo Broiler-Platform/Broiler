@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{TITLE}}</title>
+  <style>
+{{CSS}}
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <button class="btn btn-sm" id="btn-toggle-sidebar" title="Toggle filters panel">☰</button>
+        <span id="repo-title">{{TITLE}}</span>
+        <span class="brand-badge" id="summary-badge">Loading…</span>
+      </div>
+
+      <div class="search-wrap">
+        <input id="search-input" class="search-input" type="search" placeholder="Search projects, packages, paths, solutions…" autocomplete="off" />
+        <div id="search-results" class="search-results"></div>
+      </div>
+
+      <div class="toolbar-group">
+        <select id="tfm-select" class="select-ctrl" title="Filter by target framework">
+          <option value="">All Target Frameworks</option>
+        </select>
+
+        <button class="btn" id="btn-external" title="Show or hide external NuGet packages">External NuGet: Off</button>
+        <button class="btn" id="btn-expand-all" title="Expand all directory groups">Expand All</button>
+        <button class="btn" id="btn-collapse-all" title="Collapse all directory groups to overview">Overview</button>
+        <button class="btn" id="btn-reset" title="Reset filters, selection, and camera">Reset View</button>
+
+        <div class="export-menu-wrap">
+          <button class="btn primary" id="btn-export">Export ▾</button>
+          <div class="export-menu" id="export-menu">
+            <button id="exp-svg">Export Current View as SVG</button>
+            <button id="exp-png">Export Current View as PNG</button>
+            <button id="exp-dot">Export Filtered Graph as DOT</button>
+            <button id="exp-json">Export Filtered Graph as JSON</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar" id="sidebar">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="filters">Filters</button>
+          <button class="tab-btn" data-tab="groups">Groups</button>
+          <button class="tab-btn" data-tab="diagnostics">Diagnostics</button>
+        </div>
+
+        <div class="tab-panel active" id="tab-filters">
+          <div class="section-title">Dependency Types</div>
+          <label class="check-row"><span class="check-left"><input type="checkbox" class="edge-filter" value="ProjectReference" checked /><span class="swatch" style="background:#2563eb"></span>ProjectReference</span><span class="count-pill" id="cnt-ProjectReference">0</span></label>
+          <label class="check-row"><span class="check-left"><input type="checkbox" class="edge-filter" value="InternalPackageReference" checked /><span class="swatch" style="background:#7c3aed"></span>Internal NuGet</span><span class="count-pill" id="cnt-InternalPackageReference">0</span></label>
+          <label class="check-row"><span class="check-left"><input type="checkbox" class="edge-filter" value="ExternalPackageReference" checked /><span class="swatch" style="background:#64748b"></span>External NuGet (Direct)</span><span class="count-pill" id="cnt-ExternalPackageReference">0</span></label>
+          <label class="check-row"><span class="check-left"><input type="checkbox" class="edge-filter" value="TransitiveInternalPackageReference" /><span class="swatch" style="background:#d97706"></span>Transitive Internal</span><span class="count-pill" id="cnt-TransitiveInternalPackageReference">0</span></label>
+          <label class="check-row"><span class="check-left"><input type="checkbox" class="edge-filter" value="TransitiveExternalPackageReference" /><span class="swatch" style="background:#94a3b8"></span>Transitive External</span><span class="count-pill" id="cnt-TransitiveExternalPackageReference">0</span></label>
+          <label class="check-row"><span class="check-left"><input type="checkbox" id="chk-conditional" checked /><span class="swatch" style="background:#0891b2"></span>Conditional Inactive</span><span class="count-pill" id="cnt-conditional">0</span></label>
+          <label class="check-row"><span class="check-left"><input type="checkbox" id="chk-unresolved" checked /><span class="swatch" style="background:#dc2626"></span>Unresolved / Ambiguous</span><span class="count-pill" id="cnt-unresolved">0</span></label>
+
+          <div class="section-title">Selection Highlighting</div>
+          <label class="check-row"><span class="check-left"><input type="checkbox" id="hl-direct" checked /><span class="swatch" style="background:#2563eb"></span>Direct Dependencies</span></label>
+          <label class="check-row"><span class="check-left"><input type="checkbox" id="hl-transitive" checked /><span class="swatch" style="background:#d97706"></span>Transitive Dependencies</span></label>
+          <label class="check-row"><span class="check-left"><input type="checkbox" id="hl-reverse" checked /><span class="swatch" style="background:#059669"></span>Reverse Dependencies</span></label>
+          <label class="check-row"><span class="check-left"><input type="checkbox" id="hl-isolate" /><span>Focus Connected Only</span></span></label>
+
+          <div class="section-title">Project Scope</div>
+          <label class="check-row"><span class="check-left"><input type="checkbox" id="chk-tests" checked /><span>Include Test Projects</span></span></label>
+          <div style="margin-top:8px;">
+            <label for="sln-select" class="kv-key" style="display:block;margin-bottom:4px;">Solution Filter</label>
+            <select id="sln-select" class="select-ctrl" style="width:100%;">
+              <option value="">All Solutions &amp; Standalone</option>
+              <option value="__outside__">Projects Outside Solutions Only</option>
+            </select>
+          </div>
+
+          <div class="section-title">Tips</div>
+          <div style="font-size:11.5px;color:var(--text-subtle);line-height:1.45;">
+            • Click a <b>group card</b> to inspect it; <b>double-click</b> or click <b>+</b> to expand its projects.<br/>
+            • Click a <b>project/package</b> to highlight direct, transitive, and reverse dependencies.<br/>
+            • Click any <b>edge</b> (or aggregated link) to inspect dependency evidence.
+          </div>
+        </div>
+
+        <div class="tab-panel" id="tab-groups">
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <input id="group-filter-input" class="search-input" type="search" placeholder="Filter groups…" style="padding:4px 8px;font-size:12px;" />
+          </div>
+          <div id="groups-list"></div>
+        </div>
+
+        <div class="tab-panel" id="tab-diagnostics">
+          <div style="margin-bottom:8px;">
+            <select id="diag-code-select" class="select-ctrl" style="width:100%;">
+              <option value="">All Diagnostics</option>
+            </select>
+          </div>
+          <div id="diagnostics-list"></div>
+        </div>
+      </aside>
+
+      <main class="canvas-stage" id="canvas-stage">
+        <canvas id="graph-canvas"></canvas>
+
+        <div class="canvas-hud-top">
+          <div class="hud-chip" id="view-status">Initializing…</div>
+        </div>
+
+        <div class="canvas-hud-bottom-left">
+          <span class="legend-item"><span class="legend-line" style="border-color:#2563eb"></span>ProjectRef</span>
+          <span class="legend-item"><span class="legend-line" style="border-color:#7c3aed;border-top-style:dashed"></span>Internal NuGet</span>
+          <span class="legend-item"><span class="legend-line" style="border-color:#64748b;border-top-style:dotted"></span>External NuGet</span>
+          <span class="legend-item"><span class="legend-line" style="border-color:#d97706;border-top-style:dashed"></span>Transitive</span>
+          <span class="legend-item"><span class="legend-line" style="border-color:#059669"></span>Reverse Dep</span>
+          <span class="legend-item"><span class="legend-line" style="border-color:#dc2626;border-top-style:dotted"></span>Unresolved</span>
+        </div>
+
+        <div class="canvas-hud-bottom-right">
+          <button class="btn btn-sm" id="btn-zoom-in" title="Zoom in">+</button>
+          <button class="btn btn-sm" id="btn-zoom-out" title="Zoom out">−</button>
+          <button class="btn btn-sm" id="btn-fit" title="Fit graph to screen">Fit</button>
+        </div>
+      </main>
+
+      <aside class="inspector" id="inspector">
+        <div class="inspector-header">
+          <div>
+            <div class="inspector-title" id="insp-title">Dependency Inspector</div>
+            <div class="inspector-subtitle" id="insp-subtitle">Click a node, group, or edge to inspect details &amp; evidence</div>
+          </div>
+          <button class="btn btn-sm" id="btn-close-insp" title="Clear selection">✕</button>
+        </div>
+        <div class="inspector-body" id="insp-body"></div>
+      </aside>
+    </div>
+  </div>
+
+  <script id="depgraph-data" type="application/json">{{GRAPH_JSON}}</script>
+  <script>
+{{JS}}
+  </script>
+</body>
+</html>

@@ -1,0 +1,669 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="4266" height="770" viewBox="0 0 4266 770" style="background:#ffffff;font-family:'Segoe UI',Helvetica,Arial,sans-serif;">
+  <defs>
+    <filter id="card-shadow" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow-proj" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#2563eb"/></marker>
+    <marker id="arrow-intpkg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#7c3aed"/></marker>
+    <marker id="arrow-mixed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#0f766e"/></marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <text x="48" y="36" font-size="20" font-weight="700" fill="#0f172a">Broiler — Dependency Overview</text>
+  <text x="48" y="58" font-size="12" fill="#64748b">34 groups · 509 projects · 160 inter-group links (2033 internal edges)</text>
+  <g id="edges">
+    <path d="M 258.0 203.0 C 1500.0 203.0, 1776.0 375.0, 3014.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.95" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Broadplay -&gt; Broiler.Graphics: 7 deps (0 ProjectReference, 7 InternalPackageReference)</title></path>
+    <rect x="1628.0" y="275.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1638.0" y="287.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">7</text>
+    <path d="M 258.0 203.0 C 609.0 203.0, 687.0 289.0, 1034.0 289.0" fill="none" stroke="#7c3aed" stroke-width="2.40" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Broadplay -&gt; Broiler.Hosting: 3 deps (0 ProjectReference, 3 InternalPackageReference)</title></path>
+    <rect x="638.0" y="232.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="648.0" y="244.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">3</text>
+    <path d="M 258.0 203.0 C 1648.5 203.0, 1957.5 375.0, 3344.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.58" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Broadplay -&gt; Broiler.Input: 4 deps (0 ProjectReference, 4 InternalPackageReference)</title></path>
+    <rect x="1793.0" y="275.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1803.0" y="287.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">4</text>
+    <path d="M 258.0 203.0 C 1797.0 203.0, 2139.0 375.0, 3674.0 375.0" fill="none" stroke="#7c3aed" stroke-width="3.13" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Broadplay -&gt; Broiler.Media: 9 deps (0 ProjectReference, 9 InternalPackageReference)</title></path>
+    <rect x="1958.0" y="275.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1968.0" y="287.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">9</text>
+    <path d="M 258.0 203.0 C 1945.5 203.0, 2320.5 375.0, 4004.0 375.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Broadplay -&gt; Broiler.Native: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 258.0 203.0 C 1351.5 203.0, 1594.5 332.0, 2684.0 332.0" fill="none" stroke="#7c3aed" stroke-width="3.68" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Broadplay -&gt; Broiler.UI: 19 deps (0 ProjectReference, 19 InternalPackageReference)</title></path>
+    <rect x="1461.0" y="253.5" width="24.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1473.0" y="265.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">19</text>
+    <path d="M 258.0 203.0 C 1203.0 203.0, 1413.0 289.0, 2354.0 289.0" fill="none" stroke="#7c3aed" stroke-width="2.40" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Broadplay -&gt; Broiler.UI.Shell: 3 deps (0 ProjectReference, 3 InternalPackageReference)</title></path>
+    <rect x="1298.0" y="232.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1308.0" y="244.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">3</text>
+    <path d="M 918.0 418.0 C 1269.0 418.0, 1347.0 461.0, 1694.0 461.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Browser -&gt; Broiler.CSS: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 918.0 418.0 C 1417.5 418.0, 1528.5 461.0, 2024.0 461.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Browser -&gt; Broiler.DOM: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 918.0 418.0 C 1269.0 418.0, 1347.0 375.0, 1694.0 375.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Browser -&gt; Broiler.Documents.Codecs: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 918.0 418.0 C 1863.0 418.0, 2073.0 375.0, 3014.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.58" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Browser -&gt; Broiler.Graphics: 4 deps (0 ProjectReference, 4 InternalPackageReference)</title></path>
+    <rect x="1958.0" y="382.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1968.0" y="394.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">4</text>
+    <path d="M 918.0 418.0 C 972.0 418.0, 984.0 461.0, 1034.0 461.0" fill="none" stroke="#7c3aed" stroke-width="2.17" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Browser -&gt; Broiler.HTML: 2 deps (0 ProjectReference, 2 InternalPackageReference)</title></path>
+    <rect x="968.0" y="425.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="978.0" y="437.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">2</text>
+    <path d="M 918.0 418.0 C 972.0 418.0, 984.0 289.0, 1034.0 289.0" fill="none" stroke="#7c3aed" stroke-width="2.40" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Browser -&gt; Broiler.Hosting: 3 deps (0 ProjectReference, 3 InternalPackageReference)</title></path>
+    <rect x="968.0" y="339.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="978.0" y="351.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">3</text>
+    <path d="M 918.0 418.0 C 972.0 418.0, 984.0 375.0, 1034.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.72" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Browser -&gt; Broiler.HtmlBridge: 5 deps (0 ProjectReference, 5 InternalPackageReference)</title></path>
+    <rect x="968.0" y="382.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="978.0" y="394.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">5</text>
+    <path d="M 918.0 418.0 C 2011.5 418.0, 2254.5 375.0, 3344.0 375.0" fill="none" stroke="#7c3aed" stroke-width="3.04" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Browser -&gt; Broiler.Input: 8 deps (0 ProjectReference, 8 InternalPackageReference)</title></path>
+    <rect x="2123.0" y="382.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2133.0" y="394.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">8</text>
+    <path d="M 918.0 418.0 C 1120.5 418.0, 1165.5 418.0, 1364.0 418.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Browser -&gt; Broiler.Layout: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 918.0 418.0 C 2308.5 418.0, 2617.5 375.0, 4004.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.17" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Browser -&gt; Broiler.Native: 2 deps (0 ProjectReference, 2 InternalPackageReference)</title></path>
+    <rect x="2453.0" y="382.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2463.0" y="394.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">2</text>
+    <path d="M 918.0 418.0 C 1120.5 418.0, 1165.5 504.0, 1364.0 504.0" fill="none" stroke="#7c3aed" stroke-width="2.17" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Browser -&gt; Broiler.Net: 2 deps (0 ProjectReference, 2 InternalPackageReference)</title></path>
+    <rect x="1133.0" y="447.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1143.0" y="459.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">2</text>
+    <path d="M 918.0 418.0 C 1714.5 418.0, 1891.5 332.0, 2684.0 332.0" fill="none" stroke="#7c3aed" stroke-width="3.04" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Browser -&gt; Broiler.UI: 8 deps (0 ProjectReference, 8 InternalPackageReference)</title></path>
+    <rect x="1793.0" y="361.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1803.0" y="373.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">8</text>
+    <path d="M 918.0 418.0 C 1566.0 418.0, 1710.0 289.0, 2354.0 289.0" fill="none" stroke="#7c3aed" stroke-width="2.17" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Browser -&gt; Broiler.UI.Shell: 2 deps (0 ProjectReference, 2 InternalPackageReference)</title></path>
+    <rect x="1628.0" y="339.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1638.0" y="351.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">2</text>
+    <path d="M 1908.0 461.0 C 1962.0 461.0, 1974.0 461.0, 2024.0 461.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.CSS -&gt; Broiler.DOM: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 918.0 246.0 C 1566.0 246.0, 1710.0 461.0, 2354.0 461.0" fill="none" stroke="#7c3aed" stroke-width="2.40" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Cells -&gt; Broiler.Documents: 3 deps (0 ProjectReference, 3 InternalPackageReference)</title></path>
+    <rect x="1628.0" y="339.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1638.0" y="351.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">3</text>
+    <path d="M 918.0 246.0 C 1269.0 246.0, 1347.0 375.0, 1694.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.72" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Cells -&gt; Broiler.Documents.Codecs: 5 deps (0 ProjectReference, 5 InternalPackageReference)</title></path>
+    <rect x="1298.0" y="296.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1308.0" y="308.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">5</text>
+    <path d="M 918.0 246.0 C 1863.0 246.0, 2073.0 375.0, 3014.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.84" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Cells -&gt; Broiler.Graphics: 6 deps (0 ProjectReference, 6 InternalPackageReference)</title></path>
+    <rect x="1958.0" y="296.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1968.0" y="308.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">6</text>
+    <path d="M 918.0 246.0 C 972.0 246.0, 984.0 289.0, 1034.0 289.0" fill="none" stroke="#7c3aed" stroke-width="2.40" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Cells -&gt; Broiler.Hosting: 3 deps (0 ProjectReference, 3 InternalPackageReference)</title></path>
+    <rect x="968.0" y="253.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="978.0" y="265.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">3</text>
+    <path d="M 918.0 246.0 C 2011.5 246.0, 2254.5 375.0, 3344.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.40" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Cells -&gt; Broiler.Input: 3 deps (0 ProjectReference, 3 InternalPackageReference)</title></path>
+    <rect x="2123.0" y="296.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2133.0" y="308.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">3</text>
+    <path d="M 918.0 246.0 C 2160.0 246.0, 2436.0 375.0, 3674.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.58" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Cells -&gt; Broiler.Media: 4 deps (0 ProjectReference, 4 InternalPackageReference)</title></path>
+    <rect x="2288.0" y="296.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2298.0" y="308.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">4</text>
+    <path d="M 918.0 246.0 C 2308.5 246.0, 2617.5 375.0, 4004.0 375.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Cells -&gt; Broiler.Native: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 918.0 246.0 C 1714.5 246.0, 1891.5 332.0, 2684.0 332.0" fill="none" stroke="#7c3aed" stroke-width="3.50" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Cells -&gt; Broiler.UI: 15 deps (0 ProjectReference, 15 InternalPackageReference)</title></path>
+    <rect x="1791.0" y="275.0" width="24.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1803.0" y="287.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">15</text>
+    <path d="M 918.0 246.0 C 1566.0 246.0, 1710.0 289.0, 2354.0 289.0" fill="none" stroke="#7c3aed" stroke-width="2.58" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Cells -&gt; Broiler.UI.Shell: 4 deps (0 ProjectReference, 4 InternalPackageReference)</title></path>
+    <rect x="1628.0" y="253.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1638.0" y="265.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">4</text>
+    <path d="M 258.0 289.0 C 1500.0 289.0, 1776.0 375.0, 3014.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.40" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Code -&gt; Broiler.Graphics: 3 deps (0 ProjectReference, 3 InternalPackageReference)</title></path>
+    <rect x="1628.0" y="318.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1638.0" y="330.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">3</text>
+    <path d="M 258.0 289.0 C 609.0 289.0, 687.0 289.0, 1034.0 289.0" fill="none" stroke="#7c3aed" stroke-width="2.17" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Code -&gt; Broiler.Hosting: 2 deps (0 ProjectReference, 2 InternalPackageReference)</title></path>
+    <rect x="638.0" y="275.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="648.0" y="287.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">2</text>
+    <path d="M 258.0 289.0 C 1648.5 289.0, 1957.5 375.0, 3344.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.17" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Code -&gt; Broiler.Input: 2 deps (0 ProjectReference, 2 InternalPackageReference)</title></path>
+    <rect x="1793.0" y="318.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1803.0" y="330.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">2</text>
+    <path d="M 258.0 289.0 C 1945.5 289.0, 2320.5 375.0, 4004.0 375.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Code -&gt; Broiler.Native: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 258.0 289.0 C 1351.5 289.0, 1594.5 332.0, 2684.0 332.0" fill="none" stroke="#7c3aed" stroke-width="3.80" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Code -&gt; Broiler.UI: 41 deps (0 ProjectReference, 41 InternalPackageReference)</title></path>
+    <rect x="1461.0" y="296.5" width="24.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1473.0" y="308.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">41</text>
+    <path d="M 258.0 289.0 C 757.5 289.0, 868.5 332.0, 1364.0 332.0" fill="none" stroke="#7c3aed" stroke-width="2.84" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Code -&gt; Broiler.UI.Extended: 6 deps (0 ProjectReference, 6 InternalPackageReference)</title></path>
+    <rect x="803.0" y="296.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="813.0" y="308.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">6</text>
+    <path d="M 2568.0 461.0 C 2770.5 461.0, 2815.5 375.0, 3014.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.17" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Documents -&gt; Broiler.Graphics: 2 deps (0 ProjectReference, 2 InternalPackageReference)</title></path>
+    <rect x="2783.0" y="404.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2793.0" y="416.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">2</text>
+    <path d="M 1908.0 375.0 C 1962.0 375.0, 1974.0 461.0, 2024.0 461.0" fill="none" stroke="#7c3aed" stroke-width="2.17" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Documents.Codecs -&gt; Broiler.DOM: 2 deps (0 ProjectReference, 2 InternalPackageReference)</title></path>
+    <rect x="1958.0" y="404.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1968.0" y="416.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">2</text>
+    <path d="M 1908.0 375.0 C 2110.5 375.0, 2155.5 461.0, 2354.0 461.0" fill="none" stroke="#7c3aed" stroke-width="3.80" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Documents.Codecs -&gt; Broiler.Documents: 52 deps (0 ProjectReference, 52 InternalPackageReference)</title></path>
+    <rect x="2121.0" y="404.0" width="24.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2133.0" y="416.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">52</text>
+    <path d="M 1908.0 375.0 C 2407.5 375.0, 2518.5 375.0, 3014.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.17" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Documents.Codecs -&gt; Broiler.Graphics: 2 deps (0 ProjectReference, 2 InternalPackageReference)</title></path>
+    <rect x="2453.0" y="361.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2463.0" y="373.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">2</text>
+    <path d="M 1908.0 375.0 C 2704.5 375.0, 2881.5 375.0, 3674.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.58" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Documents.Codecs -&gt; Broiler.Media: 4 deps (0 ProjectReference, 4 InternalPackageReference)</title></path>
+    <rect x="2783.0" y="361.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2793.0" y="373.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">4</text>
+    <path d="M 1908.0 375.0 C 1962.0 375.0, 1974.0 375.0, 2024.0 375.0" fill="none" stroke="#2563eb" stroke-width="1.85" stroke-opacity="0.78" marker-end="url(#arrow-proj)"><title>Broiler.Documents.Codecs -&gt; Broiler.Writer: 1 deps (1 ProjectReference, 0 InternalPackageReference)</title></path>
+    <path d="M 258.0 461.0 C 1500.0 461.0, 1776.0 375.0, 3014.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.58" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Fond -&gt; Broiler.Graphics: 4 deps (0 ProjectReference, 4 InternalPackageReference)</title></path>
+    <rect x="1628.0" y="404.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1638.0" y="416.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">4</text>
+    <path d="M 258.0 461.0 C 609.0 461.0, 687.0 289.0, 1034.0 289.0" fill="none" stroke="#7c3aed" stroke-width="2.17" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Fond -&gt; Broiler.Hosting: 2 deps (0 ProjectReference, 2 InternalPackageReference)</title></path>
+    <rect x="638.0" y="361.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="648.0" y="373.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">2</text>
+    <path d="M 258.0 461.0 C 1945.5 461.0, 2320.5 375.0, 4004.0 375.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Fond -&gt; Broiler.Native: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 258.0 461.0 C 1351.5 461.0, 1594.5 332.0, 2684.0 332.0" fill="none" stroke="#7c3aed" stroke-width="3.75" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Fond -&gt; Broiler.UI: 21 deps (0 ProjectReference, 21 InternalPackageReference)</title></path>
+    <rect x="1461.0" y="382.5" width="24.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1473.0" y="394.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">21</text>
+    <path d="M 258.0 461.0 C 1203.0 461.0, 1413.0 289.0, 2354.0 289.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Fond -&gt; Broiler.UI.Shell: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 3228.0 375.0 C 3282.0 375.0, 3294.0 375.0, 3344.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.17" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Graphics -&gt; Broiler.Input: 2 deps (0 ProjectReference, 2 InternalPackageReference)</title></path>
+    <rect x="3278.0" y="361.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="3288.0" y="373.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">2</text>
+    <path d="M 3228.0 375.0 C 3430.5 375.0, 3475.5 375.0, 3674.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.95" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Graphics -&gt; Broiler.Media: 7 deps (0 ProjectReference, 7 InternalPackageReference)</title></path>
+    <rect x="3443.0" y="361.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="3453.0" y="373.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">7</text>
+    <path d="M 3228.0 375.0 C 3579.0 375.0, 3657.0 375.0, 4004.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.40" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Graphics -&gt; Broiler.Native: 3 deps (0 ProjectReference, 3 InternalPackageReference)</title></path>
+    <rect x="3608.0" y="361.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="3618.0" y="373.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">3</text>
+    <path d="M 1248.0 461.0 C 1450.5 461.0, 1495.5 461.0, 1694.0 461.0" fill="none" stroke="#7c3aed" stroke-width="2.17" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.HTML -&gt; Broiler.CSS: 2 deps (0 ProjectReference, 2 InternalPackageReference)</title></path>
+    <rect x="1463.0" y="447.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1473.0" y="459.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">2</text>
+    <path d="M 1248.0 461.0 C 1599.0 461.0, 1677.0 461.0, 2024.0 461.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.HTML -&gt; Broiler.DOM: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 1248.0 461.0 C 2044.5 461.0, 2221.5 375.0, 3014.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.17" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.HTML -&gt; Broiler.Graphics: 2 deps (0 ProjectReference, 2 InternalPackageReference)</title></path>
+    <rect x="2123.0" y="404.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2133.0" y="416.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">2</text>
+    <path d="M 1248.0 461.0 C 1302.0 461.0, 1314.0 418.0, 1364.0 418.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.HTML -&gt; Broiler.Layout: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 1248.0 461.0 C 2341.5 461.0, 2584.5 375.0, 3674.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.17" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.HTML -&gt; Broiler.Media: 2 deps (0 ProjectReference, 2 InternalPackageReference)</title></path>
+    <rect x="2453.0" y="404.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2463.0" y="416.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">2</text>
+    <path d="M 1248.0 461.0 C 2490.0 461.0, 2766.0 375.0, 4004.0 375.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.HTML -&gt; Broiler.Native: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 1248.0 461.0 C 1302.0 461.0, 1314.0 504.0, 1364.0 504.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.HTML -&gt; Broiler.Net: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 1248.0 289.0 C 2044.5 289.0, 2221.5 375.0, 3014.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.95" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Hosting -&gt; Broiler.Graphics: 7 deps (0 ProjectReference, 7 InternalPackageReference)</title></path>
+    <rect x="2123.0" y="318.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2133.0" y="330.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">7</text>
+    <path d="M 1248.0 289.0 C 2193.0 289.0, 2403.0 375.0, 3344.0 375.0" fill="none" stroke="#7c3aed" stroke-width="3.59" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Hosting -&gt; Broiler.Input: 17 deps (0 ProjectReference, 17 InternalPackageReference)</title></path>
+    <rect x="2286.0" y="318.0" width="24.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2298.0" y="330.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">17</text>
+    <path d="M 1248.0 289.0 C 2490.0 289.0, 2766.0 375.0, 4004.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.40" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Hosting -&gt; Broiler.Native: 3 deps (0 ProjectReference, 3 InternalPackageReference)</title></path>
+    <rect x="2618.0" y="318.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2628.0" y="330.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">3</text>
+    <path d="M 1248.0 289.0 C 1896.0 289.0, 2040.0 332.0, 2684.0 332.0" fill="none" stroke="#7c3aed" stroke-width="3.80" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Hosting -&gt; Broiler.UI: 29 deps (0 ProjectReference, 29 InternalPackageReference)</title></path>
+    <rect x="1956.0" y="296.5" width="24.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1968.0" y="308.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">29</text>
+    <path d="M 1248.0 289.0 C 1302.0 289.0, 1314.0 332.0, 1364.0 332.0" fill="none" stroke="#7c3aed" stroke-width="2.40" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Hosting -&gt; Broiler.UI.Extended: 3 deps (0 ProjectReference, 3 InternalPackageReference)</title></path>
+    <rect x="1298.0" y="296.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1308.0" y="308.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">3</text>
+    <path d="M 1248.0 289.0 C 1747.5 289.0, 1858.5 289.0, 2354.0 289.0" fill="none" stroke="#7c3aed" stroke-width="2.72" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Hosting -&gt; Broiler.UI.Shell: 5 deps (0 ProjectReference, 5 InternalPackageReference)</title></path>
+    <rect x="1793.0" y="275.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1803.0" y="287.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">5</text>
+    <path d="M 1248.0 375.0 C 1450.5 375.0, 1495.5 461.0, 1694.0 461.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.HtmlBridge -&gt; Broiler.CSS: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 1248.0 375.0 C 1599.0 375.0, 1677.0 461.0, 2024.0 461.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.HtmlBridge -&gt; Broiler.DOM: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 1248.0 375.0 C 1599.0 375.0, 1677.0 289.0, 2024.0 289.0" fill="none" stroke="#7c3aed" stroke-width="2.17" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.HtmlBridge -&gt; Broiler.JS: 2 deps (0 ProjectReference, 2 InternalPackageReference)</title></path>
+    <rect x="1628.0" y="318.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1638.0" y="330.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">2</text>
+    <path d="M 1248.0 375.0 C 1302.0 375.0, 1314.0 246.0, 1364.0 246.0" fill="none" stroke="#7c3aed" stroke-width="2.58" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.HtmlBridge -&gt; Broiler.JSeal: 4 deps (0 ProjectReference, 4 InternalPackageReference)</title></path>
+    <rect x="1298.0" y="296.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1308.0" y="308.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">4</text>
+    <path d="M 1248.0 375.0 C 1302.0 375.0, 1314.0 418.0, 1364.0 418.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.HtmlBridge -&gt; Broiler.Layout: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 1248.0 375.0 C 1302.0 375.0, 1314.0 504.0, 1364.0 504.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.HtmlBridge -&gt; Broiler.Net: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 3558.0 375.0 C 3612.0 375.0, 3624.0 375.0, 3674.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.17" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Input -&gt; Broiler.Media: 2 deps (0 ProjectReference, 2 InternalPackageReference)</title></path>
+    <rect x="3608.0" y="361.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="3618.0" y="373.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">2</text>
+    <path d="M 3558.0 375.0 C 3760.5 375.0, 3805.5 375.0, 4004.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.72" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Input -&gt; Broiler.Native: 5 deps (0 ProjectReference, 5 InternalPackageReference)</title></path>
+    <rect x="3773.0" y="361.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="3783.0" y="373.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">5</text>
+    <path d="M 2238.0 289.0 C 2292.0 289.0, 2304.0 375.0, 2354.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.58" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.JS -&gt; Broiler.RegEx: 4 deps (0 ProjectReference, 4 InternalPackageReference)</title></path>
+    <rect x="2288.0" y="318.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2298.0" y="330.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">4</text>
+    <path d="M 2238.0 289.0 C 2440.5 289.0, 2485.5 418.0, 2684.0 418.0" fill="none" stroke="#7c3aed" stroke-width="3.39" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.JS -&gt; Broiler.Unicode: 13 deps (0 ProjectReference, 13 InternalPackageReference)</title></path>
+    <rect x="2451.0" y="339.5" width="24.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2463.0" y="351.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">13</text>
+    <path d="M 1578.0 246.0 C 1780.5 246.0, 1825.5 289.0, 2024.0 289.0" fill="none" stroke="#7c3aed" stroke-width="2.58" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.JSeal -&gt; Broiler.JS: 4 deps (0 ProjectReference, 4 InternalPackageReference)</title></path>
+    <rect x="1793.0" y="253.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1803.0" y="265.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">4</text>
+    <path d="M 1578.0 246.0 C 1632.0 246.0, 1644.0 289.0, 1694.0 289.0" fill="none" stroke="#7c3aed" stroke-width="2.40" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.JSeal -&gt; Broiler.VM: 3 deps (0 ProjectReference, 3 InternalPackageReference)</title></path>
+    <rect x="1628.0" y="253.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1638.0" y="265.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">3</text>
+    <path d="M 588.0 375.0 C 642.0 375.0, 654.0 418.0, 704.0 418.0" fill="none" stroke="#2563eb" stroke-width="2.17" stroke-opacity="0.78" marker-end="url(#arrow-proj)"><title>Broiler.Launcher -&gt; Broiler.Browser: 2 deps (2 ProjectReference, 0 InternalPackageReference)</title></path>
+    <rect x="638.0" y="382.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+    <text x="648.0" y="394.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2563eb">2</text>
+    <path d="M 588.0 375.0 C 642.0 375.0, 654.0 246.0, 704.0 246.0" fill="none" stroke="#2563eb" stroke-width="2.84" stroke-opacity="0.78" marker-end="url(#arrow-proj)"><title>Broiler.Launcher -&gt; Broiler.Cells: 6 deps (6 ProjectReference, 0 InternalPackageReference)</title></path>
+    <rect x="638.0" y="296.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+    <text x="648.0" y="308.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2563eb">6</text>
+    <path d="M 588.0 375.0 C 1087.5 375.0, 1198.5 375.0, 1694.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.84" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Launcher -&gt; Broiler.Documents.Codecs: 6 deps (0 ProjectReference, 6 InternalPackageReference)</title></path>
+    <rect x="1133.0" y="361.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1143.0" y="373.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">6</text>
+    <path d="M 588.0 375.0 C 1681.5 375.0, 1924.5 375.0, 3014.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.84" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Launcher -&gt; Broiler.Graphics: 6 deps (0 ProjectReference, 6 InternalPackageReference)</title></path>
+    <rect x="1793.0" y="361.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1803.0" y="373.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">6</text>
+    <path d="M 588.0 375.0 C 790.5 375.0, 835.5 461.0, 1034.0 461.0" fill="none" stroke="#7c3aed" stroke-width="2.84" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Launcher -&gt; Broiler.HTML: 6 deps (0 ProjectReference, 6 InternalPackageReference)</title></path>
+    <rect x="803.0" y="404.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="813.0" y="416.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">6</text>
+    <path d="M 588.0 375.0 C 790.5 375.0, 835.5 289.0, 1034.0 289.0" fill="none" stroke="#7c3aed" stroke-width="2.58" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Launcher -&gt; Broiler.Hosting: 4 deps (0 ProjectReference, 4 InternalPackageReference)</title></path>
+    <rect x="803.0" y="318.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="813.0" y="330.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">4</text>
+    <path d="M 588.0 375.0 C 1830.0 375.0, 2106.0 375.0, 3344.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.84" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Launcher -&gt; Broiler.Input: 6 deps (0 ProjectReference, 6 InternalPackageReference)</title></path>
+    <rect x="1958.0" y="361.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1968.0" y="373.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">6</text>
+    <path d="M 588.0 375.0 C 642.0 375.0, 654.0 504.0, 704.0 504.0" fill="none" stroke="#2563eb" stroke-width="2.84" stroke-opacity="0.78" marker-end="url(#arrow-proj)"><title>Broiler.Launcher -&gt; Broiler.Mail: 6 deps (6 ProjectReference, 0 InternalPackageReference)</title></path>
+    <rect x="638.0" y="425.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+    <text x="648.0" y="437.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2563eb">6</text>
+    <path d="M 588.0 375.0 C 1978.5 375.0, 2287.5 375.0, 3674.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.17" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Launcher -&gt; Broiler.Media: 2 deps (0 ProjectReference, 2 InternalPackageReference)</title></path>
+    <rect x="2123.0" y="361.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2133.0" y="373.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">2</text>
+    <path d="M 588.0 375.0 C 2127.0 375.0, 2469.0 375.0, 4004.0 375.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Launcher -&gt; Broiler.Native: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 588.0 375.0 C 939.0 375.0, 1017.0 504.0, 1364.0 504.0" fill="none" stroke="#7c3aed" stroke-width="2.17" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Launcher -&gt; Broiler.Net: 2 deps (0 ProjectReference, 2 InternalPackageReference)</title></path>
+    <rect x="968.0" y="425.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="978.0" y="437.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">2</text>
+    <path d="M 588.0 375.0 C 642.0 375.0, 654.0 332.0, 704.0 332.0" fill="none" stroke="#2563eb" stroke-width="2.17" stroke-opacity="0.78" marker-end="url(#arrow-proj)"><title>Broiler.Launcher -&gt; Broiler.Plate: 2 deps (2 ProjectReference, 0 InternalPackageReference)</title></path>
+    <rect x="638.0" y="339.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+    <text x="648.0" y="351.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2563eb">2</text>
+    <path d="M 588.0 375.0 C 1533.0 375.0, 1743.0 332.0, 2684.0 332.0" fill="none" stroke="#7c3aed" stroke-width="3.68" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Launcher -&gt; Broiler.UI: 19 deps (0 ProjectReference, 19 InternalPackageReference)</title></path>
+    <rect x="1626.0" y="339.5" width="24.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1638.0" y="351.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">19</text>
+    <path d="M 588.0 375.0 C 1384.5 375.0, 1561.5 289.0, 2354.0 289.0" fill="none" stroke="#7c3aed" stroke-width="2.17" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Launcher -&gt; Broiler.UI.Shell: 2 deps (0 ProjectReference, 2 InternalPackageReference)</title></path>
+    <rect x="1463.0" y="318.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1473.0" y="330.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">2</text>
+    <path d="M 588.0 375.0 C 1236.0 375.0, 1380.0 375.0, 2024.0 375.0" fill="none" stroke="#2563eb" stroke-width="2.17" stroke-opacity="0.78" marker-end="url(#arrow-proj)"><title>Broiler.Launcher -&gt; Broiler.Writer: 2 deps (2 ProjectReference, 0 InternalPackageReference)</title></path>
+    <rect x="1298.0" y="361.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+    <text x="1308.0" y="373.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2563eb">2</text>
+    <path d="M 1578.0 418.0 C 1632.0 418.0, 1644.0 461.0, 1694.0 461.0" fill="none" stroke="#7c3aed" stroke-width="2.17" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Layout -&gt; Broiler.CSS: 2 deps (0 ProjectReference, 2 InternalPackageReference)</title></path>
+    <rect x="1628.0" y="425.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1638.0" y="437.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">2</text>
+    <path d="M 1578.0 418.0 C 1780.5 418.0, 1825.5 461.0, 2024.0 461.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Layout -&gt; Broiler.DOM: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 1578.0 418.0 C 2226.0 418.0, 2370.0 375.0, 3014.0 375.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Layout -&gt; Broiler.Graphics: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 1578.0 418.0 C 2523.0 418.0, 2733.0 375.0, 3674.0 375.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Layout -&gt; Broiler.Media: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 918.0 504.0 C 1863.0 504.0, 2073.0 375.0, 3014.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.58" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Mail -&gt; Broiler.Graphics: 4 deps (0 ProjectReference, 4 InternalPackageReference)</title></path>
+    <rect x="1958.0" y="425.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1968.0" y="437.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">4</text>
+    <path d="M 918.0 504.0 C 972.0 504.0, 984.0 461.0, 1034.0 461.0" fill="none" stroke="#7c3aed" stroke-width="2.40" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Mail -&gt; Broiler.HTML: 3 deps (0 ProjectReference, 3 InternalPackageReference)</title></path>
+    <rect x="968.0" y="468.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="978.0" y="480.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">3</text>
+    <path d="M 918.0 504.0 C 972.0 504.0, 984.0 289.0, 1034.0 289.0" fill="none" stroke="#7c3aed" stroke-width="3.04" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Mail -&gt; Broiler.Hosting: 8 deps (0 ProjectReference, 8 InternalPackageReference)</title></path>
+    <rect x="968.0" y="382.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="978.0" y="394.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">8</text>
+    <path d="M 918.0 504.0 C 2011.5 504.0, 2254.5 375.0, 3344.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.40" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Mail -&gt; Broiler.Input: 3 deps (0 ProjectReference, 3 InternalPackageReference)</title></path>
+    <rect x="2123.0" y="425.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2133.0" y="437.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">3</text>
+    <path d="M 918.0 504.0 C 2160.0 504.0, 2436.0 375.0, 3674.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.40" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Mail -&gt; Broiler.Media: 3 deps (0 ProjectReference, 3 InternalPackageReference)</title></path>
+    <rect x="2288.0" y="425.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2298.0" y="437.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">3</text>
+    <path d="M 918.0 504.0 C 2308.5 504.0, 2617.5 375.0, 4004.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.40" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Mail -&gt; Broiler.Native: 3 deps (0 ProjectReference, 3 InternalPackageReference)</title></path>
+    <rect x="2453.0" y="425.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2463.0" y="437.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">3</text>
+    <path d="M 918.0 504.0 C 1120.5 504.0, 1165.5 504.0, 1364.0 504.0" fill="none" stroke="#7c3aed" stroke-width="2.40" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Mail -&gt; Broiler.Net: 3 deps (0 ProjectReference, 3 InternalPackageReference)</title></path>
+    <rect x="1133.0" y="490.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1143.0" y="502.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">3</text>
+    <path d="M 918.0 504.0 C 1714.5 504.0, 1891.5 332.0, 2684.0 332.0" fill="none" stroke="#7c3aed" stroke-width="3.59" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Mail -&gt; Broiler.UI: 17 deps (0 ProjectReference, 17 InternalPackageReference)</title></path>
+    <rect x="1791.0" y="404.0" width="24.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1803.0" y="416.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">17</text>
+    <path d="M 918.0 504.0 C 1120.5 504.0, 1165.5 332.0, 1364.0 332.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Mail -&gt; Broiler.UI.Extended: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 918.0 504.0 C 1566.0 504.0, 1710.0 289.0, 2354.0 289.0" fill="none" stroke="#7c3aed" stroke-width="2.40" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Mail -&gt; Broiler.UI.Shell: 3 deps (0 ProjectReference, 3 InternalPackageReference)</title></path>
+    <rect x="1628.0" y="382.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1638.0" y="394.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">3</text>
+    <path d="M 3888.0 375.0 C 3942.0 375.0, 3954.0 375.0, 4004.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.17" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Media -&gt; Broiler.Native: 2 deps (0 ProjectReference, 2 InternalPackageReference)</title></path>
+    <rect x="3938.0" y="361.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="3948.0" y="373.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">2</text>
+    <path d="M 918.0 332.0 C 1566.0 332.0, 1710.0 461.0, 2354.0 461.0" fill="none" stroke="#7c3aed" stroke-width="2.17" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Plate -&gt; Broiler.Documents: 2 deps (0 ProjectReference, 2 InternalPackageReference)</title></path>
+    <rect x="1628.0" y="382.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1638.0" y="394.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">2</text>
+    <path d="M 918.0 332.0 C 1269.0 332.0, 1347.0 375.0, 1694.0 375.0" fill="none" stroke="#7c3aed" stroke-width="3.20" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Plate -&gt; Broiler.Documents.Codecs: 10 deps (0 ProjectReference, 10 InternalPackageReference)</title></path>
+    <rect x="1296.0" y="339.5" width="24.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1308.0" y="351.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">10</text>
+    <path d="M 918.0 332.0 C 1863.0 332.0, 2073.0 375.0, 3014.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.95" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Plate -&gt; Broiler.Graphics: 7 deps (0 ProjectReference, 7 InternalPackageReference)</title></path>
+    <rect x="1958.0" y="339.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1968.0" y="351.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">7</text>
+    <path d="M 918.0 332.0 C 972.0 332.0, 984.0 289.0, 1034.0 289.0" fill="none" stroke="#7c3aed" stroke-width="2.40" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Plate -&gt; Broiler.Hosting: 3 deps (0 ProjectReference, 3 InternalPackageReference)</title></path>
+    <rect x="968.0" y="296.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="978.0" y="308.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">3</text>
+    <path d="M 918.0 332.0 C 2011.5 332.0, 2254.5 375.0, 3344.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.58" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Plate -&gt; Broiler.Input: 4 deps (0 ProjectReference, 4 InternalPackageReference)</title></path>
+    <rect x="2123.0" y="339.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2133.0" y="351.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">4</text>
+    <path d="M 918.0 332.0 C 2160.0 332.0, 2436.0 375.0, 3674.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.40" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Plate -&gt; Broiler.Media: 3 deps (0 ProjectReference, 3 InternalPackageReference)</title></path>
+    <rect x="2288.0" y="339.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2298.0" y="351.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">3</text>
+    <path d="M 918.0 332.0 C 2308.5 332.0, 2617.5 375.0, 4004.0 375.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Plate -&gt; Broiler.Native: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 918.0 332.0 C 1714.5 332.0, 1891.5 332.0, 2684.0 332.0" fill="none" stroke="#7c3aed" stroke-width="2.95" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Plate -&gt; Broiler.UI: 7 deps (0 ProjectReference, 7 InternalPackageReference)</title></path>
+    <rect x="1793.0" y="318.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1803.0" y="330.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">7</text>
+    <path d="M 918.0 332.0 C 1120.5 332.0, 1165.5 332.0, 1364.0 332.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Plate -&gt; Broiler.UI.Extended: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 918.0 332.0 C 1566.0 332.0, 1710.0 289.0, 2354.0 289.0" fill="none" stroke="#7c3aed" stroke-width="2.72" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Plate -&gt; Broiler.UI.Shell: 5 deps (0 ProjectReference, 5 InternalPackageReference)</title></path>
+    <rect x="1628.0" y="296.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1638.0" y="308.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">5</text>
+    <path d="M 2568.0 375.0 C 2622.0 375.0, 2634.0 418.0, 2684.0 418.0" fill="none" stroke="#7c3aed" stroke-width="3.45" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.RegEx -&gt; Broiler.Unicode: 14 deps (0 ProjectReference, 14 InternalPackageReference)</title></path>
+    <rect x="2616.0" y="382.5" width="24.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2628.0" y="394.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">14</text>
+    <path d="M 2898.0 332.0 C 2952.0 332.0, 2964.0 375.0, 3014.0 375.0" fill="none" stroke="#7c3aed" stroke-width="3.80" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.UI -&gt; Broiler.Graphics: 76 deps (0 ProjectReference, 76 InternalPackageReference)</title></path>
+    <rect x="2946.0" y="339.5" width="24.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2958.0" y="351.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">76</text>
+    <path d="M 2898.0 332.0 C 3100.5 332.0, 3145.5 375.0, 3344.0 375.0" fill="none" stroke="#7c3aed" stroke-width="3.20" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.UI -&gt; Broiler.Input: 10 deps (0 ProjectReference, 10 InternalPackageReference)</title></path>
+    <rect x="3111.0" y="339.5" width="24.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="3123.0" y="351.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">10</text>
+    <path d="M 2898.0 332.0 C 3397.5 332.0, 3508.5 375.0, 4004.0 375.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.UI -&gt; Broiler.Native: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 1578.0 332.0 C 1929.0 332.0, 2007.0 461.0, 2354.0 461.0" fill="none" stroke="#7c3aed" stroke-width="2.17" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.UI.Extended -&gt; Broiler.Documents: 2 deps (0 ProjectReference, 2 InternalPackageReference)</title></path>
+    <rect x="1958.0" y="382.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1968.0" y="394.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">2</text>
+    <path d="M 1578.0 332.0 C 1632.0 332.0, 1644.0 375.0, 1694.0 375.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.UI.Extended -&gt; Broiler.Documents.Codecs: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 1578.0 332.0 C 2226.0 332.0, 2370.0 375.0, 3014.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.95" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.UI.Extended -&gt; Broiler.Graphics: 7 deps (0 ProjectReference, 7 InternalPackageReference)</title></path>
+    <rect x="2288.0" y="339.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2298.0" y="351.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">7</text>
+    <path d="M 1578.0 332.0 C 2671.5 332.0, 2914.5 375.0, 4004.0 375.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.UI.Extended -&gt; Broiler.Native: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 1578.0 332.0 C 2077.5 332.0, 2188.5 332.0, 2684.0 332.0" fill="none" stroke="#7c3aed" stroke-width="3.20" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.UI.Extended -&gt; Broiler.UI: 10 deps (0 ProjectReference, 10 InternalPackageReference)</title></path>
+    <rect x="2121.0" y="318.0" width="24.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2133.0" y="330.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">10</text>
+    <path d="M 2568.0 289.0 C 2770.5 289.0, 2815.5 375.0, 3014.0 375.0" fill="none" stroke="#7c3aed" stroke-width="3.50" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.UI.Shell -&gt; Broiler.Graphics: 15 deps (0 ProjectReference, 15 InternalPackageReference)</title></path>
+    <rect x="2781.0" y="318.0" width="24.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2793.0" y="330.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">15</text>
+    <path d="M 2568.0 289.0 C 2919.0 289.0, 2997.0 375.0, 3344.0 375.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.UI.Shell -&gt; Broiler.Input: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 2568.0 289.0 C 3216.0 289.0, 3360.0 375.0, 4004.0 375.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.UI.Shell -&gt; Broiler.Native: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 2568.0 289.0 C 2622.0 289.0, 2634.0 332.0, 2684.0 332.0" fill="none" stroke="#7c3aed" stroke-width="3.80" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.UI.Shell -&gt; Broiler.UI: 37 deps (0 ProjectReference, 37 InternalPackageReference)</title></path>
+    <rect x="2616.0" y="296.5" width="24.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2628.0" y="308.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">37</text>
+    <path d="M 2793.0 387.0 Q 2463.0 224.0, 2133.0 255.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Unicode -&gt; Broiler.JS: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 1908.0 289.0 C 1962.0 289.0, 1974.0 289.0, 2024.0 289.0" fill="none" stroke="#7c3aed" stroke-width="2.72" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.VM -&gt; Broiler.JS: 5 deps (0 ProjectReference, 5 InternalPackageReference)</title></path>
+    <rect x="1958.0" y="275.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1968.0" y="287.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">5</text>
+    <path d="M 1908.0 289.0 C 2853.0 289.0, 3063.0 375.0, 4004.0 375.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.VM -&gt; Broiler.Native: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 1908.0 289.0 C 2259.0 289.0, 2337.0 418.0, 2684.0 418.0" fill="none" stroke="#7c3aed" stroke-width="2.84" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.VM -&gt; Broiler.Unicode: 6 deps (0 ProjectReference, 6 InternalPackageReference)</title></path>
+    <rect x="2288.0" y="339.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2298.0" y="351.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">6</text>
+    <path d="M 2238.0 375.0 C 2292.0 375.0, 2304.0 461.0, 2354.0 461.0" fill="none" stroke="#0f766e" stroke-width="3.45" stroke-opacity="0.78" marker-end="url(#arrow-mixed)"><title>Broiler.Writer -&gt; Broiler.Documents: 14 deps (6 ProjectReference, 8 InternalPackageReference)</title></path>
+    <rect x="2286.0" y="404.0" width="24.0" height="16" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1"/>
+    <text x="2298.0" y="416.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f766e">14</text>
+    <path d="M 2133.0 344.0 Q 1968.0 310.0, 1803.0 341.0" fill="none" stroke="#7c3aed" stroke-width="3.59" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Writer -&gt; Broiler.Documents.Codecs: 17 deps (0 ProjectReference, 17 InternalPackageReference)</title></path>
+    <rect x="1956.0" y="313.0" width="24.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1968.0" y="325.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">17</text>
+    <path d="M 2238.0 375.0 C 2589.0 375.0, 2667.0 375.0, 3014.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.95" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Writer -&gt; Broiler.Graphics: 7 deps (0 ProjectReference, 7 InternalPackageReference)</title></path>
+    <rect x="2618.0" y="361.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2628.0" y="373.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">7</text>
+    <path d="M 2133.0 344.0 Q 1638.0 224.0, 1143.0 255.0" fill="none" stroke="#7c3aed" stroke-width="2.58" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Writer -&gt; Broiler.Hosting: 4 deps (0 ProjectReference, 4 InternalPackageReference)</title></path>
+    <rect x="1628.0" y="227.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1638.0" y="239.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">4</text>
+    <path d="M 2238.0 375.0 C 2737.5 375.0, 2848.5 375.0, 3344.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.40" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Writer -&gt; Broiler.Input: 3 deps (0 ProjectReference, 3 InternalPackageReference)</title></path>
+    <rect x="2783.0" y="361.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2793.0" y="373.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">3</text>
+    <path d="M 2238.0 375.0 C 2886.0 375.0, 3030.0 375.0, 3674.0 375.0" fill="none" stroke="#7c3aed" stroke-width="2.84" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Writer -&gt; Broiler.Media: 6 deps (0 ProjectReference, 6 InternalPackageReference)</title></path>
+    <rect x="2948.0" y="361.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2958.0" y="373.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">6</text>
+    <path d="M 2238.0 375.0 C 3034.5 375.0, 3211.5 375.0, 4004.0 375.0" fill="none" stroke="#7c3aed" stroke-width="1.85" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Writer -&gt; Broiler.Native: 1 deps (0 ProjectReference, 1 InternalPackageReference)</title></path>
+    <path d="M 2238.0 375.0 C 2440.5 375.0, 2485.5 332.0, 2684.0 332.0" fill="none" stroke="#7c3aed" stroke-width="3.20" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Writer -&gt; Broiler.UI: 10 deps (0 ProjectReference, 10 InternalPackageReference)</title></path>
+    <rect x="2451.0" y="339.5" width="24.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2463.0" y="351.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">10</text>
+    <path d="M 2133.0 344.0 Q 1803.0 267.0, 1473.0 298.0" fill="none" stroke="#7c3aed" stroke-width="2.72" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Writer -&gt; Broiler.UI.Extended: 5 deps (0 ProjectReference, 5 InternalPackageReference)</title></path>
+    <rect x="1793.0" y="270.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="1803.0" y="282.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">5</text>
+    <path d="M 2238.0 375.0 C 2292.0 375.0, 2304.0 289.0, 2354.0 289.0" fill="none" stroke="#7c3aed" stroke-width="2.84" stroke-opacity="0.78" stroke-dasharray="6,4" marker-end="url(#arrow-intpkg)"><title>Broiler.Writer -&gt; Broiler.UI.Shell: 6 deps (0 ProjectReference, 6 InternalPackageReference)</title></path>
+    <rect x="2288.0" y="318.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
+    <text x="2298.0" y="330.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#7c3aed">6</text>
+    <path d="M 258.0 633.0 C 1054.5 633.0, 1231.5 461.0, 2024.0 461.0" fill="none" stroke="#2563eb" stroke-width="2.40" stroke-opacity="0.78" marker-end="url(#arrow-proj)"><title>src -&gt; Broiler.DOM: 3 deps (3 ProjectReference, 0 InternalPackageReference)</title></path>
+    <rect x="1133.0" y="533.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+    <text x="1143.0" y="545.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2563eb">3</text>
+    <path d="M 258.0 633.0 C 1203.0 633.0, 1413.0 461.0, 2354.0 461.0" fill="none" stroke="#2563eb" stroke-width="2.40" stroke-opacity="0.78" marker-end="url(#arrow-proj)"><title>src -&gt; Broiler.Documents: 3 deps (3 ProjectReference, 0 InternalPackageReference)</title></path>
+    <rect x="1298.0" y="533.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+    <text x="1308.0" y="545.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2563eb">3</text>
+    <path d="M 258.0 633.0 C 1500.0 633.0, 1776.0 375.0, 3014.0 375.0" fill="none" stroke="#2563eb" stroke-width="2.40" stroke-opacity="0.78" marker-end="url(#arrow-proj)"><title>src -&gt; Broiler.Graphics: 3 deps (3 ProjectReference, 0 InternalPackageReference)</title></path>
+    <rect x="1628.0" y="490.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+    <text x="1638.0" y="502.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2563eb">3</text>
+    <path d="M 258.0 633.0 C 609.0 633.0, 687.0 461.0, 1034.0 461.0" fill="none" stroke="#2563eb" stroke-width="3.45" stroke-opacity="0.78" marker-end="url(#arrow-proj)"><title>src -&gt; Broiler.HTML: 14 deps (14 ProjectReference, 0 InternalPackageReference)</title></path>
+    <rect x="636.0" y="533.0" width="24.0" height="16" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+    <text x="648.0" y="545.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2563eb">14</text>
+    <path d="M 258.0 633.0 C 609.0 633.0, 687.0 375.0, 1034.0 375.0" fill="none" stroke="#2563eb" stroke-width="3.20" stroke-opacity="0.78" marker-end="url(#arrow-proj)"><title>src -&gt; Broiler.HtmlBridge: 10 deps (10 ProjectReference, 0 InternalPackageReference)</title></path>
+    <rect x="636.0" y="490.0" width="24.0" height="16" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+    <text x="648.0" y="502.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2563eb">10</text>
+    <path d="M 258.0 633.0 C 1054.5 633.0, 1231.5 289.0, 2024.0 289.0" fill="none" stroke="#2563eb" stroke-width="2.84" stroke-opacity="0.78" marker-end="url(#arrow-proj)"><title>src -&gt; Broiler.JS: 6 deps (6 ProjectReference, 0 InternalPackageReference)</title></path>
+    <rect x="1133.0" y="447.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+    <text x="1143.0" y="459.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2563eb">6</text>
+    <path d="M 258.0 633.0 C 757.5 633.0, 868.5 418.0, 1364.0 418.0" fill="none" stroke="#2563eb" stroke-width="2.17" stroke-opacity="0.78" marker-end="url(#arrow-proj)"><title>src -&gt; Broiler.Layout: 2 deps (2 ProjectReference, 0 InternalPackageReference)</title></path>
+    <rect x="803.0" y="511.5" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+    <text x="813.0" y="523.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2563eb">2</text>
+    <path d="M 258.0 633.0 C 1797.0 633.0, 2139.0 375.0, 3674.0 375.0" fill="none" stroke="#2563eb" stroke-width="2.58" stroke-opacity="0.78" marker-end="url(#arrow-proj)"><title>src -&gt; Broiler.Media: 4 deps (4 ProjectReference, 0 InternalPackageReference)</title></path>
+    <rect x="1958.0" y="490.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+    <text x="1968.0" y="502.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2563eb">4</text>
+    <path d="M 258.0 117.0 C 906.0 117.0, 1050.0 461.0, 1694.0 461.0" fill="none" stroke="#2563eb" stroke-width="1.85" stroke-opacity="0.78" marker-end="url(#arrow-proj)"><title>tests -&gt; Broiler.CSS: 1 deps (1 ProjectReference, 0 InternalPackageReference)</title></path>
+    <path d="M 258.0 117.0 C 1054.5 117.0, 1231.5 461.0, 2024.0 461.0" fill="none" stroke="#2563eb" stroke-width="1.85" stroke-opacity="0.78" marker-end="url(#arrow-proj)"><title>tests -&gt; Broiler.DOM: 1 deps (1 ProjectReference, 0 InternalPackageReference)</title></path>
+    <path d="M 258.0 117.0 C 1203.0 117.0, 1413.0 461.0, 2354.0 461.0" fill="none" stroke="#2563eb" stroke-width="2.40" stroke-opacity="0.78" marker-end="url(#arrow-proj)"><title>tests -&gt; Broiler.Documents: 3 deps (3 ProjectReference, 0 InternalPackageReference)</title></path>
+    <rect x="1298.0" y="275.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+    <text x="1308.0" y="287.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2563eb">3</text>
+    <path d="M 258.0 117.0 C 1500.0 117.0, 1776.0 375.0, 3014.0 375.0" fill="none" stroke="#2563eb" stroke-width="2.17" stroke-opacity="0.78" marker-end="url(#arrow-proj)"><title>tests -&gt; Broiler.Graphics: 2 deps (2 ProjectReference, 0 InternalPackageReference)</title></path>
+    <rect x="1628.0" y="232.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+    <text x="1638.0" y="244.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2563eb">2</text>
+    <path d="M 258.0 117.0 C 609.0 117.0, 687.0 461.0, 1034.0 461.0" fill="none" stroke="#2563eb" stroke-width="2.40" stroke-opacity="0.78" marker-end="url(#arrow-proj)"><title>tests -&gt; Broiler.HTML: 3 deps (3 ProjectReference, 0 InternalPackageReference)</title></path>
+    <rect x="638.0" y="275.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+    <text x="648.0" y="287.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2563eb">3</text>
+    <path d="M 258.0 117.0 C 609.0 117.0, 687.0 289.0, 1034.0 289.0" fill="none" stroke="#2563eb" stroke-width="1.85" stroke-opacity="0.78" marker-end="url(#arrow-proj)"><title>tests -&gt; Broiler.Hosting: 1 deps (1 ProjectReference, 0 InternalPackageReference)</title></path>
+    <path d="M 258.0 117.0 C 1054.5 117.0, 1231.5 289.0, 2024.0 289.0" fill="none" stroke="#2563eb" stroke-width="1.85" stroke-opacity="0.78" marker-end="url(#arrow-proj)"><title>tests -&gt; Broiler.JS: 1 deps (1 ProjectReference, 0 InternalPackageReference)</title></path>
+    <path d="M 258.0 117.0 C 312.0 117.0, 324.0 375.0, 374.0 375.0" fill="none" stroke="#2563eb" stroke-width="1.85" stroke-opacity="0.78" marker-end="url(#arrow-proj)"><title>tests -&gt; Broiler.Launcher: 1 deps (1 ProjectReference, 0 InternalPackageReference)</title></path>
+    <path d="M 258.0 117.0 C 1797.0 117.0, 2139.0 375.0, 3674.0 375.0" fill="none" stroke="#2563eb" stroke-width="2.17" stroke-opacity="0.78" marker-end="url(#arrow-proj)"><title>tests -&gt; Broiler.Media: 2 deps (2 ProjectReference, 0 InternalPackageReference)</title></path>
+    <rect x="1958.0" y="232.0" width="20.0" height="16" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
+    <text x="1968.0" y="244.0" text-anchor="middle" font-size="9.5" font-weight="600" fill="#2563eb">2</text>
+    <path d="M 258.0 117.0 C 1054.5 117.0, 1231.5 375.0, 2024.0 375.0" fill="none" stroke="#2563eb" stroke-width="1.85" stroke-opacity="0.78" marker-end="url(#arrow-proj)"><title>tests -&gt; Broiler.Writer: 1 deps (1 ProjectReference, 0 InternalPackageReference)</title></path>
+  </g>
+  <g id="nodes">
+    <g transform="translate(48.0,172.0)">
+      <title>Broiler.Broadplay (5 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.Broadplay</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">5 projects · submodule</text>
+    </g>
+    <g transform="translate(708.0,387.0)">
+      <title>Broiler.Browser (10 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.Browser</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">10 projects · submodule</text>
+    </g>
+    <g transform="translate(1698.0,430.0)">
+      <title>Broiler.CSS (4 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.CSS</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">4 projects · submodule</text>
+    </g>
+    <g transform="translate(708.0,215.0)">
+      <title>Broiler.Cells (8 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.Cells</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">8 projects · submodule</text>
+    </g>
+    <g transform="translate(48.0,258.0)">
+      <title>Broiler.Code (13 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.Code</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">13 projects · submodule</text>
+    </g>
+    <g transform="translate(2028.0,430.0)">
+      <title>Broiler.DOM (4 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.DOM</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">4 projects · submodule</text>
+    </g>
+    <g transform="translate(48.0,344.0)">
+      <title>Broiler.DateTime (2 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.DateTime</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">2 projects · submodule</text>
+    </g>
+    <g transform="translate(2358.0,430.0)">
+      <title>Broiler.Documents (8 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.Documents</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">8 projects · submodule</text>
+    </g>
+    <g transform="translate(1698.0,344.0)">
+      <title>Broiler.Documents.Codecs (36 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.Documents.Codecs</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">36 projects · submodule</text>
+    </g>
+    <g transform="translate(48.0,430.0)">
+      <title>Broiler.Fond (5 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.Fond</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">5 projects · submodule</text>
+    </g>
+    <g transform="translate(3018.0,344.0)">
+      <title>Broiler.Graphics (14 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.Graphics</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">14 projects · submodule</text>
+    </g>
+    <g transform="translate(1038.0,430.0)">
+      <title>Broiler.HTML (9 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.HTML</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">9 projects · submodule</text>
+    </g>
+    <g transform="translate(1038.0,258.0)">
+      <title>Broiler.Hosting (9 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.Hosting</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">9 projects · submodule</text>
+    </g>
+    <g transform="translate(1038.0,344.0)">
+      <title>Broiler.HtmlBridge (6 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.HtmlBridge</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">6 projects · submodule</text>
+    </g>
+    <g transform="translate(3348.0,344.0)">
+      <title>Broiler.Input (32 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.Input</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">32 projects · submodule</text>
+    </g>
+    <g transform="translate(2028.0,258.0)">
+      <title>Broiler.JS (72 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.JS</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">72 projects · submodule</text>
+    </g>
+    <g transform="translate(1368.0,215.0)">
+      <title>Broiler.JSeal (9 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.JSeal</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">9 projects · submodule</text>
+    </g>
+    <g transform="translate(378.0,344.0)">
+      <title>Broiler.Launcher (6 projects)</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#10b981"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.Launcher</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">6 projects</text>
+    </g>
+    <g transform="translate(1368.0,387.0)">
+      <title>Broiler.Layout (2 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.Layout</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">2 projects · submodule</text>
+    </g>
+    <g transform="translate(708.0,473.0)">
+      <title>Broiler.Mail (16 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.Mail</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">16 projects · submodule</text>
+    </g>
+    <g transform="translate(3678.0,344.0)">
+      <title>Broiler.Media (17 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.Media</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">17 projects · submodule</text>
+    </g>
+    <g transform="translate(4008.0,344.0)">
+      <title>Broiler.Native (6 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.Native</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">6 projects · submodule</text>
+    </g>
+    <g transform="translate(1368.0,473.0)">
+      <title>Broiler.Net (2 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.Net</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">2 projects · submodule</text>
+    </g>
+    <g transform="translate(48.0,516.0)">
+      <title>Broiler.Office.Server (1 projects)</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#10b981"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.Office.Server</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">1 project</text>
+    </g>
+    <g transform="translate(708.0,301.0)">
+      <title>Broiler.Plate (5 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.Plate</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">5 projects · submodule</text>
+    </g>
+    <g transform="translate(2358.0,344.0)">
+      <title>Broiler.RegEx (9 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.RegEx</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">9 projects · submodule</text>
+    </g>
+    <g transform="translate(2688.0,301.0)">
+      <title>Broiler.UI (87 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.UI</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">87 projects · submodule</text>
+    </g>
+    <g transform="translate(1368.0,301.0)">
+      <title>Broiler.UI.Extended (14 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.UI.Extended</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">14 projects · submodule</text>
+    </g>
+    <g transform="translate(2358.0,258.0)">
+      <title>Broiler.UI.Shell (16 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.UI.Shell</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">16 projects · submodule</text>
+    </g>
+    <g transform="translate(2688.0,387.0)">
+      <title>Broiler.Unicode (20 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.Unicode</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">20 projects · submodule</text>
+    </g>
+    <g transform="translate(1698.0,258.0)">
+      <title>Broiler.VM (37 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.VM</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">37 projects · submodule</text>
+    </g>
+    <g transform="translate(2028.0,344.0)">
+      <title>Broiler.Writer (7 projects) [Git Submodule]</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#6366f1"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">Broiler.Writer</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">7 projects · submodule</text>
+    </g>
+    <g transform="translate(48.0,602.0)">
+      <title>src (12 projects)</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#10b981"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">src</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">12 projects</text>
+    </g>
+    <g transform="translate(48.0,86.0)">
+      <title>tests (6 projects)</title>
+      <rect width="210.0" height="62.0" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6" filter="url(#card-shadow)"/>
+      <rect width="6" height="62.0" rx="3" fill="#10b981"/>
+      <text x="16" y="27" font-size="12.5" font-weight="700" fill="#0f172a">tests</text>
+      <text x="16" y="46" font-size="10.5" fill="#475569">6 projects</text>
+    </g>
+  </g>
+  <g id="legend" transform="translate(48.0,730.0)">
+    <rect x="0" y="-16" width="760" height="32" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+    <rect x="14" y="-6" width="12" height="12" rx="3" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5"/>
+    <text x="32" y="4" font-size="11" fill="#334155">Git Submodule</text>
+    <rect x="134" y="-6" width="12" height="12" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+    <text x="152" y="4" font-size="11" fill="#334155">Directory Group</text>
+    <line x1="264" y1="0" x2="294" y2="0" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-proj)"/>
+    <text x="302" y="4" font-size="11" fill="#334155">ProjectReference</text>
+    <line x1="416" y1="0" x2="446" y2="0" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow-intpkg)"/>
+    <text x="454" y="4" font-size="11" fill="#334155">Internal NuGet</text>
+    <line x1="554" y1="0" x2="584" y2="0" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-mixed)"/>
+    <text x="592" y="4" font-size="11" fill="#334155">Mixed (Proj + NuGet)</text>
+  </g>
+</svg>

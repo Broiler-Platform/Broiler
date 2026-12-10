@@ -1,0 +1,13 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="Release" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/Broiler.DependencyGraph.Core/Broiler.DependencyGraph.Core.csproj" />
+    <Project Path="src/Broiler.DependencyGraph.Cli/Broiler.DependencyGraph.Cli.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Broiler.DependencyGraph.Tests/Broiler.DependencyGraph.Tests.csproj" />
+  </Folder>
+</Solution>

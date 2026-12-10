@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "suite": "Broiler Platform Suite",
+  "codename": "Bluebird",
+  "rid": "linux-x64",
+  "excludedProducts": [ "fond", "code" ],
+  "unsupportedProducts": [
+    {
+      "id": "mail",
+      "reason": "Deferred to Preview 1 (Linux standalone Mail host pending)"
+    }
+  ],
+  "products": [
+    { "id": "launcher", "project": "Broiler.Launcher/src/Broiler.Launcher.Linux/Broiler.Launcher.Linux.csproj", "entryPoint": "Broiler.Launcher.Linux" },
+    { "id": "browser", "project": "Broiler.Browser/src/Broiler.Browser.Linux/Broiler.Browser.Linux.csproj", "entryPoint": "Broiler.Browser.Linux" },
+    { "id": "writer", "project": "Broiler.Writer/src/Broiler.Writer.Linux/Broiler.Writer.Linux.csproj", "entryPoint": "Broiler.Writer.Linux" },
+    { "id": "cell", "project": "Broiler.Cells/src/Broiler.Cells.Linux/Broiler.Cells.Linux.csproj", "entryPoint": "Broiler.Cells.Linux" },
+    { "id": "plate", "project": "Broiler.Plate/src/Broiler.Plate.Linux/Broiler.Plate.Linux.csproj", "entryPoint": "Broiler.Plate.Linux" }
+  ],
+  "optionalComponents": [
+    { "id": "boss", "project": "Broiler.Office.Server/Broiler.Office.Server.csproj", "entryPoint": "Broiler.Office.Server" }
+  ]
+}
