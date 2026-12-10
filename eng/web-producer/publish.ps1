@@ -41,6 +41,9 @@ try {
             $feed = Invoke-RestMethod "https://api.nuget.org/v3-flatcontainer/$($item.Id)/index.json"
             if ($item.Version -notin $feed.versions) { throw "Unreleased dependency: $($item.Id) $($item.Version)" }
         }
+        # Use the repository root config instead of the Launcher development feed.
+        $restoreConfig = (Resolve-Path -LiteralPath (Join-Path $root '../NuGet.config')).Path
+        $properties += "-p:RestoreConfigFile=$restoreConfig"
         $properties += "-p:BroilerWebHostingVersion=$HostingVersion", "-p:BroilerWebGraphicsVersion=$GraphicsVersion"
     }
     if (!$OutputDirectory) { $OutputDirectory = Join-Path $root "artifacts/web-producer/$Version" }
