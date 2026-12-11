@@ -1,0 +1,48 @@
+import hashlib
+from pathlib import Path
+import tarfile
+import tempfile
+import unittest
+import zipfile
+
+import desktop
+
+
+class DesktopPackageTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+
+    def make_package(self, rid, entry):
+        source = self.root / f"publish-{rid}"
+        (source / "locales").mkdir(parents=True)
+        (source / "LICENSE").write_bytes(b"license")
+        (source / entry).write_bytes(b"launcher")
+        (source / "locales" / "data").write_bytes(b"resource")
+        archive = desktop.package(self.root, rid, "1.2.3-preview.4")
+        digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+        self.assertEqual((archive.parent / "SHA256SUMS.txt").read_text(), f"{digest}  {archive.name}\n")
+        return archive
+
+    def test_windows_zip_has_entry_point_at_root(self):
+        archive = self.make_package("win-x64", "Broiler.Launcher.Windows.exe")
+        self.assertEqual(archive.name, "Broiler.Launcher-1.2.3-preview.4-win-x64.zip")
+        with zipfile.ZipFile(archive) as package:
+            self.assertEqual(package.read("Broiler.Launcher.Windows.exe"), b"launcher")
+            self.assertEqual(package.read("locales/data"), b"resource")
+            self.assertEqual(package.read("LICENSE"), b"license")
+
+    def test_linux_tar_marks_only_launcher_executable(self):
+        archive = self.make_package("linux-x64", "Broiler.Launcher.Linux")
+        self.assertEqual(archive.name, "Broiler.Launcher-1.2.3-preview.4-linux-x64.tar.gz")
+        with tarfile.open(archive, "r:gz") as package:
+            self.assertEqual({m.name: m.mode for m in package}, {
+                "Broiler.Launcher.Linux": 0o755, "LICENSE": 0o644, "locales/data": 0o644,
+            })
+            self.assertEqual(package.extractfile("locales/data").read(), b"resource")
+
+    def test_missing_entry_point_fails_before_creating_archive(self):
+        with self.assertRaises(FileNotFoundError):
+            desktop.package(self.root, "linux-x64", "1.2.3")
+        self.assertFalse((self.root / "assets").exists())

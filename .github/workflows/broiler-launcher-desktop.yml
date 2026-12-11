@@ -1,0 +1,81 @@
+name: Build Launcher Desktop
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Launcher version for both desktop packages
+        required: true
+        type: string
+        default: '0.1.0-preview.1'
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    name: Build and verify ${{ matrix.rid }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x64
+            os: windows-latest
+            configuration: Release-Windows
+          - rid: linux-x64
+            os: ubuntu-24.04
+            configuration: Release-Linux
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      LAUNCHER_VERSION: ${{ inputs.version }}
+      RID: ${{ matrix.rid }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Fetch the pinned Documents source
+        run: git submodule update --init --depth 1 -- Broiler.Documents
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+          dotnet-quality: ga
+      - name: Select .NET 10 even on runners with newer SDKs
+        run: dotnet new globaljson --sdk-version 10.0.100 --roll-forward latestFeature
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Prepare the Launcher package feed
+        run: ./Broiler.Launcher/eng/pack-office-document-dependencies.ps1 -ModelOnly
+      - name: Run Launcher tests
+        run: dotnet test Broiler.Launcher/tests/Broiler.Launcher.Tests -c ${{ matrix.configuration }}
+      - name: Test desktop archive formats
+        run: python -m unittest discover -s Broiler.Launcher/eng -p test_desktop.py -v
+      - name: Publish self-contained ReadyToRun Launcher
+        run: |
+          ./scripts/package-office-component.ps1 -Product launcher -Rid $env:RID `
+            -Version $env:LAUNCHER_VERSION -OutputRoot "$env:RUNNER_TEMP/desktop" -PublishOnly
+      - name: Install Linux virtual display and software OpenGL
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth xdotool libgl1-mesa-dri libgl1
+      - name: Package and smoke-test the extracted Launcher
+        run: |
+          $arguments = @('Broiler.Launcher/eng/desktop.py', "$env:RUNNER_TEMP/desktop", $env:RID, $env:LAUNCHER_VERSION)
+          if ($IsLinux) {
+            $env:LIBGL_ALWAYS_SOFTWARE = '1'
+            xvfb-run -a python @arguments
+          } else {
+            python @arguments
+          }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: broiler-launcher-${{ matrix.rid }}-${{ inputs.version }}
+          path: ${{ runner.temp }}/desktop/assets/*
+          if-no-files-found: error

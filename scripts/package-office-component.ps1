@@ -6,7 +6,8 @@ param(
     [ValidateSet('win-x64', 'linux-x64', 'both')][string] $Rid = 'both',
     [string] $WriterWebLock,
     [switch] $Demo,
-    [switch] $RequireClean
+    [switch] $RequireClean,
+    [switch] $PublishOnly
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -62,10 +63,13 @@ foreach ($targetRid in $targetRids) {
         }
     }
     Copy-Item -LiteralPath (Join-Path $repoRoot 'LICENSE') -Destination (Join-Path $publish 'LICENSE')
+    # Standalone builds package the publish directory in their platform's archive format.
+    if ($PublishOnly) { continue }
     $archive = Join-Path $assets "Broiler-$Product-$Version-$targetRid.zip"
     [IO.Compression.ZipFile]::CreateFromDirectory($publish, $archive, [IO.Compression.CompressionLevel]::Optimal, $false)
 }
 
+if ($PublishOnly) { return }
 $arguments = @((Join-Path $repoRoot 'eng/write-component-manifest.py'), '--directory', $assets, '--product', $Product, '--version', $Version,
     '--repository', 'Broiler-Platform/Broiler', '--tag', "$Product-v$Version", '--commit', $commit)
 if ($Demo) { $arguments += '--demo' }

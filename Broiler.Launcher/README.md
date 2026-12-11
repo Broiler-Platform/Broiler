@@ -2,6 +2,33 @@
 
 Unified launcher application for the **Broiler Platform Suite** (codename **Bluebird**): **Broiler Browser**, **Broiler Mail**, **Broiler Writer**, **Broiler Cells**, and **Broiler Plate**. Experimental products (**Broiler Fond**, **Broiler Code**) are intentionally excluded.
 
+## Standalone desktop downloads
+
+In GitHub Actions, select [Build Launcher Desktop](../.github/workflows/broiler-launcher-desktop.yml),
+choose **Run workflow**, and enter a version such as `0.1.0-preview.1`. Each run
+builds the self-contained ReadyToRun Launcher on Windows and Ubuntu. It creates
+downloadable Actions artifacts without running the WebAssembly build, tagging
+the commit, or publishing a GitHub release.
+
+| Target | Archive inside the Actions download | Run after extraction |
+| --- | --- | --- |
+| Windows x64 | `Broiler.Launcher-<version>-win-x64.zip` | `Broiler.Launcher.Windows.exe` |
+| Linux x64 | `Broiler.Launcher-<version>-linux-x64.tar.gz` | `./Broiler.Launcher.Linux` |
+
+Each download includes `SHA256SUMS.txt`. Extract the entire inner archive,
+using `tar -xzf` on Linux to preserve executable permissions. The Launcher
+discovers separately installed applications. The Linux GUI requires X11 and OpenGL.
+
+Each job packs the pinned `Broiler.Documents.Model` into `artifacts/local-feed`
+before restoring and testing the Launcher. It checks the CLI, build version,
+and visible desktop window from the extracted archive before uploading.
+For local development on a fresh checkout, prepare the same feed from the repository root.
+
+```powershell
+git submodule update --init -- Broiler.Documents
+pwsh -File Broiler.Launcher/eng/pack-office-document-dependencies.ps1 -ModelOnly
+```
+
 ## All-In-One Single NativeAOT
 
 The `Office-Windows` and `Office-Linux` configurations build the all-in-one self-contained NativeAOT executable (`Broiler.Office.exe` on Windows, `Broiler.Office` on Linux) bundling **Mail**, **Writer**, **Cells**, and **Plate** via their `*.Core` / shared UI projects.

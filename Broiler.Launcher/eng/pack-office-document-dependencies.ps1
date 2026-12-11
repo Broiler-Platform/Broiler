@@ -1,10 +1,10 @@
 [CmdletBinding()]
-param()
+param([switch] $ModelOnly)
 
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $feed = Join-Path $repositoryRoot 'artifacts/local-feed'
-$version = '0.1.0-preview.52'
+$pins = [xml](Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot '../Directory.Packages.props'))
 
 $projects = @(
     'Broiler.Documents/src/Broiler.Documents.Model/Broiler.Documents.Model.csproj'
@@ -18,6 +18,10 @@ $projects = @(
 )
 
 foreach ($project in $projects) {
+    $package = [IO.Path]::GetFileNameWithoutExtension($project)
+    if ($ModelOnly -and $package -ne 'Broiler.Documents.Model') { continue }
+    $version = $pins.SelectSingleNode("/Project/ItemGroup/PackageVersion[@Include='$package']").Version
+    if (!$version) { throw "Missing Launcher package pin for $package." }
     dotnet pack (Join-Path $repositoryRoot $project) -c Release -o $feed "-p:Version=$version"
     if ($LASTEXITCODE -ne 0) {
         throw "Packing $project failed (exit code $LASTEXITCODE)."
