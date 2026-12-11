@@ -81,12 +81,19 @@ try {
     setModuleImports('main.js', { launcher: {
         invalidate: () => host?.invalidate(),
         ready: summary => {
+            const canvas = document.getElementById('launcher-canvas');
+            const container = document.getElementById('launcher-host');
+            // The shared host cancels wheel events for editors. Keep native page scrolling and zoom here.
+            canvas.addEventListener('wheel', event => event.stopPropagation(), { capture: true, passive: true });
             host = createCanvasHost({
-                canvas: document.getElementById('launcher-canvas'), input: document.getElementById('launcher-input'), container: document.getElementById('launcher-host'),
+                canvas, input: document.getElementById('launcher-input'), container,
                 consumedChords: ['1', '2', '3', '4'],
                 render: () => { try { managed.Render(); } catch (error) { fail(error); } },
                 dispatch: {
-                    resize: value => managed.Resize(value.width, value.height, value.dpr),
+                    resize: value => {
+                        const height = managed.Resize(value.width, value.dpr);
+                        if (height !== value.height) container.style.height = `${height}px`;
+                    },
                     pointer: value => managed.Pointer(value.kind, value.x, value.y, value.buttons, value.button, value.time),
                     pointerCancel: () => managed.CancelPointer(),
                     key: value => {

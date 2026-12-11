@@ -6,6 +6,53 @@ import { resolve, extname, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import assert from 'node:assert/strict';
 
+async function checkLauncherScroll(page, engine) {
+    for (const [width, rows] of [[1100, 3], [390, 5]]) {
+        await page.setViewportSize({ width, height: 560 });
+        await page.evaluate(() => window.scrollTo(0, 0));
+        const lastBottom = 154 + (rows - 1) * 174 + 158;
+        await page.waitForFunction(bottom => {
+            const canvas = document.querySelector('#launcher-canvas');
+            const rect = canvas.getBoundingClientRect();
+            if (rect.width !== document.querySelector('#launcher-host').clientWidth ||
+                rect.height < bottom + 8 || canvas.height < (bottom + 8) * devicePixelRatio ||
+                rect.top + bottom > document.querySelector('footer').getBoundingClientRect().top) return false;
+            // Sample the last card's lower edge, clear of text and rounded corners.
+            const ctx = canvas.getContext('2d');
+            const pixel = y => ctx.getImageData(60 * devicePixelRatio, y * devicePixelRatio, 1, 1).data;
+            const outside = pixel(bottom + 6);
+            return pixel(bottom - 6).some((value, i) => value !== outside[i]);
+        }, lastBottom, { timeout: 10000 });
+        const canvas = page.locator('#launcher-canvas');
+        const box = await canvas.boundingBox();
+        assert.ok(box.y + lastBottom > 560, 'Last card should require scrolling');
+        if (width === 390 && engine === 'chromium') {
+            const session = await page.context().newCDPSession(page);
+            const touch = (type, y) => session.send('Input.dispatchTouchEvent', {
+                type, touchPoints: y == null ? [] : [{ x: 180, y }],
+            });
+            for (let swipe = 0; swipe < 2; swipe++) {
+                await touch('touchStart', 510);
+                for (let y = 470; y >= 70; y -= 40) await touch('touchMove', y);
+                await touch('touchEnd');
+            }
+            await session.detach();
+        } else {
+            await page.mouse.move(width / 2, 300);
+            // Firefox can limit a single wheel event to one viewport.
+            await page.mouse.wheel(0, 450);
+            await page.waitForFunction(() => scrollY > 0, null, { timeout: 10000 });
+            await page.mouse.wheel(0, 450);
+        }
+        await page.waitForFunction(bottom => {
+            const y = document.querySelector('#launcher-canvas').getBoundingClientRect().top + bottom;
+            return scrollY > 0 && y <= innerHeight && y >= 158;
+        }, lastBottom, { timeout: 10000 });
+    }
+    await page.setViewportSize({ width: 1280, height: 960 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+}
+
 const [directory,product,reportFile]=process.argv.slice(2);
 assert.ok(directory && ['writer','cell','launcher','plate'].includes(product) && reportFile);
 const root=resolve(directory),prefix='/producer/verified-version/';
@@ -24,7 +71,7 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin=`http://127.0.0.1:${server.address().port}${prefix}`,runs=[];
 try{for(const [name,engine]of Object.entries({chromium,firefox,webkit})){
     const profile=await mkdtemp(resolve(tmpdir(),'broiler-archive-'));
-    const context=await engine.launchPersistentContext(profile,{viewport:{width:1280,height:960}}),run={engine:name,version:context.browser().version()};
+    const context=await engine.launchPersistentContext(profile,{viewport:{width:1280,height:960},hasTouch:product==='launcher' && name==='chromium'}),run={engine:name,version:context.browser().version()};
     try{
         const page=await context.newPage(),errors=[];
         page.on('pageerror',error=>errors.push(String(error)));
@@ -36,6 +83,7 @@ try{for(const [name,engine]of Object.entries({chromium,firefox,webkit})){
             await page.waitForFunction(()=>document.body.dataset.ready==='true');
             assert.equal(await page.getByRole('link',{name:'Open Writer',exact:true}).getAttribute('href'),'https://writer.broiler.app/');
             assert.equal(await page.getByRole('link',{name:'Open Plate',exact:true}).getAttribute('href'),'https://plate.broiler.app/');
+            await checkLauncherScroll(page, name);
         }else{
             const id=product==='cell'?'cells':'writer';
             await page.waitForFunction(id=>document.getElementById(id+'-status')?.hidden,id);

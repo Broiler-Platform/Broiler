@@ -75,12 +75,15 @@ internal static class LauncherApp
         _view!.SetTheme(dark); BrowserInterop.ApplyTheme(dark ? "dark" : "light");
     }
     internal static void Frame() { _frames?.Drain(); _session?.RenderFrame(); }
-    internal static void Resize(double width, double height, double dpr)
+    internal static int Resize(double width, double dpr)
     {
-        if (_host is null) return;
-        _host.ViewportSize = new(Math.Clamp(width, 280, 10000), Math.Clamp(height, 1, 10000));
+        if (_host is null || _view is null) return 0;
+        width = Math.Clamp(width, 280, 10000);
+        int height = _view.RequiredHeight(width);
+        _host.ViewportSize = new(width, height);
         _host.Scale = Math.Clamp(dpr, 0.5, 4);
         _root?.Invalidate(UiInvalidationKind.Measure | UiInvalidationKind.Arrange | UiInvalidationKind.Render);
+        return height;
     }
     private static InputEventHeader Header(InputDeviceId device, double time) => new(device,
         new InputTimestamp((long)Math.Max(0, time * 1000), 1_000_000, "browser-performance"), ++_sequence);
@@ -112,7 +115,7 @@ internal static class LauncherApp
 public static partial class LauncherExports
 {
     [JSExport] public static void Render() => LauncherApp.Frame();
-    [JSExport] public static void Resize(double width, double height, double dpr) => LauncherApp.Resize(width, height, dpr);
+    [JSExport] public static int Resize(double width, double dpr) => LauncherApp.Resize(width, dpr);
     [JSExport] public static void Pointer(string kind, double x, double y, int buttons, int button, double time) => LauncherApp.PointerEvent(kind, x, y, buttons, button, time);
     [JSExport] public static void CancelPointer() => LauncherApp.CancelPointer();
     [JSExport] public static void Key(string name, bool down, int modifiers, bool repeat, double time) => LauncherApp.Key(name, down, modifiers, repeat, time);

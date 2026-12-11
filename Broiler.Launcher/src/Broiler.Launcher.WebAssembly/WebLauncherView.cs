@@ -10,6 +10,16 @@ namespace Broiler.Launcher.WebAssembly;
 
 internal sealed class WebLauncherView : UiElement
 {
+    private const int CardsTop = 154, CardHeight = 158, Gap = 16;
+    private static int Columns(double width) => width >= 700 ? 2 : 1;
+
+    internal int RequiredHeight(double width)
+    {
+        int columns = Columns(width);
+        int rows = (_cards.Count + columns - 1) / columns;
+        return CardsTop + rows * (CardHeight + Gap);
+    }
+
     private readonly BrowserLauncher _launcher;
     private readonly StandardLabel _title = StandardLabel.Title("Broiler Platform Suite");
     private readonly StandardLabel _subtitle = StandardLabel.Muted("Documents, spreadsheets, and viewers in your browser.");
@@ -84,10 +94,10 @@ internal sealed class WebLauncherView : UiElement
         _title.Arrange(new(x, y + 22, width - 48, 32));
         _subtitle.Arrange(new(x, y + 62, width - 48, 26));
         _theme.Arrange(new(x, y + 104, 130, 34)); _tabs.Arrange(new(x + 144, y + 104, Math.Min(180, width - 192), 34));
-        int columns = width >= 700 ? 2 : 1;
-        double cardWidth = (width - 48 - (columns - 1) * 16) / columns;
+        int columns = Columns(width);
+        double cardWidth = (width - 48 - (columns - 1) * Gap) / columns;
         for (int index = 0; index < _cards.Count; index++) {
-            var card = new BRect(x + index % columns * (cardWidth + 16), y + 154 + index / columns * 174, cardWidth, 158);
+            var card = new BRect(x + index % columns * (cardWidth + Gap), y + CardsTop + index / columns * (CardHeight + Gap), cardWidth, CardHeight);
             _bounds[index] = card;
             var controls = _cards[index];
             double textWidth = cardWidth - (controls.HasArtwork ? 128 : 40);

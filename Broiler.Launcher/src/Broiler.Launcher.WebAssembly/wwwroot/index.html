@@ -11,13 +11,14 @@ header,footer,#status-area,#technical-details{max-width:1100px;margin:auto;paddi
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:12px}h1{font-size:23px;letter-spacing:-.5px;margin:0}.edition{font-size:12px;border:1px solid var(--line);border-radius:20px;padding:4px 10px;color:var(--muted)}
 #technical-details{font-size:13px;color:var(--muted);overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
-#launcher-host{position:relative;max-width:1100px;width:100%;height:530px;margin:auto}canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}canvas:focus-visible{box-shadow:inset 0 0 0 3px #2686eb}
+#launcher-host{position:relative;max-width:1100px;width:100%;container-type:inline-size;margin:auto}canvas{display:block;width:100%;height:100%;touch-action:pan-y pinch-zoom;outline:none}canvas:focus-visible{box-shadow:inset 0 0 0 3px #2686eb}
 .app-artwork{position:absolute;inset:154px 24px auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;pointer-events:none}.app-artwork>div{height:158px;position:relative}.app-artwork img{position:absolute;right:16px;top:14px;width:88px;height:88px;object-fit:contain}.app-artwork .desktop-art{opacity:.65}
 #launcher-input{position:absolute;opacity:.01;pointer-events:none;width:1px;height:1px;z-index:-1}
 footer{border-top:1px solid var(--line);color:var(--muted)}nav{display:flex;gap:20px;flex-wrap:wrap;align-items:center}.disabled{font-size:13px;opacity:.7}
 #status-area{padding-top:8px;padding-bottom:0}#launch-status{margin:0}#launch-status:empty{display:none}#error{color:#b42318}:root[data-theme=dark] #error{color:#ffb6b6}#retry,#open-current{margin-top:10px}
 details{font-size:14px;position:relative}summary{cursor:pointer;padding:8px;border-radius:6px}.preferences-panel{position:absolute;right:0;top:100%;z-index:2;width:260px;padding:10px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #0002}label{display:flex;align-items:center;gap:8px;margin:12px 0}input{accent-color:#1263c7}button{font:inherit;cursor:pointer}[hidden]{display:none!important}#shortcuts{font-size:12px;line-height:1.6;margin-bottom:0}
-@media(max-width:699px){.app-artwork{grid-template-columns:minmax(0,1fr)}#launcher-host{height:895px}header,footer,#status-area,#technical-details{padding-left:18px;padding-right:18px}.brand{gap:8px}h1{font-size:20px}.edition{display:none}}
+@container (width < 700px){.app-artwork{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:699px){header,footer,#status-area,#technical-details{padding-left:18px;padding-right:18px}.brand{gap:8px}h1{font-size:20px}.edition{display:none}}
 </style></head><body>
 <header><div class="brand"><h1>Broiler Platform Suite</h1><span class="edition">Bluebird Web preview</span></div>
 <details><summary>Preferences</summary><div class="preferences-panel"><label><input id="dark-theme" type="checkbox"> Dark theme</label><label><input id="new-tab" type="checkbox"> Open apps in new tabs</label><label><input id="show-details" type="checkbox" aria-controls="technical-details"> Show technical details</label></div></details></header>
