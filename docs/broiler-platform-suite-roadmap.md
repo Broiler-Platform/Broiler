@@ -34,9 +34,9 @@
 
 ---
 
-## 2. Current-state findings from the repository
+## 2. Findings from the initial Office migration
 
-Inspection of `Broiler.Launcher`, product submodules, packaging scripts, and `.github/workflows/` shows the exact gaps between today's "Broiler Office" implementation and **Bluebird — Preview 0**:
+These findings describe the Office implementation at the start of the Bluebird migration. The current Launcher discovers and starts standalone products and manages their separate packages.
 
 1. **Pervasive "Broiler Office" branding & legacy identifiers:**
    - UI strings in [`LauncherView.cs`](../Broiler.Launcher/src/Broiler.Launcher.Core/UI/LauncherView.cs) (`"Broiler Office"`, `"Broiler Office Demo"`, `"Included in Broiler Office"`, `"Check for Office updates"`, `"Use local update bundle..."`), [`SettingsView.cs`](../Broiler.Launcher/src/Broiler.Launcher.Core/UI/SettingsView.cs) (`"Office settings"`, `"Office release channel"`), and `About` dialog metadata.
@@ -47,7 +47,7 @@ Inspection of `Broiler.Launcher`, product submodules, packaging scripts, and `.g
    - `BroilerAppInfo.CreateDefaultSuite()` marks `Cell` with `SupportsLinux = false`, and [`eng/office-products-linux.json`](../eng/office-products-linux.json) omits `cell` and `plate`—even though both [`Broiler.Cells`](../Broiler.Cells/eng/publish-targets.mjs) and [`Broiler.Plate`](../Broiler.Plate/eng/publish-targets.mjs) now build and publish `linux-x64` targets.
 3. **Standalone Linux Mail gap vs All-In-One:**
    - [`Broiler.Mail.Linux/Program.cs`](../Broiler.Mail/src/Broiler.Mail.Linux/Program.cs) is currently a no-op stub returning `0`, and [`Broiler.Mail/.github/workflows/publish.yml`](../Broiler.Mail/.github/workflows/publish.yml) publishes `win-x64`, `win-arm64`, and Android only.
-   - However, [`OfficeLinuxHostRunner.cs`](../Broiler.Launcher/src/Broiler.Launcher.Linux/Office/OfficeLinuxHostRunner.cs) already implements `LinuxMailUiHost`, `RunMail`, and `OpenMail` on Linux X11/OpenGL.
+   - The former all-in-one Linux host ran Mail in-process. That host was removed when Launcher switched to standalone product executables.
 4. **NativeAOT incompatibility for Browser (All-In-One vs Isolated Suite):**
    - [`Broiler.Browser/.github/workflows/release.yml`](../Broiler.Browser/.github/workflows/release.yml) documents that `Broiler.Browser` cannot start under NativeAOT because `Broiler.JS` relies on reflection (`JSObjectBuilder` throws `MethodAccessException`, `IL3053` warnings), so Browser ships as self-contained single-file (JIT + ReadyToRun) or framework-dependent.
    - Consequently, the NativeAOT All-In-One binary (`Broiler.Office.exe`) cannot bundle `Browser` in Preview 0, whereas the **isolated per-product suite layout** (`launcher/` + `products/<id>/` + `packages/*.zip`) can bundle and install all 5 products cleanly.
@@ -114,7 +114,7 @@ Each of the 5 included product repositories must publish a coordinated release t
 | ID | Work item | Details & exit criteria |
 | :--- | :--- | :--- |
 | **B1.1** | Standardize `component-release.json` across all 5 products | **Done (tooling & workflows).** Added `mail` and `win-arm64` support to [`eng/write-component-manifest.py`](../eng/write-component-manifest.py) and synced identically across all 5 product repos; updated `release-draft.sh` and `publish.yml`/`release.yml` in `Browser`, `Mail`, `Writer`, `Plate`, and `Cells` for deterministic ZIP timestamps, `component-release.json` + `SHA256SUMS.txt` emission, `create_draft`, and optional `release_label`; aligned `test_release_packaging.py` across all 5 repos. |
-| **B1.2** | Resolve `Broiler.Mail` Linux standalone parity (or explicit platform policy) | **Done (explicit Preview 0 policy).** Standalone `Broiler.Mail.Linux` GUI hosting is explicitly deferred to Preview 1: [`BroilerAppInfo.CreateMailAppInfo()`](../Broiler.Launcher/src/Broiler.Launcher.Core/Models/BroilerAppInfo.cs) sets `SupportsLinux = false` (retaining Linux Mail inside All-In-One `CreateOfficeSuite()`), [`eng/suite-products-linux.json`](../eng/suite-products-linux.json) records `mail` under `unsupportedProducts`, [`LauncherView.cs`](../Broiler.Launcher/src/Broiler.Launcher.Core/UI/LauncherView.cs) disables install/launch on Linux with `"Windows only (Preview 0)"`, and [`office_artifacts.py`](../scripts/office_artifacts.py) / [`office_desktop_demo.py`](../scripts/office_desktop_demo.py) assemble Linux suites cleanly without `mail`. |
+| **B1.2** | Resolve `Broiler.Mail` Linux standalone parity (or explicit platform policy) | **Done (explicit Preview 0 policy).** The standalone Linux Mail GUI is deferred to Preview 1. The [Launcher catalog](../Broiler.Launcher/src/Broiler.Launcher.Core/Models/BroilerAppInfo.cs) marks Mail as Windows-only, and [`eng/suite-products-linux.json`](../eng/suite-products-linux.json) lists it under `unsupportedProducts`. |
 | **B1.3** | Verify `Broiler.Cells` & `Broiler.Plate` Linux x64 smoke tests | **Workflows wired; awaiting `ubuntu-24.04` runner.** Added headless (`--offscreen --duration-ms=300`) and `xvfb-run` (`--window --no-input --duration-ms=300`) startup smoke checks to `ci.yml` and `publish.yml` in `Broiler.Cells` and `Broiler.Plate`; local cross-platform build + `--offscreen` checks verified where run on Windows, while Linux NativeAOT + Xvfb execution requires `ubuntu-24.04` CI runners. |
 | **B1.4** | Cut coordinated `Bluebird - Preview 0` product releases | **Pending remote dispatch.** Workflows now accept `release_label` (e.g., `"Bluebird - Preview 0"`) and emit standardized `component-release.json` manifests; pushing submodule changes, dispatching the 5 repo publish workflows, publishing non-draft prereleases, and pinning their assets into `suite.lock.json` remain remote GitHub steps. |
 
@@ -177,7 +177,7 @@ Today, `Broiler.Browser` under `Release-VM` still delegates `ExecuteInteractive`
 
 1. **Close JSEAL `IJsRealm` Attachment Seam:** Migrate `IDomBridgeRuntime.Attach` in `Broiler.HtmlBridge.Dom` off `JSContext` onto engine-neutral `IJsRealm` (`eng/jseal-budget.json`) and expose `InteractiveSession` creation to `Broiler.HtmlBridge.Scripting.Vm` so **real browser pages execute on `Broiler.VM`**.
 2. **Profile-Led JS Execution Speed (`Broiler.VM` JavaScript Profile + `VM-7`):** Validate the `Broiler.VM` bytecode/native-code execution path on browser workloads and paired benchmarks against `Broiler.JS`.
-3. **Unlock NativeAOT for `Broiler.Browser` (optional/stretch for Preview 1):** Once `Broiler.Browser` can ship without `Broiler.JS`'s `System.Reflection.Emit` / `JSObjectBuilder` reflection dependency, `Broiler.Browser` becomes NativeAOT-compatible—reducing Browser binary size and optionally allowing an All-In-One native suite binary that finally includes all 5 products.
+3. **Unlock NativeAOT for `Broiler.Browser` (optional/stretch for Preview 1).** Remove the `System.Reflection.Emit` and `JSObjectBuilder` reflection dependency to enable a standalone NativeAOT Browser build and reduce its binary size.
 
 ### Promotion & Polish Gates for Preview 1
 - **Measured JS Speedup Gate:** Paired `MOD-M1` benchmark bundle demonstrates statistically significant improvements on cold script load, real-world web-page render latency, and throughput without conformance regressions (pinned `test262`, `WPT`, `privacy-test-pages`, and `real-world-render-tests` baselines).

@@ -37,8 +37,6 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Fetch the pinned Documents source
-        run: git submodule update --init --depth 1 -- Broiler.Documents
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
@@ -49,8 +47,6 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Prepare the Launcher package feed
-        run: ./Broiler.Launcher/eng/pack-office-document-dependencies.ps1 -ModelOnly
       - name: Run Launcher tests
         run: dotnet test Broiler.Launcher/tests/Broiler.Launcher.Tests -c ${{ matrix.configuration }}
       - name: Test desktop archive formats

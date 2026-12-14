@@ -208,16 +208,16 @@
         },
         {
           "name": "broiler:repositories",
-          "value": "Broiler.Cells, Broiler.Launcher"
+          "value": "Broiler.Cells"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.Documents.Csv@0.1.0-preview.52",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Csv@0.1.0-preview.39",
       "name": "Broiler.Documents.Csv",
-      "version": "0.1.0-preview.52",
-      "purl": "pkg:nuget/Broiler.Documents.Csv@0.1.0-preview.52",
+      "version": "0.1.0-preview.39",
+      "purl": "pkg:nuget/Broiler.Documents.Csv@0.1.0-preview.39",
       "licenses": [
         {
           "license": {
@@ -233,7 +233,7 @@
         },
         {
           "name": "broiler:repositories",
-          "value": "Broiler.Cells, Broiler.Launcher"
+          "value": "Broiler.Cells"
         }
       ]
     },
@@ -283,7 +283,7 @@
         },
         {
           "name": "broiler:repositories",
-          "value": "Broiler.Launcher, Broiler.Plate, Broiler.Writer"
+          "value": "Broiler.Plate, Broiler.Writer"
         }
       ]
     },
@@ -308,16 +308,16 @@
         },
         {
           "name": "broiler:repositories",
-          "value": "Broiler.Launcher, Broiler.Writer"
+          "value": "Broiler.Writer"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.Documents.Html@0.1.0-preview.52",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Html@0.1.0-preview.40",
       "name": "Broiler.Documents.Html",
-      "version": "0.1.0-preview.52",
-      "purl": "pkg:nuget/Broiler.Documents.Html@0.1.0-preview.52",
+      "version": "0.1.0-preview.40",
+      "purl": "pkg:nuget/Broiler.Documents.Html@0.1.0-preview.40",
       "licenses": [
         {
           "license": {
@@ -333,7 +333,7 @@
         },
         {
           "name": "broiler:repositories",
-          "value": "Broiler.Cells, Broiler.Launcher, Broiler.Plate, Broiler.Writer"
+          "value": "Broiler.Cells, Broiler.Plate, Broiler.Writer"
         }
       ]
     },
@@ -383,16 +383,16 @@
         },
         {
           "name": "broiler:repositories",
-          "value": "Broiler.Launcher, Broiler.Plate, Broiler.Writer"
+          "value": "Broiler.Plate, Broiler.Writer"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.Documents.Model@0.1.0-preview.52",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Model@0.1.0-preview.39",
       "name": "Broiler.Documents.Model",
-      "version": "0.1.0-preview.52",
-      "purl": "pkg:nuget/Broiler.Documents.Model@0.1.0-preview.52",
+      "version": "0.1.0-preview.39",
+      "purl": "pkg:nuget/Broiler.Documents.Model@0.1.0-preview.39",
       "licenses": [
         {
           "license": {
@@ -408,16 +408,16 @@
         },
         {
           "name": "broiler:repositories",
-          "value": "Broiler.Cells, Broiler.Launcher, Broiler.Plate, Broiler.Writer"
+          "value": "Broiler.Cells, Broiler.Plate, Broiler.Writer"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.Documents.Ods@0.1.0-preview.52",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Ods@0.1.0-preview.39",
       "name": "Broiler.Documents.Ods",
-      "version": "0.1.0-preview.52",
-      "purl": "pkg:nuget/Broiler.Documents.Ods@0.1.0-preview.52",
+      "version": "0.1.0-preview.39",
+      "purl": "pkg:nuget/Broiler.Documents.Ods@0.1.0-preview.39",
       "licenses": [
         {
           "license": {
@@ -433,7 +433,7 @@
         },
         {
           "name": "broiler:repositories",
-          "value": "Broiler.Cells, Broiler.Launcher"
+          "value": "Broiler.Cells"
         }
       ]
     },
@@ -458,16 +458,16 @@
         },
         {
           "name": "broiler:repositories",
-          "value": "Broiler.Launcher, Broiler.Writer"
+          "value": "Broiler.Writer"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.Documents.Pagination@0.1.0-preview.52",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Pagination@0.1.0-preview.39",
       "name": "Broiler.Documents.Pagination",
-      "version": "0.1.0-preview.52",
-      "purl": "pkg:nuget/Broiler.Documents.Pagination@0.1.0-preview.52",
+      "version": "0.1.0-preview.39",
+      "purl": "pkg:nuget/Broiler.Documents.Pagination@0.1.0-preview.39",
       "licenses": [
         {
           "license": {
@@ -483,16 +483,16 @@
         },
         {
           "name": "broiler:repositories",
-          "value": "Broiler.Cells, Broiler.Launcher, Broiler.Plate, Broiler.Writer"
+          "value": "Broiler.Cells, Broiler.Plate, Broiler.Writer"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.Documents.Pdf@0.1.0-preview.52",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Pdf@0.1.0-preview.40",
       "name": "Broiler.Documents.Pdf",
-      "version": "0.1.0-preview.52",
-      "purl": "pkg:nuget/Broiler.Documents.Pdf@0.1.0-preview.52",
+      "version": "0.1.0-preview.40",
+      "purl": "pkg:nuget/Broiler.Documents.Pdf@0.1.0-preview.40",
       "licenses": [
         {
           "license": {
@@ -508,7 +508,7 @@
         },
         {
           "name": "broiler:repositories",
-          "value": "Broiler.Browser, Broiler.Cells, Broiler.Launcher, Broiler.Plate, Broiler.Writer"
+          "value": "Broiler.Browser, Broiler.Cells, Broiler.Plate, Broiler.Writer"
         }
       ]
     },
@@ -533,7 +533,7 @@
         },
         {
           "name": "broiler:repositories",
-          "value": "Broiler.Launcher, Broiler.Writer"
+          "value": "Broiler.Writer"
         }
       ]
     },
@@ -558,7 +558,7 @@
         },
         {
           "name": "broiler:repositories",
-          "value": "Broiler.Launcher, Broiler.Plate, Broiler.Writer"
+          "value": "Broiler.Plate, Broiler.Writer"
         }
       ]
     },
@@ -583,7 +583,7 @@
         },
         {
           "name": "broiler:repositories",
-          "value": "Broiler.Launcher, Broiler.Plate, Broiler.Writer"
+          "value": "Broiler.Plate, Broiler.Writer"
         }
       ]
     },
@@ -614,10 +614,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.Documents.Xlsx@0.1.0-preview.52",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Xlsx@0.1.0-preview.39",
       "name": "Broiler.Documents.Xlsx",
-      "version": "0.1.0-preview.52",
-      "purl": "pkg:nuget/Broiler.Documents.Xlsx@0.1.0-preview.52",
+      "version": "0.1.0-preview.39",
+      "purl": "pkg:nuget/Broiler.Documents.Xlsx@0.1.0-preview.39",
       "licenses": [
         {
           "license": {
@@ -633,7 +633,7 @@
         },
         {
           "name": "broiler:repositories",
-          "value": "Broiler.Cells, Broiler.Launcher"
+          "value": "Broiler.Cells"
         }
       ]
     },
@@ -858,7 +858,7 @@
         },
         {
           "name": "broiler:repositories",
-          "value": "Broiler.Launcher, Broiler.Mail"
+          "value": "Broiler.Mail"
         }
       ]
     },
@@ -908,7 +908,7 @@
         },
         {
           "name": "broiler:repositories",
-          "value": "Broiler.Browser, Broiler.Launcher, Broiler.Mail"
+          "value": "Broiler.Browser, Broiler.Mail"
         }
       ]
     },
@@ -933,7 +933,7 @@
         },
         {
           "name": "broiler:repositories",
-          "value": "Broiler.Launcher, Broiler.Mail"
+          "value": "Broiler.Mail"
         }
       ]
     },
@@ -1558,7 +1558,7 @@
         },
         {
           "name": "broiler:repositories",
-          "value": "Broiler.Cells, Broiler.Launcher, Broiler.Mail, Broiler.Plate, Broiler.Writer"
+          "value": "Broiler.Cells, Broiler.Mail, Broiler.Plate, Broiler.Writer"
         }
       ]
     },
@@ -1683,7 +1683,7 @@
         },
         {
           "name": "broiler:repositories",
-          "value": "Broiler.Browser, Broiler.Launcher, Broiler.Mail"
+          "value": "Broiler.Browser, Broiler.Mail"
         }
       ]
     },
@@ -2633,7 +2633,7 @@
         },
         {
           "name": "broiler:repositories",
-          "value": "Broiler.Launcher, Broiler.Mail"
+          "value": "Broiler.Mail"
         }
       ]
     },
