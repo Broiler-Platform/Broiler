@@ -342,6 +342,10 @@ jobs:
               -Branch $env:RELEASE_BRANCH `
               -Configuration $env:WINDOWS_CONFIGURATION
 
+            $symbolPacker = git show "${env:GITHUB_WORKFLOW_SHA}:Broiler.Launcher/eng/archive_release_symbols.py"
+            if ($LASTEXITCODE -ne 0) { throw 'Could not load the release symbol packager.' }
+            $symbolPacker | python - $packageRoot (Join-Path $assetDir "$packageName-symbols-$buildTag.zip")
+            if ($LASTEXITCODE -ne 0) { throw "Debug symbol packaging failed for $packageName." }
             New-WindowsArchive `
               -PackageParent $packageParent `
               -PackageName $packageName `
@@ -353,14 +357,18 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: BPP-Win32-framework-dependent-${{ needs.resolve-preview-package-tag.outputs.build-tag }}
-          path: ${{ runner.temp }}/release-assets/BPP-Win32-framework-dependent-${{ needs.resolve-preview-package-tag.outputs.build-tag }}.*
+          path: |
+            ${{ runner.temp }}/release-assets/BPP-Win32-framework-dependent-${{ needs.resolve-preview-package-tag.outputs.build-tag }}.*
+            ${{ runner.temp }}/release-assets/BPP-Win32-framework-dependent-symbols-${{ needs.resolve-preview-package-tag.outputs.build-tag }}.zip
           if-no-files-found: error
 
       - name: Upload Win32 self-contained BPP
         uses: actions/upload-artifact@v6
         with:
           name: BPP-Win32-self-contained-${{ needs.resolve-preview-package-tag.outputs.build-tag }}
-          path: ${{ runner.temp }}/release-assets/BPP-Win32-self-contained-${{ needs.resolve-preview-package-tag.outputs.build-tag }}.*
+          path: |
+            ${{ runner.temp }}/release-assets/BPP-Win32-self-contained-${{ needs.resolve-preview-package-tag.outputs.build-tag }}.*
+            ${{ runner.temp }}/release-assets/BPP-Win32-self-contained-symbols-${{ needs.resolve-preview-package-tag.outputs.build-tag }}.zip
           if-no-files-found: error
 
   build-linux-preview-package:
@@ -634,6 +642,10 @@ jobs:
               -Branch $env:RELEASE_BRANCH `
               -Configuration $env:LINUX_CONFIGURATION
 
+            $symbolPacker = git show "${env:GITHUB_WORKFLOW_SHA}:Broiler.Launcher/eng/archive_release_symbols.py"
+            if ($LASTEXITCODE -ne 0) { throw 'Could not load the release symbol packager.' }
+            $symbolPacker | python - $packageRoot (Join-Path $assetDir "$packageName-symbols-$buildTag.zip")
+            if ($LASTEXITCODE -ne 0) { throw "Debug symbol packaging failed for $packageName." }
             New-LinuxArchive `
               -PackageParent $packageParent `
               -PackageName $packageName `
@@ -645,14 +657,18 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: BPP-Linux-framework-dependent-${{ needs.resolve-preview-package-tag.outputs.build-tag }}
-          path: ${{ runner.temp }}/release-assets/BPP-Linux-framework-dependent-${{ needs.resolve-preview-package-tag.outputs.build-tag }}.tar.*
+          path: |
+            ${{ runner.temp }}/release-assets/BPP-Linux-framework-dependent-${{ needs.resolve-preview-package-tag.outputs.build-tag }}.tar.*
+            ${{ runner.temp }}/release-assets/BPP-Linux-framework-dependent-symbols-${{ needs.resolve-preview-package-tag.outputs.build-tag }}.zip
           if-no-files-found: error
 
       - name: Upload Linux self-contained BPP
         uses: actions/upload-artifact@v6
         with:
           name: BPP-Linux-self-contained-${{ needs.resolve-preview-package-tag.outputs.build-tag }}
-          path: ${{ runner.temp }}/release-assets/BPP-Linux-self-contained-${{ needs.resolve-preview-package-tag.outputs.build-tag }}.tar.*
+          path: |
+            ${{ runner.temp }}/release-assets/BPP-Linux-self-contained-${{ needs.resolve-preview-package-tag.outputs.build-tag }}.tar.*
+            ${{ runner.temp }}/release-assets/BPP-Linux-self-contained-symbols-${{ needs.resolve-preview-package-tag.outputs.build-tag }}.zip
           if-no-files-found: error
 
   build-android-preview-package:
@@ -1002,20 +1018,20 @@ jobs:
             -Configuration $env:ANDROID_CONFIGURATION `
             -SigningCertificateSha256 $env:ANDROID_SIGNING_CERT_SHA256
 
-          # A zip rather than the Linux job's tar.xz: these bundles are fed to Android tooling from
-          # whatever desktop the developer has, and .zip opens on all three without extra tools.
-          # The zip is tagged with the build so downloads stay unique; the directory inside it keeps
-          # the plain name.
-          Compress-Archive `
-            -LiteralPath (Join-Path $packageParent $packageName) `
-            -DestinationPath (Join-Path $assetDir "$packageName-$buildTag.zip") `
-            -Force
+          $packageRoot = Join-Path $packageParent $packageName
+          $buildInfo = Get-Content -Raw -LiteralPath (Join-Path $packageRoot 'BUILD-INFO.txt')
+          foreach ($file in Get-ChildItem -LiteralPath $packageRoot -File | Where-Object Extension -in '.apk', '.aab') {
+            $assetName = "$($file.BaseName)-$buildTag$($file.Extension)"
+            Copy-Item -LiteralPath $file.FullName -Destination (Join-Path $assetDir $assetName)
+            $buildInfo = $buildInfo.Replace($file.Name, $assetName)
+          }
+          Set-Content -LiteralPath (Join-Path $assetDir "BPP-Android-BUILD-INFO-$buildTag.txt") -Value $buildInfo
 
       - name: Upload Android BPP
         uses: actions/upload-artifact@v6
         with:
           name: BPP-Android-${{ needs.resolve-preview-package-tag.outputs.build-tag }}
-          path: ${{ runner.temp }}/release-assets/BPP-Android-${{ needs.resolve-preview-package-tag.outputs.build-tag }}.zip
+          path: ${{ runner.temp }}/release-assets/*
           if-no-files-found: error
 
   create-preview-package-release:
@@ -1079,15 +1095,22 @@ jobs:
           $windowsSelfContained = Resolve-Asset "BPP-Win32-self-contained-$buildTag" @('.7z', '.zip')
           $linuxFrameworkDependent = Resolve-Asset "BPP-Linux-framework-dependent-$buildTag" @('.tar.xz', '.tar.gz')
           $linuxSelfContained = Resolve-Asset "BPP-Linux-self-contained-$buildTag" @('.tar.xz', '.tar.gz')
-          $android = Resolve-Asset "BPP-Android-$buildTag" @('.zip')
+          $android = @(
+            (Resolve-Asset "Broiler.Browser-$buildTag" @('.aab'))
+            (Resolve-Asset "Broiler.Browser-arm64-$buildTag" @('.apk'))
+            (Resolve-Asset "Broiler.Writer-$buildTag" @('.aab'))
+            (Resolve-Asset "Broiler.Writer-arm64-$buildTag" @('.apk'))
+            (Resolve-Asset "BPP-Android-BUILD-INFO-$buildTag" @('.txt'))
+          )
+          $symbols = @(Get-ChildItem -LiteralPath $assetDir -Filter "BPP-*-symbols-$buildTag.zip" -File |
+            ForEach-Object FullName)
 
           $packages = @(
             $windowsFrameworkDependent,
             $windowsSelfContained,
             $linuxFrameworkDependent,
-            $linuxSelfContained,
-            $android
-          )
+            $linuxSelfContained
+          ) + $android + $symbols
 
           foreach ($asset in $packages) {
             if (-not (Test-Path -LiteralPath $asset)) {
@@ -1153,11 +1176,11 @@ jobs:
           '@
 
           $androidNotes = @'
-          `__ANDROID_ARCHIVE__` carries the two Android application heads twice — as Release app
-          bundles to upload, and as arm64 Release APKs to install:
+          The Android assets are attached individually as Release app bundles to upload
+          and as arm64 Release APKs to install:
 
-          * `Broiler.Browser.aab` / `Broiler.Browser-arm64.apk` — application ID `org.broiler.browser`.
-          * `Broiler.Writer.aab` / `Broiler.Writer-arm64.apk` — application ID `org.broiler.writer`.
+          * `Broiler.Browser-__BUILD_TAG__.aab` / `Broiler.Browser-arm64-__BUILD_TAG__.apk` — application ID `org.broiler.browser`.
+          * `Broiler.Writer-__BUILD_TAG__.aab` / `Broiler.Writer-arm64-__BUILD_TAG__.apk` — application ID `org.broiler.writer`.
 
           The bundles carry the `arm64-v8a` and `x86_64` ABIs; the APKs carry `arm64-v8a` alone,
           which is what physical devices run. All four compile against API 36 and declare a minimum
@@ -1167,8 +1190,8 @@ jobs:
           way:
 
           ```
-          jarsigner -verify Broiler.Browser.aab
-          apksigner verify --print-certs -v Broiler.Browser-arm64.apk
+          jarsigner -verify Broiler.Browser-__BUILD_TAG__.aab
+          apksigner verify --print-certs -v Broiler.Browser-arm64-__BUILD_TAG__.apk
           ```
           '@
 
@@ -1190,7 +1213,7 @@ jobs:
           To put a build on an arm64 device:
 
           ```
-          adb install -r Broiler.Browser-arm64.apk
+          adb install -r Broiler.Browser-arm64-__BUILD_TAG__.apk
           ```
 
           An `.aab` is not installable as it stands — it is the upload format. For an emulator or a
@@ -1198,7 +1221,7 @@ jobs:
           install that:
 
           ```
-          bundletool build-apks --bundle=Broiler.Browser.aab --output=Broiler.Browser.apks
+          bundletool build-apks --bundle=Broiler.Browser-__BUILD_TAG__.aab --output=Broiler.Browser.apks
           bundletool install-apks --apks=Broiler.Browser.apks
           ```
 
@@ -1222,7 +1245,7 @@ jobs:
           ```
           '@
 
-          $androidNotes = $androidNotes.Replace('__ANDROID_ARCHIVE__', (Split-Path -Leaf $android))
+          $androidNotes = $androidNotes.Replace('__BUILD_TAG__', $buildTag)
           $verify = $verify.Replace('__CHECKSUM_MANIFEST__', (Split-Path -Leaf $checksumPath))
           $verify = $verify.Replace('__WINDOWS_ARCHIVE__', (Split-Path -Leaf $windowsSelfContained))
 
@@ -1247,11 +1270,7 @@ jobs:
           Set-Content -LiteralPath $bodyPath -Value $body -Encoding UTF8
 
           gh release create $env:TAG_NAME `
-            $windowsFrameworkDependent `
-            $windowsSelfContained `
-            $linuxFrameworkDependent `
-            $linuxSelfContained `
-            $android `
+            @packages `
             $checksumPath `
             --draft `
             --target $env:RELEASE_BRANCH `

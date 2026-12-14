@@ -9,6 +9,8 @@ import tempfile
 import time
 import zipfile
 
+from archive_release_symbols import archive_symbols
+
 
 ENTRY_POINTS = {"win-x64": "Broiler.Launcher.Windows.exe", "linux-x64": "Broiler.Launcher.Linux"}
 
@@ -22,6 +24,8 @@ def package(root, rid, version):
     assets = root / "assets"
     assets.mkdir(exist_ok=True)
     stem = f"Broiler.Launcher-{version}-{rid}"
+    symbols = assets / (stem + "-symbols.zip")
+    archive_symbols(source, symbols)
     if rid == "win-x64":
         archive = assets / (stem + ".zip")
         with zipfile.ZipFile(archive, "x", zipfile.ZIP_DEFLATED) as output:
@@ -37,9 +41,13 @@ def package(root, rid, version):
                     info.mode = 0o755 if info.name == entry else 0o644
                     with path.open("rb") as stream:
                         output.addfile(info, stream)
-    with archive.open("rb") as stream:
-        digest = hashlib.file_digest(stream, "sha256").hexdigest()
-    (assets / "SHA256SUMS.txt").write_text(f"{digest}  {archive.name}\n", encoding="ascii", newline="\n")
+    checksums = []
+    for path in (archive, symbols):
+        if path.is_file():
+            with path.open("rb") as stream:
+                digest = hashlib.file_digest(stream, "sha256").hexdigest()
+            checksums.append(f"{digest}  {path.name}\n")
+    (assets / "SHA256SUMS.txt").write_text("".join(checksums), encoding="ascii", newline="\n")
     return archive
 
 

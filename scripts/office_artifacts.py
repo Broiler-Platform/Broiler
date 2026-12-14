@@ -301,8 +301,14 @@ def _tar_info_filter(info, exec_names):
     return info
 
 
-def assemble(lock_path, output, cache, commit, offline=False, tar_gz=False):
-    lock = validate_lock(read_json(lock_path))
+def assemble(lock_path, output, cache, commit, offline=False, tar_gz=False, launcher=None):
+    lock = validate_lock(read_json(lock_path), allow_incomplete=launcher is not None)
+    if launcher is not None:
+        if lock.get("suiteProfile") != "desktop-5" or {p["id"] for p in lock["components"]} != SUITE_PRODUCTS - {"launcher"}:
+            raise ValueError("A local Launcher requires the five pinned Bluebird products")
+        launcher = Path(launcher)
+        if not launcher.is_file():
+            raise ValueError("The published Launcher executable is missing")
     # Signed production assembly is still a separate final release gate.
     if lock["channel"] != "preview" or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+-(?:demo|bluebird)\.(?:0|[1-9][0-9]*)", lock["suite"]):
         raise ValueError("Unsigned assembly requires an explicit demo or bluebird suite version")
@@ -320,19 +326,37 @@ def assemble(lock_path, output, cache, commit, offline=False, tar_gz=False):
     tag_prefix = "suite-v" if is_bluebird else "office-v"
     assets = output / "assets"
     bundle = output / "bundle" / (bundle_prefix + lock["suite"] + "-" + bundle_rid)
-    (bundle / "packages").mkdir(parents=True)
+    bundle.mkdir(parents=True)
+    if not is_bluebird:
+        (bundle / "packages").mkdir()
+    if launcher is not None:
+        launcher_name = PRODUCTS["launcher"][1] if bundle_rid == "win-x64" else LINUX_ENTRY_POINTS["launcher"]
+        if launcher.name != launcher_name:
+            raise ValueError("Published Launcher entry point does not match the Suite platform")
+        (bundle / "launcher").mkdir()
+        shutil.copyfile(launcher, bundle / "launcher" / launcher_name)
     assets.mkdir()
     components = []
     for pin in lock["components"]:
         archive = archives[pin["id"]]
-        # Preserve original producer ZIP bytes and original filenames verbatim.
-        for target in (assets / pin["asset"], bundle / "packages" / pin["asset"]):
+        # Bluebird ships producer archives as sibling release assets for offline installs.
+        targets = [assets / pin["asset"]]
+        if not is_bluebird:
+            targets.append(bundle / "packages" / pin["asset"])
+        for target in targets:
             if target.exists():
                 raise ValueError("Two pins use the same asset filename")
             shutil.copyfile(archive, target)
             verify_archive(target, pin)
         destination = bundle / ("launcher" if pin["id"] == "launcher" else "products/" + pin["id"])
         extract(assets / pin["asset"], destination)
+        if is_bluebird:
+            forbidden = (".pdb", ".dbg", ".zip", ".7z", ".rar", ".tar", ".tar.gz",
+                         ".tar.xz", ".tar.bz2", ".tgz", ".apk", ".aab", ".jar", ".nupkg", ".snupkg")
+            for path in destination.rglob("*"):
+                if path.is_file() and path.name.casefold().endswith(forbidden):
+                    raise ValueError(f"{pin['asset']} contains {path.relative_to(destination)}; "
+                                     "pin a producer release with separate symbols and flat archives")
         if not (destination / pin["entryPoint"]).is_file():
             raise ValueError("Component entry point missing: " + pin["id"])
         if pin["id"] == "boss" and not (destination / "wwwroot/index.html").is_file():
@@ -343,7 +367,7 @@ def assemble(lock_path, output, cache, commit, offline=False, tar_gz=False):
                     tag=tag_prefix + lock["suite"], commit=commit,
                     minimumLauncherVersion=lock["minimumLauncherVersion"],
                     demo=bool(lock.get("demo", "-demo." in lock["suite"])),
-                    online=bool(lock.get("online", False)),
+                    online=not is_bluebird and bool(lock.get("online", False)),
                     components=components)
     write_json(bundle / manifest_name, manifest)
     # Approval is the reviewed lock plus successful suite tests. Launcher release
@@ -370,8 +394,8 @@ def assemble(lock_path, output, cache, commit, offline=False, tar_gz=False):
     for name in (manifest_name, lock_name, "BUILD-INFO.json", "SBOM.cdx.json", "README.md"):
         shutil.copyfile(bundle / name, assets / name)
     exec_names = {p["entryPoint"] for p in lock["components"] if p.get("rid") == "linux-x64"}
-    # Reconstruct the suite envelope deterministically; original component ZIPs
-    # inside it are copied verbatim, including producer timestamps/signatures.
+    if launcher is not None and bundle_rid == "linux-x64":
+        exec_names.add(launcher.name)
     with zipfile.ZipFile(assets / (bundle.name + ".zip"), "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for path in sorted(bundle.rglob("*")):
             if path.is_file():
@@ -488,7 +512,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     check = sub.add_parser("validate-lock"); check.add_argument("lock"); check.add_argument("--allow-incomplete", action="store_true")
-    build = sub.add_parser("assemble"); build.add_argument("lock"); build.add_argument("--output", required=True); build.add_argument("--cache", required=True); build.add_argument("--commit", required=True); build.add_argument("--offline", action="store_true"); build.add_argument("--tar-gz", action="store_true")
+    build = sub.add_parser("assemble")
+    build.add_argument("lock")
+    build.add_argument("--output", required=True)
+    build.add_argument("--cache", required=True)
+    build.add_argument("--commit", required=True)
+    build.add_argument("--offline", action="store_true")
+    build.add_argument("--tar-gz", action="store_true")
+    build.add_argument("--launcher", type=Path)
     pin = sub.add_parser("pin"); pin.add_argument("lock"); pin.add_argument("--product", choices=PRODUCTS, required=True); pin.add_argument("--tag", required=True); pin.add_argument("--asset", required=True); pin.add_argument("--publish-mode", choices=("self-contained", "framework-dependent", "native-aot"), required=True); pin.add_argument("--suite-version"); pin.add_argument("--rid", choices=("win-x64", "linux-x64"), default="win-x64")
     web = sub.add_parser("pin-web"); web.add_argument("--tag", required=True); web.add_argument("--asset", required=True); web.add_argument("--output", required=True)
     fetch = sub.add_parser("fetch-web"); fetch.add_argument("lock"); fetch.add_argument("--cache", required=True); fetch.add_argument("--output", required=True); fetch.add_argument("--offline", action="store_true")
@@ -496,7 +527,8 @@ def main():
     if args.command == "validate-lock":
         validate_lock(read_json(args.lock), args.allow_incomplete); print("Office lock validated")
     elif args.command == "assemble":
-        print(assemble(args.lock, args.output, args.cache, args.commit, args.offline, tar_gz=args.tar_gz))
+        print(assemble(args.lock, args.output, args.cache, args.commit,
+                       args.offline, tar_gz=args.tar_gz, launcher=args.launcher))
     elif args.command == "pin":
         print(json.dumps(pin_release(args.lock, args.product, args.tag, args.asset, args.publish_mode, args.suite_version, args.rid), indent=2))
     elif args.command == "pin-web":

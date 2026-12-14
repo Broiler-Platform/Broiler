@@ -17,6 +17,31 @@ import office_artifacts as artifacts
 
 
 class DesktopSelectionTests(unittest.TestCase):
+    def test_collect_joins_both_platforms_and_checks_offline_product_assets(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for rid in ("win-x64", "linux-x64"):
+                folder = root / ("bluebird-" + rid)
+                folder.mkdir()
+                components = []
+                for product in demo.selected_products(rid):
+                    package = folder / f"{product}-{rid}.zip"
+                    with zipfile.ZipFile(package, "w") as archive:
+                        archive.writestr("payload", product.encode())
+                    components.append(dict(id=product, rid=rid, asset=package.name,
+                                           size=package.stat().st_size, sha256=artifacts.digest(package)))
+                artifacts.write_json(folder / "suite-release.json", dict(
+                    schemaVersion=1, tag="suite-v0.1.0-bluebird.0", components=components))
+            output = root / "assets"
+            demo.collect(root, output)
+            combined = artifacts.read_json(output / "suite-release.json")
+            self.assertEqual(10, len(combined["components"]))
+            for component in combined["components"]:
+                self.assertIn(component["asset"], (output / "SHA256SUMS.txt").read_text())
+            package.write_bytes(b"corrupted")
+            with self.assertRaisesRegex(ValueError, "Archive bytes"):
+                demo.collect(root, root / "corrupted")
+
     def release(self, version, draft=False, web=False):
         suffix = "browser-wasm.zip" if web else "win-x64-self-contained.zip"
         return dict(tag_name="writer-v" + version, draft=draft,

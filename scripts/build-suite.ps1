@@ -5,6 +5,7 @@ param(
     [ValidateSet('win-x64', 'linux-x64')][string] $Rid = $(if ($IsWindows) { 'win-x64' } else { 'linux-x64' }),
     [switch] $RequireClean,
     [string] $LockFile,
+    [string] $Launcher,
     [string] $CacheDirectory = (Join-Path ([IO.Path]::GetTempPath()) 'broiler-suite-artifacts'),
     [switch] $Offline,
     [switch] $TarGz
@@ -49,6 +50,7 @@ $arguments = @(
 )
 if ($Offline) { $arguments += '--offline' }
 if ($TarGz) { $arguments += '--tar-gz' }
+if ($Launcher) { $arguments += @('--launcher', (Resolve-Path -LiteralPath $Launcher).Path) }
 & python @arguments
 if ($LASTEXITCODE -ne 0) { throw 'Artifact-first Suite assembly failed. No product is rebuilt as a fallback.' }
 Write-Output "Suite assets: $(Join-Path $output 'package/assets')"

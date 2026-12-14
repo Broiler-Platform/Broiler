@@ -563,8 +563,10 @@ public sealed partial class OfficeInstallationTests : IDisposable
         Assert.DoesNotContain(excludedId, OfficeCatalog.ProductIds);
     }
 
-    [Fact]
-    public void BluebirdManifestAndSuiteInstallPathsAreSupported()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task BluebirdManifestAndSuiteInstallPathsAreSupported(bool unsignedPreview)
     {
         var defaults = OfficeInstallPaths.CreateDefault();
         Assert.EndsWith(Path.Combine("Broiler", "Suite"), defaults.UserRoot);
@@ -589,18 +591,33 @@ public sealed partial class OfficeInstallationTests : IDisposable
         {
             SuiteVersion = "0.1.0-bluebird.0",
             Codename = "Bluebird",
-            Demo = false,
+            Demo = unsignedPreview,
         };
         byte[] data = JsonSerializer.SerializeToUtf8Bytes(suiteRelease, OfficeJson.Options);
         File.WriteAllBytes(Path.Combine(suiteDir, OfficeCatalog.SuiteManifestFileName), data);
-        byte[] signature = _rsa.SignData(data, HashAlgorithmName.SHA256, RSASignaturePadding.Pss);
-        File.WriteAllText(Path.Combine(suiteDir, OfficeCatalog.SuiteSignatureFileName),
-            JsonSerializer.Serialize(new ReleaseSignature(1, "fixture", Convert.ToBase64String(signature)), OfficeJson.Options));
-
-        var source = new BundledOfficePackageSource(suiteDir, _verifier);
+        if (!unsignedPreview)
+        {
+            byte[] signature = _rsa.SignData(data, HashAlgorithmName.SHA256, RSASignaturePadding.Pss);
+            File.WriteAllText(Path.Combine(suiteDir, OfficeCatalog.SuiteSignatureFileName),
+                JsonSerializer.Serialize(new ReleaseSignature(1, "fixture", Convert.ToBase64String(signature)), OfficeJson.Options));
+        }
+        var verifier = unsignedPreview ? new OfficeReleaseVerifier(new Dictionary<string, string>(), "1.0.0", allowUnsignedDemo: true) : _verifier;
+        var source = new BundledOfficePackageSource(suiteDir, verifier);
         var verified = source.Read("mail");
         Assert.Equal("Bluebird", verified.Release.Codename);
         Assert.Equal("suite-v0.1.0-bluebird.0", verified.Release.Tag);
+        string sidecar = Path.Combine(_root, "mail.zip");
+        File.Move(archive, sidecar);
+        verified = source.Read("mail");
+        Assert.Equal(sidecar, verified.ArchivePath);
+        var result = await Installer().InstallAsync(verified, InstallScope.User);
+        Assert.True(result.Succeeded, result.Message);
+        byte[] tampered = File.ReadAllBytes(sidecar);
+        tampered[0] ^= 0xff;
+        File.WriteAllBytes(sidecar, tampered);
+        var repair = await Installer().InstallAsync(source.Read("mail"), InstallScope.User, repair: true);
+        Assert.False(repair.Succeeded);
+        Assert.Contains("Package hash", repair.Message);
     }
 
     private sealed class DownloadHandler(byte[] bytes) : HttpMessageHandler

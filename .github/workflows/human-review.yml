@@ -1,62 +1,15 @@
 name: Human Review
 
-# The CI half of the Broiler Code Human Review workspace.
-#
-# It exists so the review record is checkable by somebody other than the person
-# who wrote it. A record only a local editor can read proves nothing; run here,
-# the same evaluation the editor does produces a number the project can publish
-# beside its Test262 and WPT rates, and a warning when a pull request changes a
-# file somebody had already approved.
-#
-# Two things this workflow deliberately does NOT do:
-#
-#   * It does not fail on unreviewed files. A repository adopting this starts
-#     with all of them unreviewed, and a gate that goes red on the first run is a
-#     gate that gets deleted on the first run. Unreviewed files are reported by
-#     the coverage number; this job's `check` step reports only reviews that a
-#     change has *invalidated* — an approval whose content moved out from under
-#     it, or a file a reviewer explicitly marked as needing work.
-#
-#   * It does not fail on those either, by default. `check` annotates the diff
-#     and exits zero. Turning that into a merge gate is one flag
-#     (`--fail-on-stale`) and a deliberate decision to make once the backlog is
-#     small enough to hold; see
-#     Broiler.Code/docs/architecture/broiler-code-review.md.
-#
-# Staleness is decided by content, not by commit, which is why this workflow
-# needs no history: a rebase does not invalidate a review and a revert restores
-# one, so a shallow checkout of the merge result answers the question exactly.
-# `fetch-depth: 0` is set on pull requests for one reason only — to diff against
-# the base and find out which files the pull request touched, so the annotations
-# land on those rather than on every stale review in the repository.
-
 on:
   pull_request:
     paths:
-      # The review records themselves and the source they describe. Not '**' — a
-      # change to a shell script or a WPT fixture cannot invalidate a review of a
-      # .cs file. The tool that evaluates them lives in the Broiler.Code
-      # submodule, so it is watched as a gitlink below rather than as a path.
-      - '.broiler-review/**'
       - '**.cs'
+      - '**/.broiler-review/**'
+      - '**/.hairs-review/**'
+      - '.config/dotnet-tools.json'
       - '.github/workflows/human-review.yml'
-      # Each submodule named without a trailing slash, because a pointer bump
-      # changes the gitlink path itself and nothing under it. '**.cs' does not
-      # match a gitlink, so without these a pull request that moves a component
-      # forward — bringing in every source change inside it — would not run this
-      # job at all.
-      - 'Broiler.Browser'
-      - 'Broiler.CSS'
-      - 'Broiler.Code'
-      - 'Broiler.DOM'
-      - 'Broiler.Documents'
-      - 'Broiler.Graphics'
-      - 'Broiler.HTML'
-      - 'Broiler.Input'
-      - 'Broiler.JS'
-      - 'Broiler.Media'
-      - 'Broiler.UI'
-      - 'Broiler.Writer'
+      - 'Broiler.*'
+      - 'broiler-platform.github.io'
   push:
     branches:
       - main
@@ -85,6 +38,7 @@ jobs:
           # (Broiler.Code/docs/architecture/broiler-code-review.md, "The
           # denominator").
           submodules: recursive
+          persist-credentials: false
 
           # Full history on a pull request, only to diff against the base below;
           # the evaluation itself needs no history at all.
@@ -102,33 +56,30 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Build the review tool
-        # Its own project rather than a solution: this job needs the evaluator,
-        # not the IDE, and building the shell here would make a review report
-        # depend on a UI compile.
-        run: >
-          dotnet build
-          Broiler.Code/src/Broiler.Code.Review.Cli/Broiler.Code.Review.Cli.csproj -c Release
+      - name: Restore pinned HAIRS CLI
+        run: dotnet tool restore --configfile NuGet.config
 
       - name: List the files this pull request changes
         if: github.event_name == 'pull_request'
         shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           # Written to a file rather than passed as arguments: a pull request can
           # touch more paths than a command line will hold.
           git diff --name-only \
-            "origin/${{ github.base_ref }}...HEAD" > changed-files.txt
+            "$BASE_SHA...HEAD" > changed-files.txt
           echo "$(wc -l < changed-files.txt) files changed"
 
       - name: Report reviews this change invalidates
         if: github.event_name == 'pull_request'
         run: >
-          dotnet run --project Broiler.Code/src/Broiler.Code.Review.Cli -c Release --no-build --
+          dotnet tool run hairs --
           check --root . --changed changed-files.txt
 
       - name: Measure review coverage
         run: >
-          dotnet run --project Broiler.Code/src/Broiler.Code.Review.Cli -c Release --no-build --
+          dotnet tool run hairs --
           coverage --root .
           --markdown artifacts/human-review/coverage.md
           --json artifacts/human-review/coverage.json

@@ -158,8 +158,20 @@ public sealed class BundledOfficePackageSource(string directory, OfficeReleaseVe
             ?? throw new InvalidDataException($"This {OfficeCatalog.SuiteName} package does not contain the selected product.");
         string archive = Path.Combine(DirectoryPath, "packages", component.Asset);
         OfficeInstallPaths.RejectLinks(archive);
+        if (useSuiteManifest && !release.Online && !File.Exists(archive))
+        {
+            string[] assetDirectories = [DirectoryPath, Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(DirectoryPath)) ?? DirectoryPath];
+            foreach (string assetDirectory in assetDirectories)
+            {
+                string candidate = Path.Combine(assetDirectory, component.Asset);
+                OfficeInstallPaths.RejectLinks(candidate);
+                if (!File.Exists(candidate)) continue;
+                archive = candidate;
+                break;
+            }
+        }
         if (release.Demo && !release.Online && !OfficeBuild.IsBootstrapDemo && !File.Exists(archive))
-            throw new InvalidDataException("Demo installation requires the bundled local archive.");
+            throw new InvalidDataException($"Offline installation requires the local asset {component.Asset}.");
         return new(release, component, archive);
     }
 }

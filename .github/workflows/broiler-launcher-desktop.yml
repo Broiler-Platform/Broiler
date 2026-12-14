@@ -1,4 +1,4 @@
-name: Build Launcher Desktop
+name: Publish Launcher Desktop
 
 on:
   workflow_dispatch:
@@ -11,6 +11,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: launcher-desktop-${{ inputs.version }}
+  cancel-in-progress: false
 
 jobs:
   desktop:
@@ -51,7 +55,7 @@ jobs:
         run: dotnet test Broiler.Launcher/tests/Broiler.Launcher.Tests -c ${{ matrix.configuration }}
       - name: Test desktop archive formats
         run: python -m unittest discover -s Broiler.Launcher/eng -p test_desktop.py -v
-      - name: Publish self-contained ReadyToRun Launcher
+      - name: Publish self-contained single-file Launcher
         run: |
           ./scripts/package-office-component.ps1 -Product launcher -Rid $env:RID `
             -Version $env:LAUNCHER_VERSION -OutputRoot "$env:RUNNER_TEMP/desktop" -PublishOnly
@@ -75,3 +79,35 @@ jobs:
           name: broiler-launcher-${{ matrix.rid }}-${{ inputs.version }}
           path: ${{ runner.temp }}/desktop/assets/*
           if-no-files-found: error
+
+  draft:
+    needs: desktop
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: broiler-launcher-*-${{ inputs.version }}
+          path: artifacts
+      - name: Create the desktop release draft
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir release-assets
+          for rid in win-x64 linux-x64; do
+            directory="artifacts/broiler-launcher-$rid-$VERSION"
+            (cd "$directory" && sha256sum --check SHA256SUMS.txt)
+            for file in "$directory"/Broiler.Launcher-"$VERSION"-"$rid"*; do
+              cp "$file" release-assets/
+            done
+          done
+          cd release-assets
+          sha256sum Broiler.Launcher-* > SHA256SUMS.txt
+          gh release create "launcher-desktop-v$VERSION" Broiler.Launcher-* SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease \
+            --title "Broiler Launcher Desktop $VERSION" \
+            --notes "Single-file Windows and Linux builds. Debug symbols are attached separately."

@@ -21,9 +21,13 @@ class DesktopPackageTests(unittest.TestCase):
         (source / "LICENSE").write_bytes(b"license")
         (source / entry).write_bytes(b"launcher")
         (source / "locales" / "data").write_bytes(b"resource")
+        (source / "locales" / "Launcher.pdb").write_bytes(b"symbols")
         archive = desktop.package(self.root, rid, "1.2.3-preview.4")
-        digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-        self.assertEqual((archive.parent / "SHA256SUMS.txt").read_text(), f"{digest}  {archive.name}\n")
+        symbols = next(archive.parent.glob("*-symbols.zip"))
+        with zipfile.ZipFile(symbols) as package:
+            self.assertEqual(package.read("locales/Launcher.pdb"), b"symbols")
+        self.assertEqual((archive.parent / "SHA256SUMS.txt").read_text(), "".join(
+            f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n" for path in (archive, symbols)))
         return archive
 
     def test_windows_zip_has_entry_point_at_root(self):
@@ -33,6 +37,7 @@ class DesktopPackageTests(unittest.TestCase):
             self.assertEqual(package.read("Broiler.Launcher.Windows.exe"), b"launcher")
             self.assertEqual(package.read("locales/data"), b"resource")
             self.assertEqual(package.read("LICENSE"), b"license")
+            self.assertFalse(any(name.endswith(".pdb") for name in package.namelist()))
 
     def test_linux_tar_marks_only_launcher_executable(self):
         archive = self.make_package("linux-x64", "Broiler.Launcher.Linux")

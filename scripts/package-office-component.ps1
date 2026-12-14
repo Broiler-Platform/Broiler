@@ -39,7 +39,12 @@ foreach ($targetRid in $targetRids) {
     New-Item -ItemType Directory -Path $publish | Out-Null
     $configuration = if ($targetRid -eq 'win-x64') { 'Release-Windows' } else { 'Release-Linux' }
     $publishArguments = @('publish', (Join-Path $repoRoot $item.project), '-c', $configuration, '-r', $targetRid, '--self-contained', 'true',
-        '--output', $publish, "-p:Version=$Version", "-p:BroilerOfficeDemo=$($Demo.ToString().ToLowerInvariant())", '-p:PublishAot=false', '-p:PublishSingleFile=false', '-p:PublishReadyToRun=true')
+        '--output', $publish, "-p:Version=$Version", "-p:BroilerOfficeDemo=$($Demo.ToString().ToLowerInvariant())", '-p:PublishAot=false', '-p:PublishReadyToRun=true')
+    if ($Product -eq 'launcher' -and $PublishOnly) {
+        $publishArguments += @('-p:PublishSingleFile=true', '-p:IncludeNativeLibrariesForSelfExtract=true')
+    } else {
+        $publishArguments += '-p:PublishSingleFile=false'
+    }
     if ($Product -eq 'boss') {
         $publishArguments += "-p:WriterClientArtifactDirectory=$web"
     }

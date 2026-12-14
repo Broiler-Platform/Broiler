@@ -6,10 +6,6 @@ on:
         description: Web component version. Leave empty to auto-increment the latest preview (for example 0.1.0-preview.3 -> 0.1.0-preview.4; 0.1.0-preview.1 when none exists).
         type: string
         default: ''
-      create_draft:
-        description: Create a draft GitHub prerelease after extracted-archive browser checks pass.
-        type: boolean
-        default: true
       hosting_version:
         description: Published Hosting package version. 'latest' resolves the newest version published on nuget.org.
         type: string
@@ -89,7 +85,6 @@ jobs:
       hosting_version: ${{ needs.resolve.outputs.hosting_version }}
       graphics_version: ${{ needs.resolve.outputs.graphics_version }}
   draft:
-    if: inputs.create_draft
     needs: [resolve, produce]
     runs-on: ubuntu-24.04
     permissions:

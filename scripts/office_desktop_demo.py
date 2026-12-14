@@ -63,7 +63,7 @@ def candidate(product, releases, tag=None, rid="win-x64"):
     return max(found, key=cmp_to_key(lambda a, b: artifacts.compare_versions(a[0], b[0])))
 
 
-def resolve(directory, version, overrides, verification_only=False, rid="win-x64", mode="auto"):
+def resolve(directory, version, overrides, verification_only=False, rid="win-x64", mode="auto", unsigned_preview=False):
     suite_mode = mode == "suite" or (mode == "auto" and is_suite_version(version))
     if suite_mode:
         if not is_suite_version(version):
@@ -92,7 +92,7 @@ def resolve(directory, version, overrides, verification_only=False, rid="win-x64
         lock["codename"] = "Bluebird"
         lock["suiteProfile"] = "desktop-5"
         lock["online"] = True
-        lock["demo"] = False
+        lock["demo"] = unsigned_preview
     artifacts.write_json(lock_path, lock)
     artifacts.api = api
     for product in selected_products(rid, suite_mode):
@@ -136,7 +136,7 @@ def resolve(directory, version, overrides, verification_only=False, rid="win-x64
         tag=tag_prefix + version,
         commit=source_sha,
         minimumLauncherVersion=version,
-        demo=not suite_mode,
+        demo=not suite_mode or unsigned_preview,
         online=True,
         components=[dict({key: p[key] for key in FIELDS}, sourceRepository=p["repository"], sourceTag=p["tag"]) for p in lock["components"]],
     )
@@ -219,18 +219,57 @@ def package(directory, rid=None, mode="auto", tar_gz=False):
     return target
 
 
+def collect(directory, output):
+    """Combine the two verified platform builds into one release asset set."""
+    directory, output = Path(directory), Path(output)
+    output.mkdir()
+    release = None
+    for rid in ("win-x64", "linux-x64"):
+        folder = directory / ("bluebird-" + rid)
+        manifest = artifacts.read_json(folder / "suite-release.json")
+        components = manifest.pop("components")
+        if ({item["id"] for item in components} != set(selected_products(rid, True))
+                or len(components) != len(selected_products(rid, True))
+                or any(item["rid"] != rid for item in components)):
+            raise ValueError(f"{rid} has an invalid Suite product set")
+        for item in components:
+            artifacts.verify_archive(folder / item["asset"], item)
+        if release is None:
+            release = dict(manifest, components=[])
+        elif manifest != {key: value for key, value in release.items() if key != "components"}:
+            raise ValueError("Both Suite platforms must have the same release identity")
+        release["components"].extend(components)
+        for path in sorted(folder.iterdir()):
+            if path.name != "suite-release.json":
+                target = output / path.name
+                if target.exists():
+                    raise ValueError(f"Duplicate Suite release asset: {target.name}")
+                shutil.copyfile(path, target)
+    artifacts.write_json(output / "suite-release.json", release)
+    paths = sorted(output.iterdir())
+    (output / "SHA256SUMS.txt").write_text(
+        "".join(artifacts.digest(path) + "  " + path.name + "\n" for path in paths), encoding="ascii")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=("resolve", "package"))
+    parser.add_argument("operation", choices=("resolve", "package", "collect"))
     parser.add_argument("--directory", required=True)
+    parser.add_argument("--output")
     parser.add_argument("--version")
     parser.add_argument("--verification-only", action="store_true")
+    parser.add_argument("--unsigned-preview", action="store_true")
     parser.add_argument("--overrides", default="{}")
     parser.add_argument("--rid", choices=("win-x64", "linux-x64"), default="win-x64")
     parser.add_argument("--mode", choices=("auto", "demo", "suite"), default="auto")
     parser.add_argument("--tar-gz", action="store_true")
     args = parser.parse_args()
     if args.operation == "resolve":
-        resolve(args.directory, args.version or "", json.loads(args.overrides or "{}"), args.verification_only, rid=args.rid, mode=args.mode)
-    else:
+        resolve(args.directory, args.version or "", json.loads(args.overrides or "{}"), args.verification_only,
+                rid=args.rid, mode=args.mode, unsigned_preview=args.unsigned_preview)
+    elif args.operation == "package":
         package(args.directory, rid=args.rid, mode=args.mode, tar_gz=args.tar_gz)
+    else:
+        if not args.output:
+            parser.error("--output is required for collect")
+        collect(args.directory, args.output)

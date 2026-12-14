@@ -115,6 +115,28 @@ class OfficeArtifactsTests(unittest.TestCase):
         self.assertEqual("Bluebird", manifest["codename"])
         self.assertEqual("suite-v0.1.0-bluebird.0", manifest["tag"])
         self.assertEqual({"launcher", "browser", "mail", "writer", "cell", "plate"}, {p["id"] for p in manifest["components"]})
+        with zipfile.ZipFile(archive) as bundle:
+            self.assertFalse(any(name.endswith(".zip") for name in bundle.namelist()))
+        for pin in manifest["components"]:
+            self.assertEqual(pin["sha256"], office.digest(archive.parent / pin["asset"]))
+
+    def test_bluebird_uses_prebuilt_launcher_and_preserves_offline_assets(self):
+        suite = copy.deepcopy(self.lock)
+        suite.update(suite="0.1.0-bluebird.0", suiteProfile="desktop-5", online=True, demo=True)
+        suite["components"] = [pin for pin in suite["components"] if pin["id"] not in {"launcher", "boss"}]
+        office.write_json(self.lock_path, suite)
+        launcher = self.root / office.PRODUCTS["launcher"][1]
+        launcher.write_bytes(b"native launcher")
+        archive = office.assemble(self.lock_path, self.root / "suite", self.cache, "d" * 40,
+                                  offline=True, launcher=launcher)
+        with zipfile.ZipFile(archive) as bundle:
+            executable = f"Broiler-Platform-Suite-0.1.0-bluebird.0-win-x64/launcher/{launcher.name}"
+            self.assertEqual(b"native launcher", bundle.read(executable))
+            self.assertFalse(any(name.endswith(".zip") for name in bundle.namelist()))
+        manifest = office.read_json(archive.parent / "suite-release.json")
+        self.assertFalse(manifest["online"])
+        for pin in suite["components"]:
+            self.assertEqual(pin["sha256"], office.digest(archive.parent / pin["asset"]))
 
     def test_bluebird_linux_suite_assembles_mail_without_boss(self):
         linux_suite = dict(schemaVersion=1, suite="0.1.0-bluebird.0", codename="Bluebird",

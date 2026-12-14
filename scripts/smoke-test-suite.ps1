@@ -85,12 +85,11 @@ try {
 
     $products = @($manifest.components | Where-Object { $_.id -ne 'launcher' -and $_.id -ne 'boss' })
     if ($Mode -eq 'Offline') {
+        $sidecars = if ($AssetsDirectory) { (Resolve-Path -LiteralPath $AssetsDirectory).Path } else { Split-Path -Parent $Archive }
         foreach ($component in $products) {
             $portableExe = Join-Path $bundleRoot "products/$($component.id)/$($component.entryPoint)"
             if (!(Test-Path -LiteralPath $portableExe)) { throw "Offline portable product missing: $portableExe" }
-            if (!(Test-Path -LiteralPath (Join-Path $bundleRoot "packages/$($component.asset)"))) {
-                throw "Offline installer archive missing: $($component.asset)"
-            }
+            Copy-Item -LiteralPath (Join-Path $sidecars $component.asset) -Destination (Split-Path -Parent $bundleRoot)
             [void](Invoke-CheckedProcess -FilePath $launcher.FullName -ArgumentList @('--suite-install', $component.id, '--package-directory', $bundleRoot) -EnvironmentOverrides $envMap)
         }
         # Verify repair + graphical launcher startup cleanly.
