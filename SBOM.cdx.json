@@ -214,10 +214,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.Documents.Csv@0.1.0-preview.39",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Csv@0.1.0-preview.40",
       "name": "Broiler.Documents.Csv",
-      "version": "0.1.0-preview.39",
-      "purl": "pkg:nuget/Broiler.Documents.Csv@0.1.0-preview.39",
+      "version": "0.1.0-preview.40",
+      "purl": "pkg:nuget/Broiler.Documents.Csv@0.1.0-preview.40",
       "licenses": [
         {
           "license": {
@@ -414,10 +414,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.Documents.Ods@0.1.0-preview.39",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Ods@0.1.0-preview.40",
       "name": "Broiler.Documents.Ods",
-      "version": "0.1.0-preview.39",
-      "purl": "pkg:nuget/Broiler.Documents.Ods@0.1.0-preview.39",
+      "version": "0.1.0-preview.40",
+      "purl": "pkg:nuget/Broiler.Documents.Ods@0.1.0-preview.40",
       "licenses": [
         {
           "license": {
@@ -589,10 +589,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.Documents.Xls@0.1.0-preview.39",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Xls@0.1.0-preview.40",
       "name": "Broiler.Documents.Xls",
-      "version": "0.1.0-preview.39",
-      "purl": "pkg:nuget/Broiler.Documents.Xls@0.1.0-preview.39",
+      "version": "0.1.0-preview.40",
+      "purl": "pkg:nuget/Broiler.Documents.Xls@0.1.0-preview.40",
       "licenses": [
         {
           "license": {
@@ -614,10 +614,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.Documents.Xlsx@0.1.0-preview.39",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Xlsx@0.1.0-preview.40",
       "name": "Broiler.Documents.Xlsx",
-      "version": "0.1.0-preview.39",
-      "purl": "pkg:nuget/Broiler.Documents.Xlsx@0.1.0-preview.39",
+      "version": "0.1.0-preview.40",
+      "purl": "pkg:nuget/Broiler.Documents.Xlsx@0.1.0-preview.40",
       "licenses": [
         {
           "license": {
