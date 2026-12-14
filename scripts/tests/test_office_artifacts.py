@@ -286,9 +286,12 @@ class OfficeArtifactsTests(unittest.TestCase):
 
     def test_producer_contract_is_identical_in_each_independent_repository(self):
         root = Path(office.__file__).resolve().parent.parent
-        contract = (root / "eng/write-component-manifest.py").read_bytes()
+        # Windows checkouts can use different line endings across repositories.
+        contract = (root / "eng/write-component-manifest.py").read_text(encoding="utf-8")
         for repository in ("Broiler.Browser", "Broiler.Mail", "Broiler.Writer", "Broiler.Cells", "Broiler.Plate"):
-            self.assertEqual(contract, (root / repository / "eng/write-component-manifest.py").read_bytes())
+            with self.subTest(repository=repository):
+                producer = (root / repository / "eng/write-component-manifest.py").read_text(encoding="utf-8")
+                self.assertEqual(contract, producer)
 
 
 if __name__ == "__main__":
