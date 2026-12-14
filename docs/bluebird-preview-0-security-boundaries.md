@@ -45,5 +45,5 @@ with AI assistance. Across every repository:
     and suite `suite-release.json` / `suite.lock.json`
   - Whole-archive `SHA256SUMS.txt` verification inside Installer and Assembler
   - CycloneDX 1.6 `SBOM.cdx.json` dependency & license inventory
-  - The former Bluebird release workflow defined GitHub Actions OIDC build
-    provenance attestations (`actions/attest-build-provenance`).
+  - GitHub Actions OIDC build provenance attestations (`actions/attest-build-provenance`)
+    wired in `.github/workflows/broiler-suite-release.yml`
