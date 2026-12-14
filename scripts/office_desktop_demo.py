@@ -13,12 +13,12 @@ import zipfile
 import office_artifacts as artifacts
 
 PRODUCTS = {"browser": "browser-v", "mail": "mail-v", "writer": "writer-v", "cell": "cells-v", "plate": "plate-v"}
-LINUX_PRODUCTS = {"browser": "browser-v", "writer": "writer-v", "cell": "cells-v", "plate": "plate-v"}
+LEGACY_LINUX_PRODUCTS = {product: tag for product, tag in PRODUCTS.items() if product != "mail"}
 FIELDS = ("id", "version", "rid", "asset", "size", "sha256", "archive", "entryPoint", "invocation", "publishMode")
 
 
-def selected_products(rid):
-    return PRODUCTS if rid == "win-x64" else LINUX_PRODUCTS
+def selected_products(rid, suite_mode=True):
+    return LEGACY_LINUX_PRODUCTS if rid == "linux-x64" and not suite_mode else PRODUCTS
 
 
 def is_suite_version(value):
@@ -87,7 +87,7 @@ def resolve(directory, version, overrides, verification_only=False, rid="win-x64
     tag_prefix = "suite-v" if suite_mode else "office-v"
     lock_path = directory / lock_name
     lock = dict(schemaVersion=1, suite=version, channel="preview", minimumLauncherVersion=version,
-                components=[], pendingComponents=list(selected_products(rid)))
+                components=[], pendingComponents=list(selected_products(rid, suite_mode)))
     if suite_mode:
         lock["codename"] = "Bluebird"
         lock["suiteProfile"] = "desktop-5"
@@ -95,7 +95,7 @@ def resolve(directory, version, overrides, verification_only=False, rid="win-x64
         lock["demo"] = False
     artifacts.write_json(lock_path, lock)
     artifacts.api = api
-    for product in selected_products(rid):
+    for product in selected_products(rid, suite_mode):
         repo = "Broiler-Platform/" + artifacts.PRODUCTS[product][0]
         rows = []
         for page in range(1, 21):
@@ -156,7 +156,7 @@ def package(directory, rid=None, mode="auto", tar_gz=False):
     manifest = artifacts.read_json(assets / manifest_name)
     lock = artifacts.read_json(directory / lock_name)
     rid = rid or lock.get("rid", "win-x64")
-    expected = set(selected_products(rid))
+    expected = set(selected_products(rid, use_suite))
     if {p["id"] for p in manifest["components"]} != expected or len(manifest["components"]) != len(expected):
         raise ValueError("The suite online package must contain all platform-supported products: " + ", ".join(sorted(expected)))
     for pin in lock["components"]:

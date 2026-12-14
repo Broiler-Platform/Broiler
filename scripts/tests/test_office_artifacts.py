@@ -116,11 +116,11 @@ class OfficeArtifactsTests(unittest.TestCase):
         self.assertEqual("suite-v0.1.0-bluebird.0", manifest["tag"])
         self.assertEqual({"launcher", "browser", "mail", "writer", "cell", "plate"}, {p["id"] for p in manifest["components"]})
 
-    def test_bluebird_linux_suite_assembles_without_mail_or_boss(self):
+    def test_bluebird_linux_suite_assembles_mail_without_boss(self):
         linux_suite = dict(schemaVersion=1, suite="0.1.0-bluebird.0", codename="Bluebird",
                            suiteProfile="desktop-5", channel="preview", rid="linux-x64",
                            minimumLauncherVersion="0.1.0-bluebird.0", components=[])
-        for index, product in enumerate(["launcher", "browser", "writer", "cell", "plate"], 1):
+        for index, product in enumerate(["launcher", "browser", "mail", "writer", "cell", "plate"], 1):
             entry = office.LINUX_ENTRY_POINTS[product]
             archive = self.root / ("bluebird-" + product + "-linux.zip")
             with zipfile.ZipFile(archive, "w") as output:
@@ -139,11 +139,11 @@ class OfficeArtifactsTests(unittest.TestCase):
             archive = office.assemble(lock_path, self.root / "out-bluebird-linux", self.cache, "e" * 40, offline=True, tar_gz=True)
         self.assertEqual("Broiler-Platform-Suite-0.1.0-bluebird.0-linux-x64.zip", archive.name)
         manifest = office.read_json(archive.parent / "suite-release.json")
-        self.assertEqual({"launcher", "browser", "writer", "cell", "plate"}, {p["id"] for p in manifest["components"]})
+        self.assertEqual({"launcher", "browser", "mail", "writer", "cell", "plate"}, {p["id"] for p in manifest["components"]})
         self.assertFalse(manifest["demo"])
         self.assertTrue((archive.parent / "Broiler-Platform-Suite-0.1.0-bluebird.0-linux-x64.tar.gz").is_file())
         with zipfile.ZipFile(archive) as bundle:
-            entry = bundle.getinfo("Broiler-Platform-Suite-0.1.0-bluebird.0-linux-x64/products/cell/Broiler.Cells.Linux")
+            entry = bundle.getinfo("Broiler-Platform-Suite-0.1.0-bluebird.0-linux-x64/products/mail/Broiler.Mail.Linux")
             self.assertEqual(0o755, (entry.external_attr >> 16) & 0o777)
 
     def test_missing_component_never_falls_back_to_build_or_latest(self):

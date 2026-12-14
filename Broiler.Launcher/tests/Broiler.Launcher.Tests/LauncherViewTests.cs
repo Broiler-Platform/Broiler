@@ -221,17 +221,21 @@ public partial class LauncherViewTests
     }
 
     [Fact]
-    public async Task LauncherView_OnLinux_DisablesUnsupportedMailCardAndSkipsInstall()
+    public async Task LauncherView_OnLinux_LaunchesAndInstallsMail()
     {
         var mockService = new MockLauncherService { IsWindows = false };
         var installation = new ControlledInstaller();
         using var view = new LauncherView(mockService, installation, new FakeBossController());
         await view.RefreshInstallationActionsAsync();
 
-        // Mail is index 1 (Browser, Mail, Writer, Cell, Plate) and returns null for GetPlatform(false).
-        view.LaunchByIndex(1);
-        Assert.Equal(0, mockService.LaunchCount);
-        Assert.Equal(0, installation.Calls);
+        int mailIndex = mockService.Apps.ToList().FindIndex(app => app.Id == BroilerAppId.Mail);
+        view.LaunchByIndex(mailIndex);
+        Assert.Equal(BroilerAppId.Mail, mockService.LastLaunchedApp?.Id);
+
+        var pending = view.InstallProductAsync(BroilerAppId.Mail, InstallScope.User);
+        Assert.Equal("mail", installation.ProductId);
+        installation.Completion.SetResult(new(true, "Installed Mail."));
+        await pending;
     }
 
     [Fact]

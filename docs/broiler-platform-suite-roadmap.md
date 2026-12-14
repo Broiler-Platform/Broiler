@@ -23,7 +23,7 @@
 | Product | Repository / ID | Included in Bluebird? | Notes |
 | :--- | :--- | :--- | :--- |
 | **Broiler Browser** | `Broiler.Browser` (`browser`) | **Yes** | Currently uses `Broiler.JS` (single-file/framework-dependent JIT; does not run under NativeAOT yet) |
-| **Broiler Mail** | `Broiler.Mail` (`mail`) | **Yes** | Currently missing from `CreateDefaultSuite()`, `OfficeCatalog`, lockfiles, and standalone Linux GUI |
+| **Broiler Mail** | `Broiler.Mail` (`mail`) | **Yes** | Standalone Windows and Linux x64 packages |
 | **Broiler Writer** | `Broiler.Writer` (`writer`) | **Yes** | Windows & Linux NativeAOT/framework-dependent, Android, WebAssembly |
 | **Broiler Plate** | `Broiler.Plate` (`plate`) | **Yes** | Windows & Linux NativeAOT/framework-dependent, WebAssembly. [Feature card](../Broiler.Plate/FEATURE_CARD.md) · [Product roadmap](../Broiler.Plate/docs/roadmap.md) |
 | **Broiler Cells** | `Broiler.Cells` (`cell`) | **Yes** | Windows & Linux NativeAOT/framework-dependent, Android, WebAssembly |
@@ -82,7 +82,7 @@ Every **Bluebird — Preview 0** release must produce **two complementary distri
 ### C. Coordinated Product Releases (`Bluebird - Preview 0`)
 Each of the 5 included product repositories must publish a coordinated release tagged/titled for **Bluebird — Preview 0** (with `component-release.json` and SHA-256 digests) before suite assembly:
 1. `Broiler-Platform/Broiler.Browser` — `win-x64`, `linux-x64` (+ optional Android)
-2. `Broiler-Platform/Broiler.Mail` — `win-x64` (+ `win-arm64`, Android; and `linux-x64` once `LinuxMailUiHost` is hosted in `Broiler.Mail.Linux`, or explicitly documented if Linux Mail is Preview 1)
+2. `Broiler-Platform/Broiler.Mail` — `win-x64` and `linux-x64` (plus `win-arm64` and Android)
 3. `Broiler-Platform/Broiler.Writer` — `win-x64`, `linux-x64` (+ Android, WebAssembly)
 4. `Broiler-Platform/Broiler.Plate` — `win-x64`, `linux-x64` (+ WebAssembly)
 5. `Broiler-Platform/Broiler.Cells` — `win-x64`, `linux-x64` (+ Android, WebAssembly)
@@ -114,7 +114,7 @@ Each of the 5 included product repositories must publish a coordinated release t
 | ID | Work item | Details & exit criteria |
 | :--- | :--- | :--- |
 | **B1.1** | Standardize `component-release.json` across all 5 products | **Done (tooling & workflows).** Added `mail` and `win-arm64` support to [`eng/write-component-manifest.py`](../eng/write-component-manifest.py) and synced identically across all 5 product repos; updated `release-draft.sh` and `publish.yml`/`release.yml` in `Browser`, `Mail`, `Writer`, `Plate`, and `Cells` for deterministic ZIP timestamps, `component-release.json` + `SHA256SUMS.txt` emission, `create_draft`, and optional `release_label`; aligned `test_release_packaging.py` across all 5 repos. |
-| **B1.2** | Resolve `Broiler.Mail` Linux standalone parity (or explicit platform policy) | **Done (explicit Preview 0 policy).** The standalone Linux Mail GUI is deferred to Preview 1. The [Launcher catalog](../Broiler.Launcher/src/Broiler.Launcher.Core/Models/BroilerAppInfo.cs) marks Mail as Windows-only, and [`eng/suite-products-linux.json`](../eng/suite-products-linux.json) lists it under `unsupportedProducts`. |
+| **B1.2** | Publish standalone Broiler Mail on Linux | The Mail release workflow builds a self-contained Linux x64 ZIP and smoke-tests the extracted app under Xvfb. Both Preview 0 Suite variants select the independently published Mail package. |
 | **B1.3** | Verify `Broiler.Cells` & `Broiler.Plate` Linux x64 smoke tests | **Workflows wired; awaiting `ubuntu-24.04` runner.** Added headless (`--offscreen --duration-ms=300`) and `xvfb-run` (`--window --no-input --duration-ms=300`) startup smoke checks to `ci.yml` and `publish.yml` in `Broiler.Cells` and `Broiler.Plate`; local cross-platform build + `--offscreen` checks verified where run on Windows, while Linux NativeAOT + Xvfb execution requires `ubuntu-24.04` CI runners. |
 | **B1.4** | Cut coordinated `Bluebird - Preview 0` product releases | **Pending remote dispatch.** Workflows now accept `release_label` (e.g., `"Bluebird - Preview 0"`) and emit standardized `component-release.json` manifests; pushing submodule changes, dispatching the 5 repo publish workflows, publishing non-draft prereleases, and pinning their assets into `suite.lock.json` remain remote GitHub steps. |
 

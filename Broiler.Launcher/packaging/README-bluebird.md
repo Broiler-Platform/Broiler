@@ -5,7 +5,7 @@
 | Product | Windows x64 | Linux x64 |
 | :--- | :--- | :--- |
 | **Broiler Browser** | Included | Included |
-| **Broiler Mail** | Included | Deferred to Preview 1 |
+| **Broiler Mail** | Included | Included |
 | **Broiler Writer** | Included | Included |
 | **Broiler Plate** | Included | Included |
 | **Broiler Cells** | Included | Included |

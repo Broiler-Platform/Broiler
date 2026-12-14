@@ -15,8 +15,7 @@ public class AppDefinitionTests
         Assert.Equal(
             [BroilerAppId.Browser, BroilerAppId.Mail, BroilerAppId.Writer, BroilerAppId.Cell, BroilerAppId.Plate],
             apps.Select(a => a.Id).ToArray());
-        Assert.All(apps.Where(a => a.Id != BroilerAppId.Mail), a => Assert.True(a.SupportsLinux));
-        Assert.False(apps.Single(a => a.Id == BroilerAppId.Mail).SupportsLinux);
+        Assert.All(apps, a => Assert.True(a.SupportsLinux));
         Assert.DoesNotContain(apps, a => a.ShortName.Contains("Fond", StringComparison.OrdinalIgnoreCase) || a.Title.Contains("Fond", StringComparison.OrdinalIgnoreCase));
         Assert.DoesNotContain(apps, a => a.ShortName.Contains("Code", StringComparison.OrdinalIgnoreCase) || a.Title.Contains("Code", StringComparison.OrdinalIgnoreCase));
     }
@@ -35,10 +34,7 @@ public class AppDefinitionTests
         Assert.Equal(expectedWindowsExe, app.WindowsExeName);
         Assert.Equal(expectedLinuxBinary, app.LinuxBinaryName);
         Assert.NotNull(app.GetPlatform(true));
-        if (id == BroilerAppId.Mail)
-            Assert.Null(app.GetPlatform(false));
-        else
-            Assert.NotNull(app.GetPlatform(false));
+        Assert.NotNull(app.GetPlatform(false));
         Assert.NotEmpty(app.Description);
         Assert.NotEmpty(app.BadgeText);
         Assert.NotEmpty(app.RelativeProbePaths);

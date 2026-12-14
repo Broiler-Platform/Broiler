@@ -37,8 +37,6 @@ public sealed class ProductInstallationService(BundledOfficePackageSource source
         if (installed.State == InstallationState.Invalid)
             return new InstallAvailability(false, $"Installation needs repair: {installed.Diagnostic}", installed);
         if (!PlatformSupported) return new InstallAvailability(false, "Broiler Platform Suite installation currently supports Windows x64 and Linux x64.", installed);
-        if (OperatingSystem.IsLinux() && string.Equals(productId, "mail", StringComparison.OrdinalIgnoreCase))
-            return new InstallAvailability(false, "Broiler Mail standalone Linux builds are deferred to Preview 1.", installed);
         if (scope == InstallScope.Machine && machineBroker is null)
             return new InstallAvailability(false, "Machine installation requires the Windows administrator helper.", installed);
         try

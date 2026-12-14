@@ -173,11 +173,7 @@ public sealed record BroilerAppInfo(
                 "Broiler.Mail/src/Broiler.Mail.Linux/bin/Release/net10.0/Broiler.Mail.Linux",
                 "Broiler.Mail/src/Broiler.Mail.Linux/bin/Debug/net10.0/Broiler.Mail.Linux",
                 "Broiler.Mail/src/Broiler.Mail.Linux/bin/Release-Linux/net10.0/linux-x64/Broiler.Mail.Linux",
-            ])
-        {
-            // The standalone Linux Mail GUI is deferred to Preview 1.
-            SupportsLinux = false,
-        };
+            ]);
 
 }
 

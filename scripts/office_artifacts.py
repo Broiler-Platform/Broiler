@@ -33,7 +33,6 @@ LINUX_ENTRY_POINTS = {
     "plate": "Broiler.Plate.Linux",
 }
 SUITE_PRODUCTS = {"launcher", "browser", "mail", "writer", "cell", "plate"}
-SUITE_LINUX_PRODUCTS = {"launcher", "browser", "writer", "cell", "plate"}
 EXCLUDED_PRODUCTS = {"fond", "fonds", "code"}
 SEMVER = re.compile(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?\Z")
 HEX = re.compile(r"[a-f0-9]{64}\Z")
@@ -141,7 +140,7 @@ def validate_lock(lock, allow_incomplete=False):
         raise ValueError("Component asset filenames must be unique across the suite")
     rid = lock.get("rid") or (pins[0].get("rid") if pins else "win-x64")
     if lock.get("suiteProfile") == "desktop-5":
-        expected = SUITE_LINUX_PRODUCTS if rid == "linux-x64" else SUITE_PRODUCTS
+        expected = SUITE_PRODUCTS
     else:
         expected = (set(PRODUCTS) - {"mail"}) if rid == "linux-x64" else set(PRODUCTS)
     missing = sorted(expected - set(ids))

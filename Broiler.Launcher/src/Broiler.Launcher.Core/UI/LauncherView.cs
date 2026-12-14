@@ -455,11 +455,11 @@ public sealed partial class LauncherView : UiElement
                 {
                     var split = _cardLaunchButtons[unsupportedIndex];
                     _cardActionItems[unsupportedIndex][0].IsEnabled = false;
-                    _cardActionItems[unsupportedIndex][0].Text = "Windows only (Preview 0)";
+                    _cardActionItems[unsupportedIndex][0].Text = "Unsupported on this platform";
                     _cardActionItems[unsupportedIndex][1].IsEnabled = false;
-                    _cardActionItems[unsupportedIndex][1].Text = "Windows only (Preview 0)";
+                    _cardActionItems[unsupportedIndex][1].Text = "Unsupported on this platform";
                     split.IsPrimaryEnabled = false;
-                    split.Trigger.ToolTipText = "Broiler Mail standalone Linux builds are deferred to Preview 1.";
+                    split.Trigger.ToolTipText = "Unsupported on this platform";
                     split.Menu.Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
                 }
                 foreach (var state in states)

@@ -33,7 +33,7 @@ with AI assistance. Across every repository:
 | **`Broiler.Mail` HTML Preview** | **No OS process containment yet** (`Broiler.Mail/docs/html-renderer-security.md`). Current inline HTML preview executes in-process with plain-text toggle & policy checks. | Treat HTML mail preview as an unisolated preview path; disable or isolate untrusted remote HTML payloads in sensitive environments. |
 | **HTML / CSS / DOM / Codec Parsers** | `Broiler.HTML`, `Broiler.CSS`, `Broiler.DOM`, `Broiler.Documents`, and managed image decoders parse complex untrusted inputs (`Broiler.Graphics` uses Windows native Direct2D/DXGI interop). | Evaluate untrusted files and pages inside disposable/unprivileged environments; bounds and fuzz/review hardening continue ahead of Preview 1. |
 | **Excluded Experimental Products** | **`Broiler.Fond` (FinTS banking)** and **`Broiler.Code` (C# IDE)** are explicitly **excluded** from Bluebird manifests, Launcher views, and Offline/Online bundles. | Automated guard tests reject `fond`, `fonds`, and `code` IDs across C#, Python, and PowerShell packaging tools. |
-| **Standalone Linux Mail** | Deferred to **Preview 1** (`mail` marked unsupported on standalone `linux-x64` in Preview 0). | Linux Desktop Suite ships `Browser`, `Writer`, `Plate`, and `Cells`; Windows Desktop Suite ships all 5 products. |
+| **Standalone Linux Mail** | Included in the Preview 0 Linux x64 desktop suite. | Mail uses X11/OpenGL and displays plain-text message previews on Linux. |
 
 ## 3. Artifact Integrity & Unsigned Preview 0 Policy
 

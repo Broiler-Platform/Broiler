@@ -23,7 +23,7 @@ WebAssembly application suite and web rendering/scripting engine stack
 comprising:
 
 1. **Broiler Browser** (`Broiler-Platform/Broiler.Browser`) — Managed HTML/CSS/DOM/JS browser (`Win-x64`, `Linux-x64`, `Android`).
-2. **Broiler Mail** (`Broiler-Platform/Broiler.Mail`) — IMAP/SMTP desktop & Android email client (`Win-x64`, `Win-arm64`, `Android`; standalone `Linux-x64` deferred to Preview 1).
+2. **Broiler Mail** (`Broiler-Platform/Broiler.Mail`) — IMAP/SMTP desktop and Android email client (`win-x64`, `win-arm64`, `linux-x64`, Android).
 3. **Broiler Writer** (`Broiler-Platform/Broiler.Writer`) — Word processor with rich text, pagination, and DOCX/ODT/RTF/Markdown/PDF codecs (`Win-x64`, `Linux-x64`, `Android`, `WebAssembly`).
 4. **Broiler Plate** (`Broiler-Platform/Broiler.Plate`) — Hardware-accelerated document & image viewer (`Win-x64`, `Linux-x64`, `WebAssembly`).
 5. **Broiler Cells** (`Broiler-Platform/Broiler.Cells`) — Grid-based spreadsheet editor with CSV/XLSX/ODS support (`Win-x64`, `Linux-x64`, `Android`, `WebAssembly`).
@@ -93,7 +93,7 @@ the repository root:
    - Engineering Milestone: **More performant JavaScript engine** ([`docs/broiler-platform-suite-roadmap.md`](broiler-platform-suite-roadmap.md#5-phase-b4--roadmap-to-bluebird--preview-1-more-performant-javascript-engine--promotion)):
      - **Track A (`Broiler.JS`):** `MOD-M1` benchmark suite, lazy inner-function deferral (`MOD-M8-1`), call-envelope / RegExp / inline-cache optimization, and `MOD-M5`/`M6`/`M7A` Worker isolation.
      - **Track B (`Broiler.VM`):** Close JSEAL `IJsRealm` / `IDomBridgeRuntime.Attach` seam for NativeAOT-compatible interactive browser execution on `Broiler.VM`.
-   - Polish & Security Gates: Windows/Linux production signing, Browser/Mail isolation hardening, Linux standalone `Broiler.Mail`, and public launch on `broiler-platform.github.io`.
+   - Polish & Security Gates: Windows/Linux production signing, Browser/Mail isolation hardening, and public launch on `broiler-platform.github.io`.
 
 ---
 

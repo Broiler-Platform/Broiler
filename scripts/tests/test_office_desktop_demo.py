@@ -64,9 +64,10 @@ class DesktopSelectionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             demo.candidate("writer", rows, rid="linux-x64")
 
-    def test_mail_is_included_on_windows_and_deferred_on_linux(self):
+    def test_mail_is_included_in_bluebird_on_windows_and_linux(self):
         self.assertEqual({"browser", "mail", "writer", "cell", "plate"}, set(demo.selected_products("win-x64")))
-        self.assertEqual({"browser", "writer", "cell", "plate"}, set(demo.selected_products("linux-x64")))
+        self.assertEqual({"browser", "mail", "writer", "cell", "plate"}, set(demo.selected_products("linux-x64")))
+        self.assertNotIn("mail", demo.selected_products("linux-x64", suite_mode=False))
         self.assertNotIn("fond", demo.PRODUCTS)
         self.assertNotIn("code", demo.PRODUCTS)
 
