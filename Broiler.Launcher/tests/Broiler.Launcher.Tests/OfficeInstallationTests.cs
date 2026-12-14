@@ -32,13 +32,15 @@ public sealed partial class OfficeInstallationTests : IDisposable
     }
     public void Dispose() { _rsa.Dispose(); Directory.Delete(_root, true); }
 
-    private void WritePackage(string version = "1.0.0", string[]? names = null, bool symlink = false)
+    private void WritePackage(string version = "1.0.0", string[]? names = null, bool symlink = false,
+        string rid = "win-x64")
     {
+        string entryPoint = OfficeCatalog.EntryPoint("writer", "native", rid);
         string archive = Path.Combine(_bundle, "packages", "writer.zip");
         File.Delete(archive);
         using (var zip = ZipFile.Open(archive, ZipArchiveMode.Create))
         {
-            foreach (string name in names ?? ["Broiler.Writer.Windows.exe", "library.dll"])
+            foreach (string name in names ?? [entryPoint, "library.dll"])
             {
                 var entry = zip.CreateEntry(name);
                 if (symlink) entry.ExternalAttributes = 0xA1FF << 16;
@@ -46,8 +48,8 @@ public sealed partial class OfficeInstallationTests : IDisposable
                 writer.Write("fixture-" + version);
             }
         }
-        var component = new OfficeComponent("writer", version, "win-x64", "writer.zip", new FileInfo(archive).Length,
-            Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(archive))), "zip", "Broiler.Writer.Windows.exe", "native", "self-contained");
+        var component = new OfficeComponent("writer", version, rid, "writer.zip", new FileInfo(archive).Length,
+            Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(archive))), "zip", entryPoint, "native", "self-contained");
         _release = new(1, version, "stable", "office-v" + version, new string('a', 40), "0.1.0-preview.1", [component]);
         Sign();
     }
@@ -228,9 +230,29 @@ public sealed partial class OfficeInstallationTests : IDisposable
         Assert.True((await Install()).Succeeded);
         var old = Installed();
         WritePackage("1.1.0");
-        using var recordLock = new FileStream(_paths.Record("writer", InstallScope.User), FileMode.Open, FileAccess.Read, FileShare.Read);
-        var result = await Install(repair: true);
-        Assert.False(result.Succeeded);
+        string record = _paths.Record("writer", InstallScope.User);
+        string savedRecord = record + ".backup";
+        var blockReplacement = new Reporter(progress =>
+        {
+            if (progress.Stage != "Activating installation") return;
+            // A directory blocks replacement on Windows and Unix. An open file only does so on Windows.
+            File.Move(record, savedRecord);
+            Directory.CreateDirectory(record);
+        });
+        try
+        {
+            var result = await Install(repair: true, progress: blockReplacement);
+            Assert.False(result.Succeeded);
+            Assert.True(Directory.Exists(record), "The activation reached the blocked replacement.");
+        }
+        finally
+        {
+            if (File.Exists(savedRecord))
+            {
+                if (Directory.Exists(record)) Directory.Delete(record);
+                File.Move(savedRecord, record);
+            }
+        }
         Assert.Equal(old.Receipt, Installed().Receipt);
     }
 
@@ -363,13 +385,18 @@ public sealed partial class OfficeInstallationTests : IDisposable
     [InlineData("01.0.0")]
     public void InvalidSemanticVersionsAreRejected(string value) => Assert.Throws<InvalidDataException>(() => OfficeVersion.Parse(value));
 
-    [Fact]
-    public async Task DiscoveryPrefersManagedUserInstallButRetainsExplicitCustomOverride()
+    [Theory]
+    [InlineData("win-x64", true)]
+    [InlineData("linux-x64", false)]
+    public async Task DiscoveryPrefersManagedUserInstallButRetainsExplicitCustomOverride(string rid, bool isWindows)
     {
+        WritePackage(rid: rid);
         Assert.True((await Install()).Succeeded);
         var app = BroilerAppInfo.CreateDefaultSuite().Single(a => a.Id == BroilerAppId.Writer);
-        var service = new AppLauncherService([app], new MemoryStore(), inventory: new InstallationInventory(_paths));
-        Assert.Equal(InstallScope.User, service.AutoDetect(app, _bundle).InstallScope);
+        var service = new AppLauncherService([app], new MemoryStore(), isWindows: isWindows, inventory: new InstallationInventory(_paths));
+        var managed = service.AutoDetect(app, _bundle);
+        Assert.Equal(InstallScope.User, managed.InstallScope);
+        Assert.Equal(Installed().ExecutablePath, managed.ResolvedPath);
         string custom = Path.Combine(_root, "custom.exe");
         File.WriteAllText(custom, "custom");
         service.Settings.Apps[app.Id] = new() { ExecutablePath = custom, UseAutoDetect = false };
