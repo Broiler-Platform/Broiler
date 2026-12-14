@@ -69,9 +69,9 @@ in BUILD-INFO.json; their commit SHA alone does not describe uncommitted changes
 The dependency inventory is derived from runtime publish metadata, not an assertion
 of a complete source/dependency license review.
 
-## GitHub workflow
+## Former GitHub workflow
 
-`.github/workflows/broiler-office-release.yml` provides:
+The retired Office release workflow provided the following:
 
 1. Resolve a requested ref once to a full SHA and a validated demo version. An
    existing version tag must point to that exact commit.

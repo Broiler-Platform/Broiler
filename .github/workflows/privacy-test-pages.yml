@@ -17,8 +17,7 @@ name: Privacy Test Pages
 # Gaps behind Chromium are reported, never failed on: they are the backlog this
 # suite exists to describe, not a change this run introduced.
 #
-# Like the WPT runners, a run files what it found as GitHub issues rather than
-# leaving it in an artifact that expires — three of them, each answering a
+# A run files what it found as GitHub issues — three of them, each answering a
 # different question, because ranking them together would bury the two small ones
 # under the large one:
 #
@@ -29,10 +28,8 @@ name: Privacy Test Pages
 #   3. the probes Chromium answers and Broiler does not, grouped by thrown-error
 #      signature and by page, so one fix reads as one row.
 #
-# Unlike the WPT runners, which a human dispatches and then reads, this suite runs
-# weekly and unattended over a backlog that changes slowly, so a run refreshes the
-# issue already open for a kind rather than filing a near-identical copy beside
-# it. Each body carries a hidden marker naming its kind, and
+# Each weekly run refreshes the open issue for each kind of finding.
+# Each body carries a hidden marker naming its kind, and
 # scripts/lib/github-issue.js matches on it. run-privacy-test-pages.py decides
 # what is worth filing and writes the bodies, so the rules live with the runner
 # that measured them rather than in a second, drifting copy here.
@@ -130,10 +127,6 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-
-      - name: Apply pending renderer patches
-        shell: bash
-        run: bash scripts/apply-pending-wpt-patches.sh
 
       - name: Restore Playwright browser
         uses: actions/cache@v5

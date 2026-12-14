@@ -187,8 +187,8 @@ something to attempt from inside the container.
 - WPT runner: `dotnet run --project src/Broiler.Wpt -- --wpt-dir tests/wpt
   --reference-dir tests/wpt/references [--subset <path>] [--failure-images <dir>]`.
   Pixel pass threshold defaults to 99% match (≤1% differing pixels) and is
-  configurable: `--pass-threshold <percent>`, `BROILER_WPT_PASS_THRESHOLD`, or the
-  `pass_threshold` input of the WPT Tests workflow.
+  configurable through `--pass-threshold <percent>` or
+  `BROILER_WPT_PASS_THRESHOLD`.
 - **Judging a `check-layout` test needs no reference image.** A WPT test carrying
   `data-expected-*` / `data-offset-*` states its own expected geometry, so
   `--render --check-layout` reports it from one render:
@@ -202,8 +202,7 @@ something to attempt from inside the container.
   or `dotnet run --project src/Broiler.Wpt -- --wpt-dir <dir> --reftests-only`.
   It runs only the tests declaring `<link rel="match">` / `<link rel="mismatch">`
   (or a reference image) and renders **both** the test and its reference with
-  Broiler — no Chromium, no reference-image directory. CI: the `WPT Reftests`
-  workflow. Its pass rate is not comparable to the golden-image suite's; see
+  Broiler. Its pass rate measures agreement with the declared references. See
   `docs/wpt-reftests.md`.
 - Real-world website render runner: install the pinned Playwright dependencies
   under `tests/wpt`, install `tests/real-world-sites/requirements.txt`, set

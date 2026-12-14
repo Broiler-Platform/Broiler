@@ -140,16 +140,21 @@ class DeploymentTests(unittest.TestCase):
                 web.stage(lock(), 'launcher', self.site, self.site / 'cache')
         self.assertEqual(web.read(receipt), {"different": "source"})
 
-    def test_deployment_tools_and_workflows_are_vendored_identically(self):
+    def test_deployment_tools_are_vendored_identically(self):
         for directory in ('eng/web-deploy', 'Broiler.Writer/eng/web-deploy', 'Broiler.Cells/eng/web-deploy', 'Broiler.Plate/eng/web-deploy'):
             if not (ROOT / directory).exists():
                 continue  # Artifact-only CI deliberately does not initialize application submodules.
             self.assertEqual((ROOT / directory / 'office_web.py').read_bytes(), (ROOT / 'scripts/office_web.py').read_bytes())
             self.assertEqual((ROOT / directory / 'artifact.py').read_bytes(), (ROOT / 'eng/web-producer/artifact.py').read_bytes())
-        for prefix in ('', 'Broiler.Writer/', 'Broiler.Cells/', 'Broiler.Plate/'):
-            if prefix and not (ROOT / prefix / '.github/workflows').exists():
+
+    def test_component_workflows_are_vendored_identically(self):
+        canonical = (ROOT / 'eng/web-producer/pages.yml').read_bytes()
+        for repository in ('Broiler.Writer', 'Broiler.Cells', 'Broiler.Plate'):
+            workflows = ROOT / repository / '.github/workflows'
+            if not workflows.is_dir():
                 continue
-            self.assertEqual((ROOT / prefix / '.github/workflows/office-web-pages.yml').read_bytes(), (ROOT / 'eng/web-producer/pages.yml').read_bytes())
+            with self.subTest(repository=repository):
+                self.assertEqual((workflows / 'office-web-pages.yml').read_bytes(), canonical)
 
     def test_released_archive_round_trip_through_stage_without_rebuild(self):
         source = Path(self.temp.name) / 'producer'

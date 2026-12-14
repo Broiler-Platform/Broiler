@@ -1,8 +1,7 @@
 # WPT reftests — Broiler against WPT's own references
 
-The [WPT Reftests](../.github/workflows/wpt-reftests.yml) workflow runs the half
-of the Web Platform Tests corpus that carries its own answer, and decides each
-test **without any other rendering engine**.
+The local WPT reftest runner checks the Web Platform Tests that declare their
+expected rendering. It compares both renders using Broiler.
 
 ## What a reftest is, and why it needs no reference image
 
@@ -19,12 +18,12 @@ using only features the test does not exercise. So the pair can be checked by on
 engine on its own: render the test, render the reference, compare the two
 bitmaps. That is what this suite does, with Broiler on both sides.
 
-The main suite ([WPT Tests](../.github/workflows/wpt-tests.yml)) works the other
-way: every shard downloads Chromium through Playwright, screenshots each test,
-and compares Broiler's render against that PNG. The two suites answer different
-questions and their pass rates are **not comparable**.
+The golden-image runner compares Broiler's render of each test with a Chromium
+screenshot captured through Playwright. That pass rate measures agreement
+between engines. The reftest pass rate measures agreement with the declared
+references.
 
-|                         | `wpt-tests.yml` (golden images)             | `wpt-reftests.yml` (this suite)                    |
+|                         | Golden-image runner                           | Reftest runner                                     |
 | ----------------------- | ------------------------------------------- | -------------------------------------------------- |
 | Baseline                | Chromium screenshot of the test             | Broiler's render of the test's declared reference   |
 | Tests run               | every discovered document                   | only those declaring a reference                    |
@@ -41,11 +40,8 @@ against ([issue #1534](https://github.com/Broiler-Platform/Broiler/issues/1534))
 
 ## Running it
 
-CI: **Actions → WPT Reftests → Run workflow.** Inputs mirror the golden-image
-suite — `subset`, `shard_index`, `rerun_failed_only`, `test_timeout_seconds`,
-`memory_limit_mb`, `pass_threshold`, and the two issue-size limits.
-
-Locally:
+The root WPT Actions workflows were retired. Run the checked-in reftest harness
+locally with a WPT checkout.
 
 ```sh
 # Every reftest in a checkout
@@ -145,27 +141,13 @@ the golden-image path. Reference *chains* — a reference that itself declares a
 reference — are not followed; the declared reference is rendered as written,
 which is what the chain asserts it looks like anyway.
 
-## CI shape
+## Historical shard results
 
-The workflow is a copy of `wpt-tests.yml` with the Chromium stage removed, so
-everything downstream is shared rather than reimplemented:
-
-- 8 deterministic shards, the same FNV-1a(relative-path) assignment.
-- One composite action, [`run-wpt-reftest-shard`](../.github/actions/run-wpt-reftest-shard/action.yml),
-  used by both the initial pass and the end-of-workflow retry pass, so a retried
-  shard is measured exactly like the attempt it replaces.
-- `scripts/merge-wpt-shards.py` merges the shards, detects shards that aborted
-  abnormally, files the two failure issues, and folds failures into the manifest.
-- Its own rerun manifest, `tests/wpt-baseline/failed-reftests.json` — a reftest
-  failure and a golden-image failure are different measurements of the same test,
-  so they must not overwrite each other.
-- Issues from this suite are titled `WPT reftest run: …` so they are never
-  confused with the golden-image suite's.
-
-Two things the reftest shard deliberately does *not* inherit: the Playwright and
-reference caches (there is nothing to cache), and `BROILER_WPT_DEFER_PROMISE_TESTS`
-— that override exists to freeze the DOM at the point Chromium's reference
-generator screenshots, and a reftest has no Chromium capture to line up with.
+The retired root workflows used eight deterministic shards and retried aborted
+shards once. `scripts/merge-wpt-shards.py` can merge those saved reports and
+identify incomplete shards. Reftest failures were tracked in
+`tests/wpt-baseline/failed-reftests.json` and reported under `WPT reftest run`
+issue titles.
 
 ## Triaging a failure: the suite cannot tell you whether the test is winnable
 

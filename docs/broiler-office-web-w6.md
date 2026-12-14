@@ -10,8 +10,8 @@ apps at `broiler-platform.github.io/demo/`, `/writer/` and `/cell/`, with HTTP
 forwarding from the short domains. The website workflow resolves current
 published producer assets and deploys the complete site/catalog atomically.
 See the website repository's [entry-point runbook](../broiler-platform.github.io/README.md#browser-app-entry-points).
-The separate-site procedure below remains an alternative; it is not required
-for the consolidated website configuration. The producer contracts remain shared.
+The separate-site procedure below is historical. The root Office web suite,
+verification, and Pages workflows were retired. The producer contracts remain shared.
 
 Date: 2026-10-29. The artifact producer, integration and GitHub Pages deployment
 implementation is ready for review. Live W6 acceptance remains pending the real

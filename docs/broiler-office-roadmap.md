@@ -1,5 +1,8 @@
 # Broiler Office package roadmap
 
+This roadmap records the former Office package and release workflows. See the
+[Launcher README](../Broiler.Launcher/README.md) for current builds.
+
 For the browser-only Launcher/Writer/Cell edition and the requested subdomains,
 see the separate [Broiler Office web roadmap](broiler-office-web-roadmap.md).
 That plan keeps Browser/Plate visible but disabled and does not replace the

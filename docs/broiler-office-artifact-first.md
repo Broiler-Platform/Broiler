@@ -1,5 +1,9 @@
 # Broiler Office: artifact-first publishing
 
+This is the historical Office release procedure. Office release and pin-update
+workflows were retired. Use the [standalone Launcher workflows](../Broiler.Launcher/README.md)
+and each product repository's release workflow for current builds.
+
 This supersedes M3's publish-from-source design for regular Office releases.
 Each product/version/RID/publish-mode artifact is produced once by its owner.
 Office selects a reviewed combination, downloads the exact archives, verifies

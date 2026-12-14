@@ -105,7 +105,7 @@ historical test artifacts is tracked in
   record actual milestone measurements rather than inferring compliance from API
   presence.
 - Cross-check the golden-image suite against the engine-independent one. The
-  [WPT Reftests](../.github/workflows/wpt-reftests.yml) workflow decides the
+  local [WPT reftest runner](wpt-reftests.md#running-it) decides the
   reftest half of the corpus with no second engine — Broiler renders both the
   test and the `rel=match`/`rel=mismatch` reference it declares — so a test
   failing there is disagreeing with WPT's own statement of the result rather

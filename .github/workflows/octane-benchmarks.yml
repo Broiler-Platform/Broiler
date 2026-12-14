@@ -146,7 +146,7 @@ jobs:
     # not one. Broiler's own 15 suites measured 654 s in the committed run, of
     # which Mandreel and zlib are 499 s between them; with Chromium and Jint
     # beside it a single repetition is roughly 26 minutes of benchmarking on top
-    # of a recursive-submodule checkout and a Release build. Tripling the
+    # of a submodule checkout and a Release build. Tripling the
     # benchmark half lands near 95 minutes, which the previous 105 would have cut
     # off often enough to make the band unobtainable — the failure mode being a
     # run that costs the full 105 minutes and commits nothing. The same budget
@@ -160,18 +160,17 @@ jobs:
         # to Node back into native ones.
         shell: bash
     steps:
-      # Windows checkouts of a recursively-nested submodule tree hit MAX_PATH
-      # before they hit anything interesting. Set before checkout, not after.
+      # Enable long paths before checking out the JavaScript source on Windows.
       - name: Allow long paths (Windows)
         if: runner.os == 'Windows'
         run: git config --global core.longpaths true
 
       - uses: actions/checkout@v5
         with:
-          # Nested submodules are required: without them the Broiler.JS build
-          # breaks on the Regex alias. See the broiler-js-nested-submodules note.
-          submodules: recursive
           ref: ${{ github.ref_name }}
+
+      - name: Fetch the pinned Broiler.JS source
+        run: git submodule update --init -- Broiler.JS
 
       - uses: actions/setup-dotnet@v5
         with:

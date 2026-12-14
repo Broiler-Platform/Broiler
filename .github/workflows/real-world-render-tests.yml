@@ -83,10 +83,6 @@ jobs:
           cache: pip
           cache-dependency-path: tests/real-world-sites/requirements.txt
 
-      - name: Apply pending renderer patches
-        shell: bash
-        run: bash scripts/apply-pending-wpt-patches.sh
-
       - name: Restore Playwright browser
         uses: actions/cache@v5
         with:

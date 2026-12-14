@@ -1,7 +1,8 @@
 # Publish the Windows x64 or Linux x64 Office desktop demo
 
-Commit/push the launcher, scripts and new workflow, then run **Publish Office
-Desktop Demo** (`.github/workflows/broiler-office-desktop-demo.yml`) in Broiler.
+This procedure records the retired **Publish Office Desktop Demo** workflow.
+Use [Build Launcher Desktop](../.github/workflows/broiler-launcher-desktop.yml)
+for current standalone Launcher artifacts.
 
 Inputs:
 

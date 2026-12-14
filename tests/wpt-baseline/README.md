@@ -5,8 +5,8 @@ They are covered by the root [Apache License 2.0](../../LICENSE), applicable
 [third-party notices](../../THIRD_PARTY_NOTICES.md), and
 [pending human review](../../HUMAN_REVIEW.md).
 
-Committed per-segment baseline snapshots used by the scheduled WPT matrix
-(`.github/workflows/wpt-tests.yml`) and `scripts/check-wpt-regression.sh`.
+`scripts/check-wpt-regression.sh` reads these per-segment snapshots for local
+comparisons. The snapshots originated with the retired root WPT matrix.
 
 Each file is a `wpt-results.json` produced by a known-good run for one segment,
 named after the matrix `segment.id` (e.g. `css-css2.json`, `css-flexbox.json`,
@@ -26,7 +26,7 @@ the discovery total.
 When a segment has no baseline file, the gate emits a warning and passes. To
 enable gating for that segment:
 
-1. Run the segment (locally or via the manual `workflow_dispatch`):
+1. Run the segment locally.
    ```bash
    bash scripts/run-wpt-tests.sh --subset "css/CSS2"
    ```

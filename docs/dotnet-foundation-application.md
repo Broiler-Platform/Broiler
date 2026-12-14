@@ -64,7 +64,7 @@ the repository root:
 | **Contributing Guide** | [`CONTRIBUTING.md`](../CONTRIBUTING.md) | Covers Apache-2.0 inbound=outbound, submodule topology, AI transparency, local verification |
 | **Security & Disclosure Policy** | [`SECURITY.md`](../SECURITY.md) & [`docs/bluebird-preview-0-security-boundaries.md`](bluebird-preview-0-security-boundaries.md) | Private GitHub Security Advisory workflow + Preview 0 boundaries |
 | **Project Governance** | [`GOVERNANCE.md`](../GOVERNANCE.md) | Maintainer decision model, artifact-first release process, .NET Foundation onboarding plan |
-| **Build Provenance & Checksums** | [`.github/workflows/broiler-suite-release.yml`](../.github/workflows/broiler-suite-release.yml) | Emits `SHA256SUMS.txt` + `actions/attest-build-provenance@v2` (Authenticode signing scheduled for Preview 1) |
+| **Build Provenance & Checksums** | [Preview 0 integrity policy](bluebird-preview-0-security-boundaries.md#3-artifact-integrity--unsigned-preview-0-policy) | The former Bluebird workflow defined suite checksums and GitHub Actions provenance. Production Authenticode was deferred to Preview 1. |
 
 ---
 

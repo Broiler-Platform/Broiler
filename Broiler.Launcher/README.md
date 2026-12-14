@@ -67,15 +67,11 @@ at their browser origins and keeps Browser disabled. It uses browser-only
 services and has no native installation or BOSS actions. See its build guide for
 the W1 package publication prerequisite and local integration verification.
 
-The default **Office-owned component release** workflow (`component: launcher`)
-publishes both the native Launcher and WebAssembly ZIP at the same component
-version under `launcher-v<version>`. Supply the published W1 `hosting_version`
-and `graphics_version` for the selected Launcher browser cohort. Its web
-producer must pass archive verification and the three-engine browser checks
-before the component draft can be created. The draft includes the original web
-ZIP, `.web-artifact.json` descriptor and `.SHA256SUMS.txt`; the website discovers
-them after the release is published. The standalone web-only workflow remains
-available for independent browser releases.
+Run [Publish Launcher web](../.github/workflows/broiler-launcher-web-release.yml)
+to build a WebAssembly release under `launcher-web-v<version>`. The workflow
+verifies the extracted archive in Chromium, Firefox, and WebKit before creating
+the draft. The website discovers the ZIP, `.web-artifact.json` descriptor, and
+checksums after the release is published.
 
 ---
 

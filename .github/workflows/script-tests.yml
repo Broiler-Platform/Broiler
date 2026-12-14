@@ -1,26 +1,8 @@
 name: Script tests
 
-# The unit tests under scripts/tests/ — six Python suites and four Node ones — that had no
-# runner on a pull request.
-#
-# Four of the ten were invoked somewhere: test_run_privacy_test_pages,
-# capture-privacy-reference and github-issue from privacy-test-pages.yml, and
-# test_real_world_render_tests with generate-real-world-references from
-# real-world-render-tests.yml. But both of those workflows are workflow_dispatch and
-# schedule only, so none of them gates a change. A script could break its tests and merge
-# green, with the breakage surfacing days later inside an expensive run that exists to
-# measure something else entirely. The other six — generate-wpt-references among them — ran
-# nowhere at all.
-#
-# So these jobs are deliberately small and fast: no submodules, no .NET, no browsers, no npm
-# install, and a three-package pip install that one Python suite needs. Every suite drives
-# its script inside a temporary directory, and every script under Node test here imports
-# only node: builtins, so none of the heavy setup the owning workflows perform is required.
-# Both jobs finish in well under a minute, which is what makes them reasonable on every pull
-# request that touches scripts/.
-#
-# The two dispatch workflows keep their own steps. Running a suite twice costs seconds and
-# means a dispatched run still checks its own harness before spending an hour on it.
+# Discover the Python and Node tests under scripts/tests on pull requests.
+# The scheduled privacy and real-world render workflows also test their own
+# harnesses before starting a capture.
 
 on:
   pull_request:
