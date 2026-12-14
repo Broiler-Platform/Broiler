@@ -144,7 +144,7 @@ public sealed partial class LauncherView : UiElement
             ("office.boss.install.machine", "Install BOSS for all"), ("office.boss.install.cancel", "Cancel BOSS installation") })
             _bossMenu.Children.Add(new UiMenuItem(entry.Item1, entry.Item2) { CommandName = entry.Item1, IsEnabled = false });
         toolsMenu.Children.Add(_bossMenu);
-        toolsMenu.Children.Add(new UiMenuItem("office.updates.check", "Check for Suite updates") { CommandName = "office.updates.check" });
+        toolsMenu.Children.Add(new UiMenuItem("office.updates.check", "Check for updates") { CommandName = "office.updates.check" });
         toolsMenu.Children.Add(new UiMenuItem("office.updates.local", "Use local update bundle...") { CommandName = "office.updates.local" });
         toolsMenu.Children.Add(new UiMenuItem("office.updates.cancel", "Cancel current update") { CommandName = "office.updates.cancel" });
         toolsMenu.Children.Add(new UiMenuItem("office.updates.launcher", "Download newer launcher...") { CommandName = "office.updates.launcher" });
@@ -240,6 +240,12 @@ public sealed partial class LauncherView : UiElement
                 new UiMenuItem("launcher.settings", "Settings...") { CommandName = "launcher.settings" },
             ]);
             string productId = app.ShortName.ToLowerInvariant();
+            foreach (string rid in new[] { "win-x64", "linux-x64" })
+            {
+                string command = $"product.preview.{productId}.{rid}";
+                _commands.Add(new StandardCommand(command, () => OpenProductPreview(productId, rid)));
+                _previewMenuItems[(productId, rid)] = new UiMenuItem(command, "") { CommandName = command };
+            }
             foreach (var scope in Enum.GetValues<InstallScope>())
             {
                 string command = $"office.update.{productId}.{scope}";

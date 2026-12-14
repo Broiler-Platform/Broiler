@@ -128,14 +128,16 @@ public static class OfficeCatalog
         return isLinux ? name : name + ".exe";
     }
 
-    public static (string Repository, string Tag) ProductSource(OfficeComponent item) => item.Id switch
+    public static (string Repository, string Tag) ProductSource(OfficeComponent item) => ProductSource(item.Id, item.Version);
+
+    internal static (string Repository, string Tag) ProductSource(string id, string version) => id switch
     {
-        "browser" => ("Broiler-Platform/Broiler.Browser", "browser-v" + item.Version),
-        "mail" => ("Broiler-Platform/Broiler.Mail", "mail-v" + item.Version),
-        "writer" => ("Broiler-Platform/Broiler.Writer", "writer-v" + item.Version),
-        "cell" => ("Broiler-Platform/Broiler.Cells", "cells-v" + item.Version),
-        "plate" => ("Broiler-Platform/Broiler.Plate", "plate-v" + item.Version),
-        _ => throw new InvalidDataException("No direct product release source for " + item.Id),
+        "browser" => ("Broiler-Platform/Broiler.Browser", "browser-v" + version),
+        "mail" => ("Broiler-Platform/Broiler.Mail", "mail-v" + version),
+        "writer" => ("Broiler-Platform/Broiler.Writer", "writer-v" + version),
+        "cell" => ("Broiler-Platform/Broiler.Cells", "cells-v" + version),
+        "plate" => ("Broiler-Platform/Broiler.Plate", "plate-v" + version),
+        _ => throw new InvalidDataException("No direct product release source for " + id),
     };
 
     public static void ValidateComponent(OfficeComponent item)

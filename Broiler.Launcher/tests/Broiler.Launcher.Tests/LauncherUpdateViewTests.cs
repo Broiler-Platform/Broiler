@@ -4,6 +4,7 @@ using Broiler.Launcher.Models;
 using Broiler.Launcher.UI;
 using Broiler.UI;
 using Broiler.UI.Button.Standard;
+using Broiler.UI.Menu;
 using Xunit;
 
 namespace Broiler.Launcher.Tests;
@@ -50,6 +51,30 @@ public partial class LauncherViewTests
         updates.Completion.SetResult(new(true, "Updated"));
         await pending;
         Assert.True(UpdateButtons(view)[2].IsEnabled);
+    }
+
+    [Fact]
+    public void ProductPreviewsAppearInTheirCardMenuWithoutCreatingManagedUpdates()
+    {
+        var launcher = new MockLauncherService();
+        using var view = new LauncherView(launcher, new ControlledInstaller(), new FakeBossController(), new UpdateCatalog(), new ControlledUpdates());
+        var buttons = (List<StandardSplitButton>)typeof(LauncherView)
+            .GetField("_cardLaunchButtons", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(view)!;
+        var writer = buttons[launcher.Apps.ToList().FindIndex(app => app.Id == BroilerAppId.Writer)];
+        var previews = new ReleaseCheck([], "Checked")
+        {
+            ProductPreviews = [
+                new("writer", "1.0.0-preview.3", "win-x64", "Broiler.Writer-1.0.0-preview.3-win-x64.zip"),
+                new("writer", "1.0.0-preview.2", "linux-x64", "Broiler.Writer-1.0.0-preview.2-linux-x64.zip")
+            ]
+        };
+        view.AcceptReleaseCheck(previews);
+        Assert.Contains(writer.Menu.Items, item => item.Text == "Windows x64 · 1.0.0-preview.3");
+        Assert.Contains(writer.Menu.Items, item => item.Text == "Linux x64 · 1.0.0-preview.2");
+        Assert.All(UpdateButtons(view), button => Assert.Equal(UiVisibility.Collapsed, button.Visibility));
+
+        view.AcceptReleaseCheck(new([], "Stable checked"));
+        Assert.DoesNotContain(writer.Menu.Items, item => item.Id.StartsWith("product.preview."));
     }
 
     [Fact]

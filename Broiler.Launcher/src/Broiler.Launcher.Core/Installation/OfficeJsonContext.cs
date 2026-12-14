@@ -8,4 +8,5 @@ namespace Broiler.Launcher.Installation;
 [JsonSerializable(typeof(Dictionary<string, InstallReceipt>))]
 [JsonSerializable(typeof(OfficeReleaseCatalog.CachePage))]
 [JsonSerializable(typeof(OfficeReleaseCatalog.CheckState))]
+[JsonSerializable(typeof(OfficeReleaseCatalog.PreviewCache))]
 internal partial class OfficeJsonContext : JsonSerializerContext { }

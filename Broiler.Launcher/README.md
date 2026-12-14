@@ -4,6 +4,12 @@ Unified launcher application for the **Broiler Platform Suite** (codename **Blue
 
 ## Standalone desktop downloads
 
+To find a product preview, open **Settings → Updates**, choose **Preview**,
+and select **Check now**. The product card menus show the latest Windows x64
+and Linux x64 previews available from each product's GitHub repository. Each
+link opens the release page for manual download. Managed updates use signed
+Suite manifests.
+
 In GitHub Actions, select [Build Launcher Desktop](../.github/workflows/broiler-launcher-desktop.yml),
 choose **Run workflow**, and enter a version such as `0.1.0-preview.1`. Each run
 builds the self-contained ReadyToRun Launcher on Windows and Ubuntu. It creates

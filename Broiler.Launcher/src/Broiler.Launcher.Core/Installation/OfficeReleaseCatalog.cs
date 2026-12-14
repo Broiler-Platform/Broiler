@@ -10,7 +10,10 @@ public sealed record OfficeReleaseCandidate(OfficeRelease Release, string Packag
 {
     public Uri ReleasePage => new("https://github.com/Broiler-Platform/Broiler/releases/tag/" + Uri.EscapeDataString(Release.Tag));
 }
-public sealed record ReleaseCheck(IReadOnlyList<OfficeReleaseCandidate> Releases, string Message);
+public sealed record ReleaseCheck(IReadOnlyList<OfficeReleaseCandidate> Releases, string Message)
+{
+    public IReadOnlyList<ProductPreview> ProductPreviews { get; init; } = [];
+}
 public sealed record UpdateCheckStatus(DateTimeOffset? LastAttempt = null, DateTimeOffset? LastSuccess = null, string? LastError = null);
 public interface IReleaseCatalogClient
 {
@@ -20,8 +23,8 @@ public interface IReleaseCatalogClient
     OfficeReleaseCandidate ReadLocal(string directory);
 }
 
-/// <summary>Public Office releases only. Cached metadata is always reverified before it confers eligibility.</summary>
-public sealed class OfficeReleaseCatalog(HttpClient client, string cacheDirectory, OfficeReleaseVerifier verifier,
+/// <summary>Public Suite releases and desktop product previews. Suite manifests are reverified before they confer eligibility.</summary>
+public sealed partial class OfficeReleaseCatalog(HttpClient client, string cacheDirectory, OfficeReleaseVerifier verifier,
     Func<DateTimeOffset>? clock = null) : IReleaseCatalogClient
 {
     private const string Endpoint = "https://api.github.com/repos/Broiler-Platform/Broiler/releases";
@@ -46,9 +49,22 @@ public sealed class OfficeReleaseCatalog(HttpClient client, string cacheDirector
         return new(release, directory, verifier.IsCompatible(release), true);
     }
 
-    public Task<ReleaseCheck> CheckAsync(string channel, bool force = false, CancellationToken token = default) => CheckCoreAsync(channel, 24, force, token);
-    public Task<ReleaseCheck> CheckAsync(UpdateSettings preferences, bool force = false, CancellationToken token = default) => CheckCoreAsync(preferences.Channel, Math.Clamp(preferences.CheckIntervalHours, 1, 168), force, token);
-    private async Task<ReleaseCheck> CheckCoreAsync(string channel, int intervalHours, bool force, CancellationToken token)
+    public Task<ReleaseCheck> CheckAsync(string channel, bool force = false, CancellationToken token = default) => CheckAsync(channel, 24, force, token);
+    public Task<ReleaseCheck> CheckAsync(UpdateSettings preferences, bool force = false, CancellationToken token = default) => CheckAsync(preferences.Channel, Math.Clamp(preferences.CheckIntervalHours, 1, 168), force, token);
+
+    private async Task<ReleaseCheck> CheckAsync(string channel, int intervalHours, bool force, CancellationToken token)
+    {
+        var suite = CheckSuiteAsync(channel, intervalHours, force, token);
+        if (channel != "preview") return await suite.ConfigureAwait(false);
+
+        var products = CheckPreviewsAsync(intervalHours, force, token);
+        await Task.WhenAll(suite, products).ConfigureAwait(false);
+        var result = await suite.ConfigureAwait(false);
+        var previews = await products.ConfigureAwait(false);
+        return result with { ProductPreviews = previews.Releases, Message = $"{result.Message} {previews.Message}" };
+    }
+
+    private async Task<ReleaseCheck> CheckSuiteAsync(string channel, int intervalHours, bool force, CancellationToken token)
     {
         if (channel is not ("stable" or "preview")) return new([], "Unknown release channel.");
         await _gate.WaitAsync(token).ConfigureAwait(false);
@@ -67,7 +83,7 @@ public sealed class OfficeReleaseCatalog(HttpClient client, string cacheDirector
             for (int page = 1; url is not null; page++)
             {
                 if (page > 20) throw new InvalidDataException("Release catalog exceeds the pagination limit.");
-                ValidatePageUrl(url);
+                ValidatePageUrl(url, Endpoint);
                 string filename = $"page-{page}.json";
                 var old = ReadJson<CachePage>(filename);
                 CachePage data;
@@ -78,17 +94,12 @@ public sealed class OfficeReleaseCatalog(HttpClient client, string cacheDirector
                 }
                 else
                 {
-                    using var request = new HttpRequestMessage(HttpMethod.Get, url);
-                    request.Headers.UserAgent.ParseAdd("Broiler-Platform-Suite-Launcher/1.0");
-                    request.Headers.Accept.ParseAdd("application/vnd.github+json");
-                    request.Headers.Add("X-GitHub-Api-Version", "2026-03-10");
+                    using var request = CreateReleaseRequest(url);
                     if (old?.Etag is { } etag) request.Headers.TryAddWithoutValidation("If-None-Match", etag);
                     using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, deadline.Token).ConfigureAwait(false);
                     if (response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests)
                     {
-                        var retry = response.Headers.RetryAfter?.Date ?? Now + (response.Headers.RetryAfter?.Delta ?? TimeSpan.FromMinutes(15));
-                        if (response.Headers.TryGetValues("X-RateLimit-Reset", out var reset) && long.TryParse(reset.FirstOrDefault(), out long seconds))
-                            retry = new[] { retry, DateTimeOffset.FromUnixTimeSeconds(seconds) }.Max();
+                        var retry = RetryAt(response, Now);
                         Save("state.json", state with { RetryAfter = retry, LastError = $"GitHub rate limited until {retry.LocalDateTime:g}." });
                         return new(CachedReleases(channel), $"GitHub release checks are rate limited until {retry.LocalDateTime:g}.");
                     }
@@ -97,13 +108,8 @@ public sealed class OfficeReleaseCatalog(HttpClient client, string cacheDirector
                     {
                         response.EnsureSuccessStatusCode();
                         string body = System.Text.Encoding.UTF8.GetString(await ReadBody(response, 4 * 1024 * 1024, deadline.Token));
-                        string? next = null;
-                        if (response.Headers.TryGetValues("Link", out var links))
-                            foreach (string link in links.SelectMany(x => x.Split(',')))
-                            {
-                                var match = Regex.Match(link, "<([^>]+)>;\\s*rel=\"next\"");
-                                if (match.Success) { next = match.Groups[1].Value; ValidatePageUrl(next); }
-                            }
+                        string? next = NextPage(response);
+                        if (next is not null) ValidatePageUrl(next, Endpoint);
                         data = new(response.Headers.ETag?.ToString(), body, next);
                         Save(filename, data);
                     }
@@ -167,10 +173,42 @@ public sealed class OfficeReleaseCatalog(HttpClient client, string cacheDirector
         finally { _gate.Release(); }
     }
 
-    private static void ValidatePageUrl(string url)
+    private static HttpRequestMessage CreateReleaseRequest(string url)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, url);
+        request.Headers.UserAgent.ParseAdd("Broiler-Platform-Suite-Launcher/1.0");
+        request.Headers.Accept.ParseAdd("application/vnd.github+json");
+        request.Headers.Add("X-GitHub-Api-Version", "2026-03-10");
+        return request;
+    }
+
+    private static DateTimeOffset RetryAt(HttpResponseMessage response, DateTimeOffset now)
+    {
+        var retry = response.Headers.RetryAfter?.Date ?? now + (response.Headers.RetryAfter?.Delta ?? TimeSpan.FromMinutes(15));
+        if (response.Headers.TryGetValues("X-RateLimit-Reset", out var reset) && long.TryParse(reset.FirstOrDefault(), out long seconds)
+            && seconds >= 0 && seconds <= DateTimeOffset.MaxValue.ToUnixTimeSeconds())
+        {
+            var resetTime = DateTimeOffset.FromUnixTimeSeconds(seconds);
+            if (resetTime > retry) retry = resetTime;
+        }
+        return retry;
+    }
+
+    private static string? NextPage(HttpResponseMessage response)
+    {
+        if (!response.Headers.TryGetValues("Link", out var links)) return null;
+        foreach (string link in links.SelectMany(x => x.Split(',')))
+        {
+            var match = Regex.Match(link, "<([^>]+)>;\\s*rel=\"next\"");
+            if (match.Success) return match.Groups[1].Value;
+        }
+        return null;
+    }
+
+    private static void ValidatePageUrl(string url, string endpoint)
     {
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != "https" || uri.Host != "api.github.com" ||
-            !uri.IsDefaultPort || uri.AbsolutePath != "/repos/Broiler-Platform/Broiler/releases" || uri.UserInfo.Length != 0)
+            !uri.IsDefaultPort || uri.AbsolutePath != new Uri(endpoint).AbsolutePath || uri.UserInfo.Length != 0)
             throw new InvalidDataException("Unexpected release pagination URL.");
     }
     private IReadOnlyList<OfficeReleaseCandidate> CachedReleases(string channel)

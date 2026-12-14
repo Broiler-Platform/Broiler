@@ -32,6 +32,7 @@ public sealed class LauncherShellView : UiElement
         _settingsView.ReleasesChecked += check => _launcherView.AcceptReleaseCheck(check);
         _settingsView.Saved += (_, _) =>
         {
+            _launcherView.OnUpdateChannelSaved();
             _launcherView.RefreshApps();
             ShowDashboard();
         };

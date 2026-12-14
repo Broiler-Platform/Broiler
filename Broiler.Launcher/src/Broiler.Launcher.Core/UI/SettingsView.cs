@@ -100,13 +100,13 @@ public sealed class SettingsView : UiElement
         _bossMode.SelectionChanged += (_, _) => UpdateBossMode();
         _bossPath.TextChanged += (_, _) => UpdateBossMode();
         var updates = _forms[3]; updates.Heading("Release checks");
-        _channel = Choice("Suite release channel", "Stable", "Preview (includes prereleases)"); updates.Field("Release channel", _channel);
+        _channel = Choice("Release channel", "Stable", "Preview (includes prereleases)"); updates.Field("Release channel", _channel);
         _startupCheck = Check("Check for updates on launcher startup"); updates.Row(_startupCheck);
         _interval = Edit("Release check interval in hours"); updates.Field("Check interval (1–168 hours)", _interval);
         _checkNow = Button("Check now", () => _ = CheckNowAsync()); updates.Row(_checkNow);
         _updateStatus = StandardLabel.Muted(""); updates.Row(_updateStatus);
         updates.Row(StandardLabel.Muted("Checks never install updates. Check now uses this draft's channel; Save persists preferences."));
-        updates.Row(StandardLabel.Muted("Unsigned demos use a selected local bundle. Production signing remains the final gate."));
+        updates.Row(StandardLabel.Muted("Preview adds Windows and Linux GitHub release links to product card menus."));
         LoadCurrentSettings(); ShowSection(0);
     }
     public UiWindow? OwnerWindow { get; set; }
@@ -213,7 +213,13 @@ public sealed class SettingsView : UiElement
         {
             if (!int.TryParse(_interval.Text, out int hours) || hours is < 1 or > 168) throw new ArgumentException("Check interval must be 1–168 hours.");
             var prefs = new UpdateSettings { Channel = _channel.SelectedIndex == 1 ? "preview" : "stable", CheckIntervalHours = hours };
-            var result = await Task.Run(() => _catalog.CheckAsync(prefs, true, _lifetime.Token)); Post(() => { ShowUpdateStatus(result.Message + $" {result.Releases.Count} release(s)."); ReleasesChecked?.Invoke(result); });
+            var result = await Task.Run(() => _catalog.CheckAsync(prefs, true, _lifetime.Token));
+            Post(() =>
+            {
+                if (prefs.Channel != (_channel.SelectedIndex == 1 ? "preview" : "stable")) return;
+                ShowUpdateStatus($"{result.Message} {result.Releases.Count} Suite release(s).");
+                ReleasesChecked?.Invoke(result);
+            });
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) { Post(() => ShowUpdateStatus(ex.Message)); }

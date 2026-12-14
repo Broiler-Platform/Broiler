@@ -20,16 +20,23 @@ namespace Broiler.Launcher.UI;
 public sealed partial class LauncherView
 {
     public IReleaseCatalogClient ReleaseCatalog => _releaseCatalog;
-    public void AcceptReleaseCheck(ReleaseCheck check) { _releaseCandidates = check.Releases; RefreshUpdateActions(); }
+    public void AcceptReleaseCheck(ReleaseCheck check)
+    {
+        _releaseCandidates = check.Releases;
+        _productPreviews = check.ProductPreviews;
+        RefreshUpdateActions();
+    }
     public bool IsOperationInProgress => _updating || _bossBusy || _bossInstall is not null || _installOperations.Count != 0;
     public void ReportSettingsBusy() => _statusLabel.Text = "Finish or cancel the current Suite operation before editing settings.";
     private readonly IReleaseCatalogClient _releaseCatalog;
     private readonly IUpdateService _updateService;
     private readonly List<StandardButton> _updateButtons = [];
     private readonly Dictionary<(string, InstallScope), UiMenuItem> _updateMenuItems = [];
+    private readonly Dictionary<(string, string), UiMenuItem> _previewMenuItems = [];
     private readonly CancellationTokenSource _updateLifetime = new();
     private readonly List<ProductUpdate> _updates = [];
     private IReadOnlyList<OfficeReleaseCandidate> _releaseCandidates = [];
+    private IReadOnlyList<ProductPreview> _productPreviews = [];
     private bool _checkingUpdates, _updating, _startupUpdatesChecked;
     private CancellationTokenSource? _currentUpdate;
     private bool _updateCanCancel;
@@ -46,7 +53,8 @@ public sealed partial class LauncherView
     {
         for (int i = 0; i < _cardLaunchButtons.Count; i++)
         {
-            var prefs = _launcherService.Settings.GetOrCreate(_launcherService.Apps[i].Id);
+            var app = _launcherService.Apps[i];
+            var prefs = _launcherService.Settings.GetOrCreate(app.Id);
             var all = _cardActionItems[i]; var shown = new List<UiMenuItem>();
             if (prefs.ShowInstallActions)
             {
@@ -59,13 +67,41 @@ public sealed partial class LauncherView
             if (shown.Count != 0) shown.Add(all[4]);
             shown.Add(all[5]);
             if (prefs.ShowUpdateActions && !OfficeBuild.IsBootstrapDemo) { shown.Add(all[6]); shown.Add(all[7]); }
+            if (prefs.ShowUpdateActions)
+            {
+                string id = app.ShortName.ToLowerInvariant();
+                foreach (var preview in _productPreviews.Where(p => p.ProductId == id))
+                {
+                    if (!_previewMenuItems.TryGetValue((id, preview.Rid), out var item)) continue;
+                    item.Text = $"{preview.Platform} · {preview.Version}";
+                    shown.Add(item);
+                }
+            }
             var menu = _cardLaunchButtons[i].Menu;
             if (!menu.Items.SequenceEqual(shown)) menu.SetItems(shown);
         }
     }
+
+    private void OpenProductPreview(string id, string rid)
+    {
+        var preview = _productPreviews.FirstOrDefault(p => p.ProductId == id && p.Rid == rid);
+        if (preview is null) return;
+        try
+        {
+            Process.Start(new ProcessStartInfo(preview.ReleasePage.AbsoluteUri) { UseShellExecute = true })?.Dispose();
+            _statusLabel.Text = $"Select {preview.Asset} under Assets on GitHub.";
+        }
+        catch (Exception ex) { _statusLabel.Text = "Open product preview: " + ex.Message; }
+    }
+
+    internal void OnUpdateChannelSaved()
+    {
+        if (_launcherService.Settings.Updates.Channel == "stable") _productPreviews = [];
+    }
+
     private void OpenLauncherUpdate()
     {
-        if (_launcherUpdatePage is null) { _statusLabel.Text = "Check for Suite updates first; no newer launcher is currently known."; return; }
+        if (_launcherUpdatePage is null) { _statusLabel.Text = "Check for updates first. No newer launcher is currently known."; return; }
         try
         {
             Process.Start(new ProcessStartInfo(_launcherUpdatePage.AbsoluteUri) { UseShellExecute = true })?.Dispose();
@@ -84,9 +120,12 @@ public sealed partial class LauncherView
             var result = await Task.Run(() => _releaseCatalog.CheckAsync(preferences, manual, _updateLifetime.Token));
             PostUi(() =>
             {
-                _releaseCandidates = result.Releases;
-                RefreshUpdateActions();
-                if (manual) _statusLabel.Text = result.Message + $" {_updates.Count} installed product/scope updates available.";
+                if (preferences.Channel != _launcherService.Settings.Updates.Channel) return;
+                AcceptReleaseCheck(result);
+                if (manual)
+                    _statusLabel.Text = result.ProductPreviews.Count > 0
+                        ? "GitHub previews available in product card menus. " + result.Message
+                        : result.Message + $" {_updates.Count} installed product/scope updates available.";
             });
         }
         catch (OperationCanceledException) { }
