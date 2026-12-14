@@ -23,7 +23,8 @@ the commit, or publishing a GitHub release.
 
 Each download includes `SHA256SUMS.txt`. Extract the entire inner archive,
 using `tar -xzf` on Linux to preserve executable permissions. The Launcher
-discovers separately installed applications. The Linux GUI requires X11 and OpenGL.
+discovers separately installed applications. The Linux GUI requires X11, EGL, and
+OpenGL. Ubuntu provides the EGL loader in `libegl1`.
 
 Each job checks the CLI, build version, and visible desktop window from the
 extracted archive before uploading. The Launcher builds from its own source and

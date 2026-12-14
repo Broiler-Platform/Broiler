@@ -3,6 +3,7 @@ from pathlib import Path
 import tarfile
 import tempfile
 import unittest
+from unittest.mock import Mock, patch
 import zipfile
 
 import desktop
@@ -46,3 +47,11 @@ class DesktopPackageTests(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             desktop.package(self.root, "linux-x64", "1.2.3")
         self.assertFalse((self.root / "assets").exists())
+
+    def test_linux_reports_an_exited_launcher_without_waiting_for_a_window(self):
+        app = Mock()
+        app.poll.return_value = -6
+        with patch.object(desktop.subprocess, "run") as search:
+            with self.assertRaisesRegex(RuntimeError, r"exit code -6"):
+                desktop.wait_for_window(app, "linux-x64")
+            search.assert_not_called()

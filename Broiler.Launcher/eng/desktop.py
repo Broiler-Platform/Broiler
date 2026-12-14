@@ -45,10 +45,17 @@ def package(root, rid, version):
 
 def wait_for_window(app, rid):
     title = "Broiler Platform Suite"
+    deadline = time.monotonic() + 20
     if rid == "linux-x64":
         # Each job runs on its own Xvfb display.
-        subprocess.run(["xdotool", "search", "--sync", "--onlyvisible", "--name", f"^{title}$"],
-                       check=True, timeout=20)
+        while time.monotonic() < deadline and app.poll() is None:
+            search = subprocess.run(["xdotool", "search", "--onlyvisible", "--name", f"^{title}$"],
+                                    stdout=subprocess.DEVNULL, timeout=2)
+            if search.returncode == 0:
+                break
+            time.sleep(0.2)
+        else:
+            raise RuntimeError(f"No Launcher window appeared (exit code {app.poll()})")
     else:
         import ctypes
         from ctypes import wintypes
@@ -56,7 +63,6 @@ def wait_for_window(app, rid):
         user32 = ctypes.WinDLL("user32")
         user32.FindWindowW.restype = wintypes.HWND
         owner = wintypes.DWORD()
-        deadline = time.monotonic() + 20
         while time.monotonic() < deadline and app.poll() is None:
             # A startup error dialog can have the same title as the main window.
             window = wintypes.HWND(user32.FindWindowW("BroilerGraphicsDirect2DWindow", title))

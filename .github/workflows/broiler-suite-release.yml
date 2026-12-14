@@ -54,9 +54,9 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install NativeAOT and Xvfb prerequisites on Linux
+      - name: Install NativeAOT and X11 smoke-test dependencies on Linux
         if: inputs.platform == 'linux-x64'
-        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev xvfb
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev xvfb xauth libegl1 libgl1 libgl1-mesa-dri
 
       - name: Initialize staging workspace
         shell: pwsh
@@ -116,6 +116,7 @@ jobs:
         run: |
           $onlineZip = "$env:SUITE_STAGE/release-assets/Broiler-Platform-Suite-$($env:SUITE_VERSION)-$($env:PLATFORM)-online.zip"
           if ($env:PLATFORM -eq 'linux-x64') {
+            $env:LIBGL_ALWAYS_SOFTWARE = '1'
             xvfb-run --auto-servernum pwsh -File ./scripts/smoke-test-suite.ps1 -Mode Online -Archive $onlineZip -AssetsDirectory "$env:SUITE_STAGE/release-assets"
           } else {
             ./scripts/smoke-test-suite.ps1 -Mode Online -Archive $onlineZip -AssetsDirectory "$env:SUITE_STAGE/release-assets"

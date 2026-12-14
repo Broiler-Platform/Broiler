@@ -55,12 +55,12 @@ jobs:
         run: |
           ./scripts/package-office-component.ps1 -Product launcher -Rid $env:RID `
             -Version $env:LAUNCHER_VERSION -OutputRoot "$env:RUNNER_TEMP/desktop" -PublishOnly
-      - name: Install Linux virtual display and software OpenGL
+      - name: Install Linux Xvfb, EGL, and software OpenGL
         if: runner.os == 'Linux'
         shell: bash
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb xauth xdotool libgl1-mesa-dri libgl1
+          sudo apt-get install -y xvfb xauth xdotool libegl1 libgl1 libgl1-mesa-dri
       - name: Package and smoke-test the extracted Launcher
         run: |
           $arguments = @('Broiler.Launcher/eng/desktop.py', "$env:RUNNER_TEMP/desktop", $env:RID, $env:LAUNCHER_VERSION)

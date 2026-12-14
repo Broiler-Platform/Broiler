@@ -63,7 +63,8 @@ internal static class LinuxLauncherRunner
         StandardThemeController.Apply(session, LauncherView.Theme);
 
         await using LinuxInputCoordinator input = new(canUseEvdev, Console.WriteLine, externalPointer: x11Window is not null, applicationName: "Broiler Platform Suite");
-        await input.InitializeAsync(cancellationToken).ConfigureAwait(false);
+        // Keep X11 events, rendering, and queued UI work on the host synchronization context.
+        await input.InitializeAsync(cancellationToken);
 
         DateTimeOffset start = DateTimeOffset.UtcNow;
         using PeriodicTimer timer = new(options.OpenWindow ? InteractivePollInterval : OffscreenPollInterval);
@@ -77,7 +78,7 @@ internal static class LinuxLauncherRunner
             if (x11Window is not null)
             {
                 processedWindowEvents = x11Window.ProcessPendingEvents();
-                await input.SetActiveAsync(x11Window.IsFocused, cancellationToken).ConfigureAwait(false);
+                await input.SetActiveAsync(x11Window.IsFocused, cancellationToken);
             }
 
             input.SetViewport(host.ViewportSize);
@@ -88,6 +89,7 @@ internal static class LinuxLauncherRunner
             }
 
             int drained = input.Drain(e => session.DispatchInput(e));
+            dispatcher.Drain();
             if (host.IsInvalidated || processedWindowEvents || renderedFrames == 0 || drained > 0)
             {
                 Stopwatch stopwatch = Stopwatch.StartNew();
@@ -101,9 +103,9 @@ internal static class LinuxLauncherRunner
                 (!options.RunUntilClose && (DateTimeOffset.UtcNow - start).TotalMilliseconds >= options.DurationMilliseconds))
                 break;
         }
-        while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false));
+        while (await timer.WaitForNextTickAsync(cancellationToken));
 
-        await input.SetActiveAsync(false, cancellationToken).ConfigureAwait(false);
+        await input.SetActiveAsync(false, cancellationToken);
         return 0;
     }
 }
