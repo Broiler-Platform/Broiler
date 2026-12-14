@@ -25,10 +25,12 @@ public sealed class P0LaunchTests : IDisposable
         }
     }
 
-    [Fact]
-    public void CliPreservesTokensAndPrependsSettingsArguments()
+    [Theory]
+    [InlineData(BroilerAppId.Browser, "browser")]
+    [InlineData(BroilerAppId.Cell, "cells")]
+    public void CliPreservesTokensAndPrependsSettingsArguments(BroilerAppId id, string name)
     {
-        var app = BroilerAppInfo.CreateDefaultSuite()[0];
+        var app = BroilerAppInfo.CreateDefaultSuite().Single(candidate => candidate.Id == id);
         string binary = Path.Combine(_root, "custom.dll");
         File.WriteAllText(binary, "fixture");
         var store = new Store();
@@ -36,7 +38,7 @@ public sealed class P0LaunchTests : IDisposable
         ProcessStartInfo? captured = null;
         var service = new AppLauncherService([app], store, startProcess: info => { captured = info; return 42; }, inventory: new EmptyInstallationInventory());
         string[] tokens = ["a b", "", "quote\"value", @"C:\folder with spaces\", "Ünicode"];
-        Assert.True(LauncherCliHandler.TryHandleCli(["--app", "browser", .. tokens], out int code, service));
+        Assert.True(LauncherCliHandler.TryHandleCli(["--app", name, .. tokens], out int code, service));
         Assert.Equal(0, code);
         Assert.NotNull(captured);
         Assert.Equal("dotnet", captured.FileName);

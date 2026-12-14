@@ -175,22 +175,10 @@ public sealed record BroilerAppInfo(
                 "Broiler.Mail/src/Broiler.Mail.Linux/bin/Release-Linux/net10.0/linux-x64/Broiler.Mail.Linux",
             ])
         {
-            // Standalone Broiler.Mail.Linux GUI host is deferred to Preview 1; All-In-One enables it in CreateOfficeSuite().
+            // The standalone Linux Mail GUI is deferred to Preview 1.
             SupportsLinux = false,
         };
 
-    /// <summary>
-    /// Gets the all-in-one Broiler Platform Suite applications bundled into a single executable.
-    /// Browser is excluded by default until Browser NativeAOT support stabilizes.
-    /// </summary>
-    public static IReadOnlyList<BroilerAppInfo> CreateOfficeSuite(bool includeBrowser = false)
-    {
-        var defaultSuite = CreateDefaultSuite();
-        var mailAllInOne = defaultSuite[1] with { SupportsLinux = true };
-        return includeBrowser
-            ? [defaultSuite[0], mailAllInOne, defaultSuite[2], defaultSuite[3], defaultSuite[4]]
-            : [mailAllInOne, defaultSuite[2], defaultSuite[3], defaultSuite[4]];
-    }
 }
 
 public sealed record AppPlatformInfo(string BinaryName, string DllName, IReadOnlyList<string> ProbePaths);

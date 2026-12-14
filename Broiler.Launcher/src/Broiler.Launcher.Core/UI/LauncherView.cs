@@ -165,9 +165,7 @@ public sealed partial class LauncherView : UiElement
         AddChild(_menu);
 
         _titleLabel = StandardLabel.Title("Broiler Platform Suite");
-        _subtitleLabel = StandardLabel.Muted(OfficeBuild.IsAllInOne
-            ? "All-in-one native Broiler Platform Suite"
-            : "Unified launcher for Broiler Platform applications");
+        _subtitleLabel = StandardLabel.Muted("Unified launcher for Broiler Platform applications");
         if (OfficeBuild.IsDemo)
         {
             _titleLabel.Text = "Broiler Platform Suite (Preview)";
@@ -428,18 +426,12 @@ public sealed partial class LauncherView : UiElement
         try
         {
             var states = new List<(int Index, InstallScope Scope, InstallAvailability Availability)>();
-            var builtInIndices = new HashSet<int>();
             var unsupportedIndices = new HashSet<int>();
             for (int i = 0; i < _launcherService.Apps.Count; i++)
             {
                 if (_launcherService.Apps[i].GetPlatform(_launcherService.IsWindows) is null)
                 {
                     unsupportedIndices.Add(i);
-                    continue;
-                }
-                if (_launcherService.ResolveApp(_launcherService.Apps[i]).IsBuiltIn)
-                {
-                    builtInIndices.Add(i);
                     continue;
                 }
                 string productId = _launcherService.Apps[i].Id.ToString().ToLowerInvariant();
@@ -459,16 +451,6 @@ public sealed partial class LauncherView : UiElement
                 _bossMenu.Children[5].Text = bossUser.Installation.State == InstallationState.Installed ? "BOSS " + bossUser.Reason : "Install BOSS for user";
                 _bossMenu.Children[6].Text = bossMachine.Installation.State == InstallationState.Installed ? "BOSS " + bossMachine.Reason : "Install BOSS for all";
                 _menu.Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
-                foreach (int builtInIndex in builtInIndices)
-                {
-                    var split = _cardLaunchButtons[builtInIndex];
-                    _cardActionItems[builtInIndex][0].IsEnabled = false;
-                    _cardActionItems[builtInIndex][0].Text = "Built-in";
-                    _cardActionItems[builtInIndex][1].IsEnabled = false;
-                    _cardActionItems[builtInIndex][1].Text = "Built-in";
-                    split.Trigger.ToolTipText = "Included in Broiler Platform Suite";
-                    split.Menu.Invalidate(UiInvalidationKind.Render | UiInvalidationKind.Semantic);
-                }
                 foreach (int unsupportedIndex in unsupportedIndices)
                 {
                     var split = _cardLaunchButtons[unsupportedIndex];

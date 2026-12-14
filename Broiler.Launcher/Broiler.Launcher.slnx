@@ -4,10 +4,8 @@
     <BuildType Name="Release" />
     <BuildType Name="Debug-Windows" />
     <BuildType Name="Release-Windows" />
-    <BuildType Name="Office-Windows" />
     <BuildType Name="Debug-Linux" />
     <BuildType Name="Release-Linux" />
-    <BuildType Name="Office-Linux" />
   </Configurations>
   <Folder Name="/src/">
     <Project Path="src/Broiler.Launcher.Browser/Broiler.Launcher.Browser.csproj" />
@@ -15,12 +13,10 @@
     <Project Path="src/Broiler.Launcher.Windows/Broiler.Launcher.Windows.csproj">
       <Build Solution="Debug-Linux|*" Project="false" />
       <Build Solution="Release-Linux|*" Project="false" />
-      <Build Solution="Office-Linux|*" Project="false" />
     </Project>
     <Project Path="src/Broiler.Launcher.Linux/Broiler.Launcher.Linux.csproj">
       <Build Solution="Debug-Windows|*" Project="false" />
       <Build Solution="Release-Windows|*" Project="false" />
-      <Build Solution="Office-Windows|*" Project="false" />
     </Project>
   </Folder>
   <Folder Name="/tests/">

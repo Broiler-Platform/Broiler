@@ -25,8 +25,8 @@ public static class OfficeInstallCli
                 ["demo"] = OfficeBuild.IsDemo,
                 ["bootstrapDemo"] = OfficeBuild.IsBootstrapDemo,
                 ["onlineSuite"] = OfficeBuild.IsOnlineSuite,
-                ["allInOne"] = OfficeBuild.IsAllInOne,
-                ["includesBrowser"] = OfficeBuild.IncludesBrowser,
+                ["allInOne"] = false,
+                ["includesBrowser"] = false,
                 ["nativeAot"] = !System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported,
                 ["version"] = typeof(OfficeBuild).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
                     .Cast<System.Reflection.AssemblyInformationalVersionAttribute>().Single().InformationalVersion,

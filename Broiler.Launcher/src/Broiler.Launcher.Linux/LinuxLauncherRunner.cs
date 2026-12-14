@@ -68,77 +68,42 @@ internal static class LinuxLauncherRunner
         DateTimeOffset start = DateTimeOffset.UtcNow;
         using PeriodicTimer timer = new(options.OpenWindow ? InteractivePollInterval : OffscreenPollInterval);
 
-#if BROILER_OFFICE_ALL_IN_ONE
-        Broiler.Launcher.Linux.Office.OfficeLinuxHostRunner.BeginHostLoop(options.OpenWindow);
-#endif
-        bool launcherClosed = false;
-        try
+        do
         {
-            do
+            cancellationToken.ThrowIfCancellationRequested();
+            bool processedWindowEvents = false;
+
+            clipboard?.ProcessPendingEvents();
+            if (x11Window is not null)
             {
-                cancellationToken.ThrowIfCancellationRequested();
-                if (!launcherClosed)
-                {
-                    bool processedWindowEvents = false;
-
-                    clipboard?.ProcessPendingEvents();
-                    if (x11Window is not null)
-                    {
-                        processedWindowEvents = x11Window.ProcessPendingEvents();
-                        await input.SetActiveAsync(x11Window.IsFocused, cancellationToken).ConfigureAwait(false);
-                    }
-
-                    input.SetViewport(host.ViewportSize);
-                    if (x11Window is not null && x11Window.TryGetPointerPosition(out int pointerX, out int pointerY, out _))
-                    {
-                        double scale = host.Scale <= 0 ? 1.0 : host.Scale;
-                        input.SetExternalPointer(pointerX / scale, pointerY / scale);
-                    }
-
-                    int drained = input.Drain(e => session.DispatchInput(e));
-
-                    if (host.IsInvalidated || processedWindowEvents || renderedFrames == 0 || drained > 0)
-                    {
-                        Stopwatch stopwatch = Stopwatch.StartNew();
-                        session.RenderFrame();
-                        stopwatch.Stop();
-                        renderTicks += stopwatch.ElapsedTicks;
-                        renderedFrames++;
-                    }
-
-                    if (closeRequested ||
-                        (x11Window is not null && x11Window.IsCloseRequested) ||
-                        !options.OpenWindow ||
-                        (!options.RunUntilClose && (DateTimeOffset.UtcNow - start).TotalMilliseconds >= options.DurationMilliseconds))
-                    {
-                        launcherClosed = true;
-                        await input.SetActiveAsync(false, cancellationToken).ConfigureAwait(false);
-                        surface.Dispose();
-                        clipboard?.Dispose();
-                    }
-                }
-
-#if BROILER_OFFICE_ALL_IN_ONE
-                await Broiler.Launcher.Linux.Office.OfficeLinuxHostRunner.StepActiveWindowsAsync(cancellationToken).ConfigureAwait(false);
-#endif
+                processedWindowEvents = x11Window.ProcessPendingEvents();
+                await input.SetActiveAsync(x11Window.IsFocused, cancellationToken).ConfigureAwait(false);
             }
-            while ((
-#if BROILER_OFFICE_ALL_IN_ONE
-                    !launcherClosed || Broiler.Launcher.Linux.Office.OfficeLinuxHostRunner.HasActiveWindows
-#else
-                    !launcherClosed
-#endif
-                   ) && await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false));
-        }
-        finally
-        {
-#if BROILER_OFFICE_ALL_IN_ONE
-            await Broiler.Launcher.Linux.Office.OfficeLinuxHostRunner.EndHostLoopAsync().ConfigureAwait(false);
-#endif
-        }
 
-        if (!launcherClosed)
-            await input.SetActiveAsync(false, cancellationToken).ConfigureAwait(false);
+            input.SetViewport(host.ViewportSize);
+            if (x11Window is not null && x11Window.TryGetPointerPosition(out int pointerX, out int pointerY, out _))
+            {
+                double scale = host.Scale <= 0 ? 1.0 : host.Scale;
+                input.SetExternalPointer(pointerX / scale, pointerY / scale);
+            }
+
+            int drained = input.Drain(e => session.DispatchInput(e));
+            if (host.IsInvalidated || processedWindowEvents || renderedFrames == 0 || drained > 0)
+            {
+                Stopwatch stopwatch = Stopwatch.StartNew();
+                session.RenderFrame();
+                stopwatch.Stop();
+                renderTicks += stopwatch.ElapsedTicks;
+                renderedFrames++;
+            }
+
+            if (closeRequested || x11Window?.IsCloseRequested == true || !options.OpenWindow ||
+                (!options.RunUntilClose && (DateTimeOffset.UtcNow - start).TotalMilliseconds >= options.DurationMilliseconds))
+                break;
+        }
+        while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false));
+
+        await input.SetActiveAsync(false, cancellationToken).ConfigureAwait(false);
         return 0;
     }
 }

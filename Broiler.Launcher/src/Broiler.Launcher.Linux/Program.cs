@@ -13,10 +13,6 @@ internal static class Program
 {
     private static int Main(string[] args)
     {
-#if BROILER_OFFICE_ALL_IN_ONE
-        Broiler.Launcher.Linux.Office.OfficeAllInOneBootstrap.Register();
-#endif
-
         if (OfficeInstallCli.TryHandle(args, out int officeExitCode))
             return officeExitCode;
 

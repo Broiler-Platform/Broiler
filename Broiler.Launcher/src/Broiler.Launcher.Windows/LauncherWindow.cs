@@ -27,9 +27,6 @@ namespace Broiler.Launcher.Windows;
 /// Dispatches graphics, pointer, and keyboard input events from Direct2D into the Broiler.UI session.
 /// </summary>
 internal sealed class LauncherWindow : Direct2DWindow, IUiHost, IUiCursorHost
-#if BROILER_OFFICE_ALL_IN_ONE
-    , Broiler.Launcher.Windows.Office.IOfficeUiThreadTarget
-#endif
 {
     private nint _activeCursorHandle;
     private readonly UiSession _session;
@@ -43,7 +40,7 @@ internal sealed class LauncherWindow : Direct2DWindow, IUiHost, IUiCursorHost
     private readonly StandardLegacyGraphicsInputAdapter _input = new("broiler-launcher");
 #pragma warning restore CS0618
 
-    public LauncherWindow(bool ownsMessageLoop = true) : base(new BWindowOptions
+    public LauncherWindow() : base(new BWindowOptions
     {
         Title = OfficeBuild.IsDemo
             ? "Broiler Platform Suite (Preview)"
@@ -54,12 +51,9 @@ internal sealed class LauncherWindow : Direct2DWindow, IUiHost, IUiCursorHost
         MinClientHeight = 480,
         ClearColor = LauncherView.CanvasColor,
         RenderOptions = new BRenderOptions(Antialias: true, VSync: true, SubpixelText: true),
-        OwnsMessageLoop = ownsMessageLoop,
+        OwnsMessageLoop = true,
     })
     {
-        if (!ownsMessageLoop)
-            CloseRequested += (_, _) => Close();
-
         _dispatcher = new StandardQueuedUiDispatcher(() => PostToUiThread(DrainDispatcher));
         _session = new StandardUiSessionBuilder().WithDispatcher(_dispatcher).Build(this);
 
@@ -88,9 +82,6 @@ internal sealed class LauncherWindow : Direct2DWindow, IUiHost, IUiCursorHost
     BRenderList IUiHost.CreateRenderList(int capacity) => new(capacity);
     void IUiHost.Invalidate(UiInvalidation invalidation) => Invalidate();
     void IUiHost.Present(BRenderList renderList) { }
-#if BROILER_OFFICE_ALL_IN_ONE
-    bool Broiler.Launcher.Windows.Office.IOfficeUiThreadTarget.PostUiAction(Action callback) => PostToUiThread(callback);
-#endif
 
     protected override void OnCreated()
     {

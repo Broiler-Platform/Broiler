@@ -25,42 +25,18 @@ Each download includes `SHA256SUMS.txt`. Extract the entire inner archive,
 using `tar -xzf` on Linux to preserve executable permissions. The Launcher
 discovers separately installed applications. The Linux GUI requires X11 and OpenGL.
 
-Each job packs the pinned `Broiler.Documents.Model` into `artifacts/local-feed`
-before restoring and testing the Launcher. It checks the CLI, build version,
-and visible desktop window from the extracted archive before uploading.
-For local development on a fresh checkout, prepare the same feed from the repository root.
+Each job checks the CLI, build version, and visible desktop window from the
+extracted archive before uploading. The Launcher builds from its own source and
+shared platform packages on NuGet.org.
 
-```powershell
-git submodule update --init -- Broiler.Documents
-pwsh -File Broiler.Launcher/eng/pack-office-document-dependencies.ps1 -ModelOnly
-```
+## Launching products
 
-## All-In-One Single NativeAOT
+The desktop Launcher discovers installed, portable, and configured executables.
+Each product runs in its own process. Open it from the dashboard or pass a
+command such as `--app writer` to the Launcher. Suite install, repair, rollback,
+and update actions manage the separately published product packages.
 
-The `Office-Windows` and `Office-Linux` configurations build the all-in-one self-contained NativeAOT executable (`Broiler.Office.exe` on Windows, `Broiler.Office` on Linux) bundling **Mail**, **Writer**, **Cells**, and **Plate** via their `*.Core` / shared UI projects.
-
-Before restoring an Office build in a fresh checkout, run the following command from the repository root.
-It packs the required `Broiler.Documents` and `Broiler.Documents.Codecs` libraries into `artifacts/local-feed`.
-
-```powershell
-pwsh -File Broiler.Launcher/eng/pack-office-document-dependencies.ps1
-```
-
-```shell
-# Publish single NativeAOT executable for Windows (win-x64)
-dotnet publish Broiler.Launcher/src/Broiler.Launcher.Windows/Broiler.Launcher.Windows.csproj -c Office-Windows -o artifacts/broiler-office-win-x64
-# Or using the Visual Studio Publish profile:
-dotnet publish Broiler.Launcher/src/Broiler.Launcher.Windows/Broiler.Launcher.Windows.csproj -p:PublishProfile=Office-Windows-NativeAOT
-
-# Publish single NativeAOT executable for Linux (linux-x64, run on Linux with clang + zlib1g-dev)
-dotnet publish Broiler.Launcher/src/Broiler.Launcher.Linux/Broiler.Launcher.Linux.csproj -c Office-Linux -o artifacts/broiler-office-linux-x64
-```
-
-Browser is excluded by default (`BroilerIncludeBrowser=false`) until Browser NativeAOT stabilizes; pass `-p:BroilerIncludeBrowser=true` to opt in.
-
-When launched with no arguments, `Broiler.Office` opens the Broiler Office dashboard. Individual applications can also be started directly from the single binary via `--app mail`, `--app writer`, `--app cell`, or `--app plate`.
-
-Built entirely on Broiler platform components (`Broiler.UI`, `Broiler.Hosting`, `Broiler.Graphics`, and `Broiler.Input`) with a multi-target architecture supporting **Windows** and **Linux**.
+## Web launcher
 
 The separate [WebAssembly launcher](docs/web-launcher.md) opens Writer, Cell, and Plate
 at their browser origins and keeps Browser disabled. It uses browser-only

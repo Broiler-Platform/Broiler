@@ -61,13 +61,6 @@ public static class LauncherCliHandler
                 }
 
                 string[] appArgs = args[(i + 2)..];
-                if (BuiltInAppRegistry.TryGetRunner(targetApp.Id, out var builtInRunner) &&
-                    launcherService.ResolveApp(targetApp).IsBuiltIn)
-                {
-                    exitCode = builtInRunner(appArgs);
-                    return true;
-                }
-
                 LaunchResult result = launcherService.LaunchAppWithArguments(targetApp, appArgs);
                 if (result.Succeeded)
                 {
