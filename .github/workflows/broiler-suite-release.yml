@@ -71,6 +71,9 @@ jobs:
           python scripts/office_desktop_demo.py resolve --directory $env:SUITE_STAGE --version $env:SUITE_VERSION --overrides $env:PRODUCT_TAGS --rid $env:PLATFORM --mode suite --verification-only
           if ($LASTEXITCODE -ne 0) { throw 'Bluebird product resolution failed.' }
 
+      - name: Check out pinned Suite products for contract and licensing checks
+        run: git submodule update --init -- Broiler.Browser Broiler.Mail Broiler.Writer Broiler.Cells Broiler.Plate
+
       - name: Run Launcher & Packaging regression tests
         shell: pwsh
         run: |
