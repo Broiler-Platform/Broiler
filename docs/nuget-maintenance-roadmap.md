@@ -2,7 +2,7 @@
 
 **Status:** Proposed
 
-Run one ecosystem-wide GitHub Actions coordinator from the aggregate Broiler repository. It discovers the NuGet packages Broiler offers, proposes eligible dependency updates in the repositories that own them, and verifies the full set of affected packages and consumers. Each designated producer publishes its approved packages to NuGet.org. The coordinator verifies that the exact published versions restore before it advances dependent releases.
+Maintainers update NuGet dependency pins in the repositories that own them. The aggregate Broiler workflows inventory packages and validate selected producer commits, affected packages, and consumers. Each designated producer publishes its approved packages to NuGet.org. Release verification checks that the exact published versions restore before advancing dependent releases.
 
 Interpret **patch-level** as staying on the current major and minor version. Interpret **all unit tests** as every maintained Broiler unit-test suite affected by the update, including downstream suites. An explicitly opted-in preview policy is needed for Broiler families that release `X.Y.Z-preview.N`.
 
@@ -16,7 +16,7 @@ Interpret **patch-level** as staying on the current major and minor version. Int
 
 ```mermaid
 flowchart LR
-    A[Discover packages and check dependencies] --> B[Open patch update PRs]
+    A[Discover packages and check dependencies] --> B[Maintainers open patch update PRs]
     B --> C[Run affected suites and pack candidate versions]
     C --> D[Verify package-only consumer matrix]
     D --> E[Approve release manifest]
@@ -76,18 +76,18 @@ For the DOM → CSS pilot, stage the DOM candidate and restore CSS against it us
 4. **Verify the wave.** Poll for the exact public versions with bounded retries, then run clean NuGet.org-only restores and consumer probes. Persist each package's upload, public availability, and verification status with its manifest so a later run can resume. Advance a dependent wave only after every required prerequisite passes. Treat a failed prerequisite or indexing timeout as blocked and include the package ID, version, and recovery state in the run summary.
 5. **Resume or repair.** Resume with the same approved manifest and retained artifacts. Verify the provenance and payload of an already-present ID/version before treating it as complete. NuGet.org adds a repository signature, so compare verified package contents and expected metadata for the public copy. A conflicting identity blocks the release. If a published package fails verification, stop its dependent releases and approve a corrected higher version. [NuGet signed packages](https://learn.microsoft.com/en-us/nuget/reference/signed-packages-reference).
 
-The global workflow should support scheduled read-only scans and manual plan or resume runs. Producer CI should remain the entry point for its build and test logic. For cross-repo PRs and producer dispatches, use a scoped GitHub App installation token restricted to registered repositories. Pass fixed inputs such as release ID and expected commit, dispatch a protected ref, verify the resolved SHA, and correlate the resulting run and artifacts with that release. Keep the PR-writing and dispatch permissions in dedicated jobs, outside candidate build and test execution. [GitHub reusable workflows](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows), [workflow dispatch API](https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event), [GitHub token scope](https://docs.github.com/en/actions/concepts/security/github_token).
+Use manual plan or resume runs and keep producer CI as the entry point for builds and tests. When recording producer evidence, use fixed inputs such as the release ID and expected commit. Verify the resolved SHA and correlate the run and its artifacts with the release.
 
 ## Implementation roadmap
 
 | Phase | Deliverable | Exit gate |
 | --- | --- | --- |
 | **1. Reconcile inventory** | Extend `scripts/nuget_publish_order.py` for root-owned projects, live owner declarations, case-insensitive IDs, per-profile references, and strict diagnostics. Add a read-only manual inventory workflow. Reconcile the root publisher with component publishers. | Every discovered ID has a recorded classification and every offered ID has one designated publisher, release cohort, and test entry point. Unknown owners, failed evaluations, and release-order cycles produce actionable failures. |
-| **2. Find and propose patches** | Add baseline restores and version checks. Report current pins, eligible patches, grouped edits, transitive changes, and reasons for skips. Use read-only reports first, then enable draft PRs for pilot repos. | No-change runs are idempotent. Policy checks cover stable patches, minor and major rejection, opted-in previews, unlisted versions, guarded pins, transitive drift, and feed failures. Repeated scans reuse the same open PR for a given group. |
+| **2. Audit dependency pins** | Run baseline restores and version checks on demand. Report current pins, eligible patches, grouped edits, transitive changes, and reasons for skips. Maintainers review the report and open PRs for changes they choose to make. | Policy checks cover stable patches, minor and major rejection, opted-in previews, unlisted versions, guarded pins, transitive drift, and feed failures. |
 | **3. Prove the matrix with a dry run** | Use `Broiler.DateTime` as an independent packaging pilot and `Broiler.DOM` → `Broiler.CSS` as a cross-repo pilot. Reuse owner test and pack commands. Add a candidate feed, package-only probes, and a downloadable matrix. | Both pilots generate and validate candidate packages on their required profiles. Wrong dependency ranges, missing upstream packages, and unexpected source fallback fail validation. A deliberately failing suite blocks its release. |
 | **4. Publish one approved pilot** | Connect the producer's protected publisher to the validated artifacts. Add per-package release state and a post-push public-feed check. Exercise interruption and duplicate handling first in a dry run. | A released pilot restores by exact version from NuGet.org. A rerun verifies already-published identities and advances only unfinished packages. A failed prerequisite keeps its consumers blocked. |
 | **5. Expand by release cohort** | Admit remaining producers in graph order. Cover split publishers, lockstep preview cohorts, meta-packages, and platform lanes such as Windows, Linux, Android, and WebAssembly where declared. Route legacy triggers through the designated release authority or retire overlapping publication paths after parity is established. | Each offered ID and supported profile is covered by the inventory and matrix. Each admitted cohort can pass audit, PR validation, dry-run pack, and its approved public promotion path. |
-| **6. Operate routinely** | Start with a weekly read-only scan. Enable automatic PR creation after the pilot stabilizes. Retain release manifests, dependency diffs, test evidence, and links to producer runs. Schedule a periodic full-ecosystem run and track blocked updates by owner and reason. | A maintainer can trace a changed dependency from its PR through affected test results to the verified public package. Unchanged cohorts yield a no-op and interrupted releases can be resumed with their original manifest. |
+| **6. Operate routinely** | Review dependencies on demand and retain release manifests, dependency diffs, test evidence, and links to producer runs. Track blocked updates by owner and reason. | A maintainer can trace a changed dependency from its PR through affected test results to the verified public package. Unchanged cohorts yield a no-op and interrupted releases can be resumed with their original manifest. |
 
 ### Phase 1 inventory and publisher reconciliation
 
@@ -99,13 +99,11 @@ The root workflow overlaps component publishers on **116 package IDs**. The regi
 
 Run `python scripts/nuget_publish_order.py --check-feed` from an initialized aggregate checkout to audit the pinned commits. Use `--component-heads` when auditing independently selected component commits. The script writes the per-profile MSBuild data, publication graph, classifications, source revisions, and diagnostics to `artifacts/nuget-publish-order/`. GitHub Actions attaches the three report files and displays the summary even when diagnostics fail the run.
 
-### Phase 2 patch audit and pilot PRs
+### Phase 2 manual patch audit
 
-Run the [Broiler NuGet patch audit workflow](../.github/workflows/nuget-patches.yml) with its default inputs for an ecosystem report. Choose a pilot repository to narrow the report and validate its proposals. The pilot repositories are DateTime, DOM, and CSS. The [patch policy](../eng/nuget-patch-policy.json) opts `Broiler.Dom` into same-base preview updates.
+Use the local patch audit for a report or validate proposals for DateTime, DOM, and CSS. The [patch policy](../eng/nuget-patch-policy.json) opts `Broiler.Dom` into same-base preview updates.
 
 The JSON report records each active pin, the projects and profiles using it, eligible listed patches, available minor and major lines, known advisories, and reasons for guarded or failed updates. The pilot validation groups all declarations for one package ID in its owning repository. It edits matching literal versions in place, including conditional entries and project overrides. Shared version properties, historical evidence pins, unresolved declarations, and custom ranges require review. Each attempt restores the affected projects and downstream project consumers in an isolated copy of the recorded commit. The report includes the resolved package changes from `project.assets.json` and any new audit advisories. Eligible conflicts can fall back to a lower patch. [NuGet registration metadata](https://learn.microsoft.com/en-us/nuget/api/registration-base-url-resource), [NuGet restore](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-restore).
-
-To enable the draft job, install a GitHub App on the pilot repositories with repository **Contents** and **Pull requests** write access. Configure `NUGET_PATCH_APP_CLIENT_ID` and `NUGET_PATCH_APP_PRIVATE_KEY` for the `nuget-patch-prs` environment. Dispatch from the aggregate default branch with a named pilot and `draft_prs` enabled. Each validated dependency group uses a stable branch, and an unchanged proposal reuses its existing draft without pushing another commit. A moved default branch or an independently edited proposal branch requires a fresh report or maintainer review. [GitHub App permissions](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/choosing-permissions-for-a-github-app), [installation token action](https://github.com/actions/create-github-app-token).
 
 For a local report, refresh the Phase 1 inventory and run:
 
@@ -116,7 +114,7 @@ python -m unittest discover -s scripts/tests -p test_nuget_patches.py
 
 The audit writes `patch-plan.json`, `patch-summary.md`, and any validated patch files to `artifacts/nuget-patches/`. The restore check covers the Windows audit profile. Phase 3 adds the full producer and cross-repository test matrix.
 
-The local live-feed run checked 542 dependency groups and found 31 with eligible candidates. DateTime's `Microsoft.NET.Test.Sdk` update from `18.11.0` to `18.11.1` passed both restores. Its `xunit.v3` update was blocked because it also moves `xunit.analyzers` from `2.2.0` to `2.3.0`. The draft job applied the validated patch to a temporary Git repository and reused the same branch and draft on a second run with a mocked GitHub API.
+The local live-feed run checked 542 dependency groups and found 31 with eligible candidates. DateTime's `Microsoft.NET.Test.Sdk` update from `18.11.0` to `18.11.1` passed both restores. Its `xunit.v3` update was blocked because it also moves `xunit.analyzers` from `2.2.0` to `2.3.0`.
 
 ### Phase 3 pilot package matrix
 
@@ -124,15 +122,15 @@ The [Broiler NuGet pilot matrix workflow](../.github/workflows/nuget-pilot-matri
 
 The [matrix runner](../scripts/nuget_pilot_matrix.py) compares evaluated MSBuild dependencies with the packed `.nuspec` groups for each package and target framework. Five independent consumers reference exact root packages and let NuGet resolve their packed dependency ranges. They check resolved versions, sources, archive hashes, and compile and runtime assemblies, then run a public API smoke test. Four negative controls verify that the gate rejects a wrong dependency range, a missing staged DOM package, an identical archive from an unexpected source, and a failing producer suite. The failing suite must stop before packing.
 
-The workflow attaches each lane's matrix and logs, and attaches the candidate packages when that lane passes. The final `nuget-pilot-matrix` artifact requires both lanes to pass with matching source commits, candidate versions, and dependency contracts. For the validated Phase 2 DateTime test SDK patch, supply its audit run ID in `patch_run_id`. Its recorded commit must match the selected DateTime commit.
+The workflow attaches each lane's matrix and logs, and attaches the candidate packages when that lane passes. The final `nuget-pilot-matrix` artifact requires both lanes to pass with matching source commits, candidate versions, and dependency contracts. For a DateTime dependency change, commit the edited pin and supply the commit in `datetime_commit`.
 
 Run the same dry run locally from an initialized aggregate checkout:
 
 ```powershell
-python scripts/nuget_pilot_matrix.py --patch-plan artifacts/nuget-patches/patch-plan.json
+python scripts/nuget_pilot_matrix.py
 ```
 
-Omit `--patch-plan` to build DateTime from its selected commit. Each run writes `matrix.json`, `summary.md`, logs, and staged packages under `artifacts/nuget-pilots/`.
+Each run writes `matrix.json`, `summary.md`, logs, and staged packages under `artifacts/nuget-pilots/`.
 
 The local Windows run passed with the Phase 2 DateTime patch applied. DateTime passed 127 unit tests, DOM passed 1,029, and CSS passed 1,395. All five staged packages passed their consumer probes, and all four negative controls were rejected. The Linux lane awaits its first hosted run.
 
@@ -161,11 +159,3 @@ The [cohort verifier](../scripts/nuget_cohorts.py) checks exact source commits, 
 Admission requires the verified DateTime pilot, admitted prerequisite cohorts, the dependency audit and PR evidence, a passing archive set, and a protected public receipt for the same package identities, versions, and hashes. The compatibility [root publisher](../.github/workflows/nuget-packages.yml) reads a trusted successful admission run when `NUGET_COHORT_ADMISSION_RUN_ID` is configured. It routes only those overlapping IDs whose owners passed these gates. Keep the run's artifact available while it is referenced. The compatibility path retains its existing human-review gate for packages it still owns.
 
 The current inventory covers 226 offered package IDs in 23 cohorts and seven waves. Local archive and clean-restore checks passed for 32 staged packages across DateTime, DOM, CSS, and Input. Read-only inspection confirmed the Android asset group in the published Hosting archive and browser registration assets in the published Graphics and Hosting WebAssembly archives. The local Graphics Windows suite failed its Direct2D checkerboard test at 150% scaling. Public admission and legacy cutover remain blocked on the DateTime release, hosted owner evidence, and the applicable cohort checks.
-
-### Phase 6 weekly dependency monitoring
-
-The [NuGet patch audit](../.github/workflows/nuget-patches.yml) runs on Mondays at 08:17 Europe/Berlin once the workflow is on the default branch. It scans all inventoried repositories and checks eligible pilot patches with isolated restores. A manual dispatch can still select one pilot. Draft PR creation requires an explicit manual dispatch. [GitHub Actions schedules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
-
-The `nuget-patch-plan` artifact includes the dependency plan, candidate patches, and a blocker report grouped by owning repository. The Markdown summary lists policy holds and failed checks by owner. The JSON records the exact source commits, package pins, reasons, restore attempts, and audit run URL. The workflow requests 90 days of artifact retention. [GitHub artifact retention](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts).
-
-The periodic full-ecosystem release check, automatic draft PRs, and the end-to-end record from PR to verified public package remain Phase 6 work. The weekly audit provides owner and dependency evidence while hosted cohort admission is pending.

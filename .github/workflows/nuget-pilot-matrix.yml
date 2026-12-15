@@ -3,10 +3,6 @@ name: Broiler NuGet pilot matrix
 on:
   workflow_dispatch:
     inputs:
-      patch_run_id:
-        description: Optional Phase 2 run ID with a validated DateTime Test SDK patch
-        type: string
-        default: ''
       datetime_release_ordinal:
         description: Optional DateTime preview ordinal to stage for protected publication
         type: string
@@ -54,9 +50,6 @@ jobs:
     needs: select
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
-    permissions:
-      actions: read
-      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -87,24 +80,13 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
-      - uses: actions/download-artifact@v7
-        if: inputs.patch_run_id != ''
-        with:
-          name: nuget-patch-plan
-          run-id: ${{ inputs.patch_run_id }}
-          github-token: ${{ github.token }}
-          path: artifacts/pilot-patch-input
       - name: Build, stage, and validate pilot packages
         id: matrix
         shell: pwsh
         env:
-          PATCH_RUN: ${{ inputs.patch_run_id }}
           DATETIME_RELEASE_ORDINAL: ${{ inputs.datetime_release_ordinal }}
         run: |
           $arguments = @('--output', 'artifacts/nuget-pilots/current', '--candidate-number', $env:GITHUB_RUN_ID)
-          if ($env:PATCH_RUN) {
-            $arguments += @('--patch-plan', 'artifacts/pilot-patch-input/patch-plan.json')
-          }
           if ($env:DATETIME_RELEASE_ORDINAL) {
             $arguments += @('--datetime-release-ordinal', $env:DATETIME_RELEASE_ORDINAL)
           }
