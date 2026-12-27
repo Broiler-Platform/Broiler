@@ -160,8 +160,8 @@ public class RasterTileParallelismTests
     /// any tile exists — the compat backend the tiles would share has not agreed to two threads.
     /// </summary>
     /// <remarks>
-    /// A CSS rotation produces a <c>TransformItem</c>, which the eligibility test answers
-    /// <c>false</c> for, and the refusal has to be counted as a <em>content</em> refusal rather than
+    /// The canvas places any transform it can invert. One that flattens its content onto a slanted
+    /// line has no inverse, so the eligibility test answers <c>false</c> for it, and the refusal has to be counted as a <em>content</em> refusal rather than
     /// a surface one: the surface here is perfectly tileable and the test would pass vacuously if it
     /// were not distinguished.
     /// </remarks>
@@ -169,7 +169,7 @@ public class RasterTileParallelismTests
     public void A_List_The_Raster_Canvas_Cannot_Draw_Alone_Is_Not_Tiled()
     {
         var counts = RenderCounting(
-            Boxes(count: 40, style: (i, hue) => $"background:hsl({hue},60%,50%);transform:rotate({i % 40}deg)"),
+            Boxes(count: 40, style: (i, hue) => $"background:hsl({hue},60%,50%);transform:rotate({10 + i}deg) scaleX(0)"),
             tiles: 4);
 
         Assert.Equal(0, counts.TiledReplays);

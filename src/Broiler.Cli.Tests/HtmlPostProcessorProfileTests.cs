@@ -58,11 +58,12 @@ public sealed class HtmlPostProcessorProfileTests
             ? HtmlPostProcessor.ProcessForBrowsing(html)
             : HtmlPostProcessor.Process(html);
 
-        // Shared replaced-element preparation applies in both profiles. (The :root->html rewrite is
+        // Shared preparation applies in both profiles; a video is left for the renderer, which lays it
+        // out as the replaced element it is. (The :root->html rewrite is
         // NOT shared: it is test-harness only now that production relies on native :root support — see
         // HtmlPostProcessorNativeSupportTests.)
         Assert.DoesNotContain("<script", result, StringComparison.OrdinalIgnoreCase);   // scripts already ran
-        Assert.DoesNotContain("<video", result, StringComparison.OrdinalIgnoreCase);    // boxed as a placeholder
+        Assert.Contains("<video", result, StringComparison.OrdinalIgnoreCase);
     }
 
     [Theory]

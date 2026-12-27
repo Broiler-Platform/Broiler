@@ -109,12 +109,12 @@ public sealed class CssExtractionPhaseZeroTests
             .Select(static line => line.Trim())
             .ToArray();
 
-        // RF-LAYOUT-1 trimmed the friend surface to seven direct box-tree consumers; the five
+        // RF-LAYOUT-1 trimmed the friend surface to seven direct box-tree consumers; the four
         // added since each carry their reason in the csproj beside them (a nested browsing
         // context's canvas opacity, the two benchmark/runner knobs, and the two assemblies that
         // set NativeAnchorPlacement around a geometry pass). Keep this count in sync with the
         // csproj — a grant added without one is what this is here to catch.
-        Assert.Equal(12, grants.Length);
+        Assert.Equal(11, grants.Length);
         Assert.DoesNotContain(grants, static line => line.Contains("Broiler.HTML.Core", StringComparison.Ordinal));
         Assert.DoesNotContain(grants, static line => line.Contains("Broiler.HTML.Image.Compat", StringComparison.Ordinal));
         Assert.DoesNotContain(grants, static line => line.Contains("Broiler.HTML.Image.Tests", StringComparison.Ordinal));

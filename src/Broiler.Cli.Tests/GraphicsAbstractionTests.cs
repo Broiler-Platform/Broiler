@@ -529,8 +529,10 @@ public class GraphicsAbstractionTests
         Assert.Equal(new SizeF(7, 11), measureSize);
         Assert.Equal(3, charFit);
         Assert.Equal(9, charFitWidth);
+        // Gradient text is the canvas's own work: it fills a layer inside the letters, and there is
+        // no raster canvas here to do it on.
         Assert.Equal(
-            ["MeasureString", "MeasureStringMaxWidth", "DrawString", "DrawGradientString"],
+            ["MeasureString", "MeasureStringMaxWidth", "DrawString"],
             textShaper.Calls);
     }
 
@@ -577,11 +579,8 @@ public class GraphicsAbstractionTests
         Assert.Equal(
             [
                 "RegisterFontFile",
-                "HasDeferredLoadedTypefacePath",
-                "HasMaterializedLoadedTypeface",
-                "HasMaterializedLoadedTypeface",
                 "ResolveTypeface",
-                "HasMaterializedLoadedTypeface",
+                "GetRegisteredFace",
             ],
             resolver.Calls);
     }

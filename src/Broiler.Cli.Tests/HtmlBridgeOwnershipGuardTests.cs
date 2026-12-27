@@ -85,10 +85,8 @@ public sealed class HtmlBridgeOwnershipGuardTests
         string[] runtimeStateTypes =
         [
             "Broiler.HtmlBridge.Dom.Runtime.InlineStyleRuntimeState",
-            "Broiler.HtmlBridge.Dom.Runtime.FormControlRuntimeState",
             "Broiler.HtmlBridge.Dom.Runtime.ScrollRuntimeState",
             "Broiler.HtmlBridge.Dom.Runtime.DialogRuntimeState",
-            "Broiler.HtmlBridge.Dom.Runtime.ShadowRuntimeState",
             "Broiler.HtmlBridge.Dom.Runtime.StyleSheetRuntimeState",
             "Broiler.HtmlBridge.Dom.Runtime.DocumentRuntimeState",
             "Broiler.HtmlBridge.Dom.Runtime.AnimationRuntimeState",

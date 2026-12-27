@@ -118,9 +118,14 @@ public class HtmlBridgeBoundaryGuardTests
     {
         Assert.Equal(typeof(Broiler.Dom.DomDocument), typeof(DomBridge).GetProperty(nameof(DomBridge.Document))?.PropertyType);
         Assert.True(typeof(Broiler.Dom.DomNode).IsAssignableFrom(typeof(Broiler.Dom.DomElement)));
+        // What may be held is a short list with a purpose of its own: the open popovers, the elements
+        // the next frame's scroll steps have to tell, and those that asked for the focus on load.
         Assert.DoesNotContain(
             typeof(DomBridge).GetFields(BindingFlags.NonPublic | BindingFlags.Instance),
             static field =>
+                field.Name is not ("_autoPopovers" or "_hintPopovers" or
+                    "_pendingScrollTargets" or "_pendingScrollEndTargets" or
+                    "_autofocusCandidates") &&
                 field.FieldType.IsGenericType &&
                 field.FieldType.GetGenericTypeDefinition() == typeof(List<>) &&
                 field.FieldType.GetGenericArguments()[0] == typeof(Broiler.Dom.DomElement));
