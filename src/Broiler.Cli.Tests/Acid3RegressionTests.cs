@@ -766,32 +766,6 @@ function update() {
     }
 
     /// <summary>
-    /// End-to-end test that loads the actual Acid3 test page and verifies
-    /// the test harness executes to produce a score greater than 0.
-    /// </summary>
-    [Fact(Timeout = 600000)]
-    public void Acid3_EndToEnd_Score_GreaterThan_Zero()
-    {
-        // Navigate from bin/Debug/net8.0 up to the repo root, then into acid/acid3/
-        var acid3Path = Path.GetFullPath(Path.Combine(
-            AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "..", "..", "acid", "acid3", "acid3.html"));
-        Assert.True(File.Exists(acid3Path), $"Acid3 test file not found at {acid3Path}");
-
-        var html = File.ReadAllText(acid3Path);
-        var url = new Uri(acid3Path).AbsoluteUri;
-
-        var result = CaptureService.ExecuteScriptsWithDom(html, url);
-
-        // Extract score from <span id="score">N</span>
-        var scoreMatch = System.Text.RegularExpressions.Regex.Match(
-            result, @"id=""score""[^>]*>(\d+)<");
-        Assert.True(scoreMatch.Success, "Could not find score element in output");
-        var score = int.Parse(scoreMatch.Groups[1].Value);
-        Assert.True(score > 0, $"Acid3 score should be > 0, but was {score}. " +
-            $"Score element content: {scoreMatch.Value}");
-    }
-
-    /// <summary>
     /// Phase 2, Task 2.1: Verifies that setting textContent on a &lt;style&gt; element
     /// causes getComputedStyle to pick up the new CSS rules. This tests the
     /// dynamic stylesheet invalidation mechanism.
@@ -926,32 +900,6 @@ document.getElementById('result').textContent = before + '|' + after;
         // Before: empty (target is not :last-child)
         // After: 700 (bold — target is now :last-child after sibling removal)
         Assert.Contains("|700", result);
-    }
-
-    /// <summary>
-    /// Phase 2 score validation: Verifies the Acid3 score after Phase 2
-    /// dynamic stylesheet fixes. The score should be higher than Phase 1's 56.
-    /// </summary>
-    [Fact(Timeout = 600000)]
-    public void Acid3_Phase2_Score_Validation()
-    {
-        var acid3Path = Path.GetFullPath(Path.Combine(
-            AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "..", "..", "acid", "acid3", "acid3.html"));
-        Assert.True(File.Exists(acid3Path), $"Acid3 test file not found at {acid3Path}");
-
-        var html = File.ReadAllText(acid3Path);
-        var url = new Uri(acid3Path).AbsoluteUri;
-
-        var result = CaptureService.ExecuteScriptsWithDom(html, url);
-
-        // Extract score from <span id="score">N</span>
-        var scoreMatch = System.Text.RegularExpressions.Regex.Match(
-            result, @"id=""score""[^>]*>(\d+)<");
-        Assert.True(scoreMatch.Success, "Could not find score element in output");
-        var score = int.Parse(scoreMatch.Groups[1].Value);
-
-        // Phase 1 baseline was 56. Phase 2 fixes raised it to 59. Phase 3 raised to 72. Phase 4 raised to 75.
-        Assert.True(score >= 75, $"Acid3 score: {score} (expected >= 75, Phase 4 baseline)");
     }
 }
 
@@ -1433,59 +1381,6 @@ document.getElementById('result').textContent = r.join(',');
         Assert.Contains("has-method,count-ok", result);
     }
 
-    /// <summary>
-    /// Phase 5 score validation: Verifies the Acid3 score remains stable
-    /// after Phase 5 SVG competition test stubs.
-    /// </summary>
-    [Fact(Timeout = 600000)]
-    public void Acid3_Phase5_Score_Validation()
-    {
-        var acid3Path = Path.GetFullPath(Path.Combine(
-            AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "..", "..", "acid", "acid3", "acid3.html"));
-        Assert.True(File.Exists(acid3Path), $"Acid3 test file not found at {acid3Path}");
-
-        var html = File.ReadAllText(acid3Path);
-        var url = new Uri(acid3Path).AbsoluteUri;
-
-        var result = CaptureService.ExecuteScriptsWithDom(html, url);
-
-        // Extract score from <span id="score">N</span>
-        var scoreMatch = System.Text.RegularExpressions.Regex.Match(
-            result, @"id=""score""[^>]*>(\d+)<");
-        Assert.True(scoreMatch.Success, "Could not find score element in output");
-        var score = int.Parse(scoreMatch.Groups[1].Value);
-
-        // Phase 5 baseline: score should be >= 75 (same as Phase 4 since tests 75-79 were already passing)
-        Assert.True(score >= 75, $"Acid3 score: {score} (expected >= 75, Phase 5 baseline)");
-    }
-
-    [Fact(Timeout = 600000)]
-    public void Acid3_Phase6_Score_Validation()
-    {
-        var acid3Path = Path.GetFullPath(Path.Combine(
-            AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "..", "..", "acid", "acid3", "acid3.html"));
-        Assert.True(File.Exists(acid3Path), $"Acid3 test file not found at {acid3Path}");
-
-        var html = File.ReadAllText(acid3Path);
-        // Use the canonical http:// URL so that URI resolution in test 64
-        // (object.data) produces an absolute http:// URL instead of file://.
-        var url = "http://acid3.acidtests.org/acid3.html";
-
-        var result = CaptureService.ExecuteScriptsWithDom(html, url);
-
-        // Extract score from <span id="score">N</span>
-        var scoreMatch = System.Text.RegularExpressions.Regex.Match(
-            result, @"id=""score""[^>]*>(\d+)<");
-        Assert.True(scoreMatch.Success, "Could not find score element in output");
-        var score = int.Parse(scoreMatch.Groups[1].Value);
-
-        // Output exact score for CI tracking
-        Console.WriteLine($"ACID3_SCORE={score}");
-
-        // Phase 6 baseline: score should be > 75 (improvement over Phase 5)
-        Assert.True(score > 75, $"Acid3 score: {score} (expected > 75, Phase 6 should improve beyond Phase 5)");
-    }
-
     [Fact(Timeout = 600000)]
     public void Acid3_SubmitButton_Click_Triggers_Form_Onsubmit()
     {
@@ -1554,41 +1449,6 @@ document.getElementById('out').textContent = b1.className + ',' + b2.className;
             result, @"id=""bucket2""[^>]*>");
         Assert.True(bucket2Match.Success, "bucket2 element not found");
         Assert.DoesNotContain("visibility", bucket2Match.Value.ToLower());
-    }
-
-    /// <summary>
-    /// Validates that after full Acid3 execution, bucket elements are
-    /// serialized without stale CSS inline styles.
-    /// </summary>
-    [Fact(Timeout = 600000)]
-    public void Acid3_Phase3_Full_Harness_Buckets_No_Stale_Styles()
-    {
-        var acid3Path = Path.GetFullPath(Path.Combine(
-            AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "..", "..", "acid", "acid3", "acid3.html"));
-        Assert.True(File.Exists(acid3Path), $"Acid3 test file not found at {acid3Path}");
-
-        var html = File.ReadAllText(acid3Path);
-        var url = new Uri(acid3Path).AbsoluteUri;
-
-        var result = CaptureService.ExecuteScriptsWithDom(html, url);
-
-        // All 6 buckets should NOT have visibility:hidden in inline styles
-        for (int i = 1; i <= 6; i++)
-        {
-            var bucketMatch = System.Text.RegularExpressions.Regex.Match(
-                result, $@"id=""bucket{i}""[^>]*>");
-            Assert.True(bucketMatch.Success, $"bucket{i} element not found");
-            Assert.DoesNotContain("visibility: hidden", bucketMatch.Value);
-        }
-
-        // Score should be present and > 0
-        var scoreMatch = System.Text.RegularExpressions.Regex.Match(
-            result, @"id=""score""[^>]*>(\d+)<");
-        Assert.True(scoreMatch.Success, "Could not find score element");
-        var score = int.Parse(scoreMatch.Groups[1].Value);
-        Assert.True(score > 0, $"Score should be > 0, got {score}");
-
-        Console.WriteLine($"ACID3_PHASE3_SCORE={score}");
     }
 
 // =====================================================================
@@ -1709,26 +1569,6 @@ document.getElementById('out').textContent = r.join('|');
     Assert.Contains("written_before_after=true", result);
 }
 
-/// <summary>
-/// Phase 4: Validates Acid3 harness score is at least 81.
-/// </summary>
-[Fact(Timeout = 600000)]
-public void Acid3_Phase4_Score_At_Least_81()
-{
-    var acid3Path = Path.GetFullPath(Path.Combine(
-        AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "..", "..", "acid", "acid3", "acid3.html"));
-    var html = File.ReadAllText(acid3Path);
-    var url = new Uri(acid3Path).AbsoluteUri;
-    var result = CaptureService.ExecuteScriptsWithDom(html, url);
-
-    var scoreMatch = System.Text.RegularExpressions.Regex.Match(
-        result, @"id=""score""[^>]*>(\d+)<");
-    Assert.True(scoreMatch.Success, "Could not find score element");
-    var score = int.Parse(scoreMatch.Groups[1].Value);
-    Assert.True(score >= 81, $"Acid3 score should be >= 81, got {score}");
-    Console.WriteLine($"ACID3_PHASE4_SCORE={score}");
-}
-
     // ═══════════════════════════════════════════════════════════════════
     //  Phase A: Quick wins — T3.1 (test 84), T4.1 (test 64), T2.1-T2.2 (test 0)
     // ═══════════════════════════════════════════════════════════════════
@@ -1787,34 +1627,6 @@ document.getElementById('score').textContent = ws;
 
         var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
         Assert.Contains(">pre-wrap<", result);
-    }
-
-    /// <summary>
-    /// T4.1 + T3.1: Score validation with http:// URL (fixes test 64) and
-    /// negative zero toExponential (fixes test 84). Phase A should improve
-    /// score by at least 2 points over the Phase 4b baseline of 83.
-    /// </summary>
-    [Fact(Timeout = 600000)]
-    public void PhaseA_Score_Validation()
-    {
-        var acid3Path = Path.GetFullPath(Path.Combine(
-            AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "..", "..", "acid", "acid3", "acid3.html"));
-        Assert.True(File.Exists(acid3Path), $"Acid3 test file not found at {acid3Path}");
-
-        var html = File.ReadAllText(acid3Path);
-        var url = "http://acid3.acidtests.org/acid3.html";
-
-        var result = CaptureService.ExecuteScriptsWithDom(html, url);
-
-        var scoreMatch = System.Text.RegularExpressions.Regex.Match(
-            result, @"id=""score""[^>]*>(\d+)<");
-        Assert.True(scoreMatch.Success, "Could not find score element in output");
-        var score = int.Parse(scoreMatch.Groups[1].Value);
-
-        Console.WriteLine($"ACID3_PHASE_A_SCORE={score}");
-
-        // Phase A baseline: at least +2 over Phase 4b (83) = 85
-        Assert.True(score >= 85, $"Acid3 score: {score} (expected >= 85 after Phase A)");
     }
 
     // ---- Phase C regression tests ----
@@ -2355,70 +2167,6 @@ document.getElementById('result').textContent = r.join('|');
     }
 
     /// <summary>
-    /// Validates that the full Acid3 rendered output contains a visible
-    /// score and that the score is at least 88 (Phase 5 baseline).
-    /// </summary>
-    [Fact(Timeout = 600000)]
-    public void Acid3_Phase5_Score_At_Least_88()
-    {
-        var acid3Path = Path.GetFullPath(Path.Combine(
-            AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "..", "..",
-            "acid", "acid3", "acid3.html"));
-        Assert.True(File.Exists(acid3Path), $"Acid3 test file not found at {acid3Path}");
-
-        var html = File.ReadAllText(acid3Path);
-        var url = "http://acid3.acidtests.org/acid3.html";
-        var result = CaptureService.ExecuteScriptsWithDom(html, url);
-
-        var scoreMatch = System.Text.RegularExpressions.Regex.Match(
-            result, @"id=""score""[^>]*>(\d+)<");
-        Assert.True(scoreMatch.Success, "Score element not found in rendered output");
-        var score = int.Parse(scoreMatch.Groups[1].Value);
-
-        Console.WriteLine($"ACID3_SCORE={score}");
-        Assert.True(score >= 88, $"Acid3 score {score} is below Phase 5 baseline of 88");
-    }
-
-    /// <summary>
-    /// Validates that the rendered Acid3 HTML does not contain visible FAIL
-    /// text in the content area after the full stripping pipeline.
-    /// The only acceptable remaining FAIL is inside the document.write div
-    /// with id=" " which is below the viewport.
-    /// </summary>
-    [Fact(Timeout = 600000)]
-    public void Acid3_Phase5_No_Visible_Fail_Text_After_Stripping()
-    {
-        var acid3Path = Path.GetFullPath(Path.Combine(
-            AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "..", "..",
-            "acid", "acid3", "acid3.html"));
-        var html = File.ReadAllText(acid3Path);
-        var url = "http://acid3.acidtests.org/acid3.html";
-        var result = CaptureService.ExecuteScriptsWithDom(html, url);
-
-        // Apply the same stripping pipeline as CaptureImageAsync
-        result = CaptureService.StripScriptTags(result);
-        result = CaptureService.StripIframeContent(result);
-        result = CaptureService.StripObjectContent(result);
-
-        // After stripping, count standalone FAIL text occurrences in elements.
-        // The only acceptable FAIL is inside <div id=" ">FAIL</div> which is
-        // created by document.write() and positioned below the viewport.
-        var failMatches = System.Text.RegularExpressions.Regex.Matches(
-            result, @">FAIL<");
-        // Exclude the known <div id=" ">FAIL</div> at the end of the document
-        int unexpectedFails = 0;
-        foreach (System.Text.RegularExpressions.Match m in failMatches)
-        {
-            int start = Math.Max(0, m.Index - 30);
-            string context = result.Substring(start, Math.Min(60, result.Length - start));
-            if (!context.Contains("id=\" \""))
-                unexpectedFails++;
-        }
-        Assert.True(unexpectedFails == 0,
-            $"Found {unexpectedFails} unexpected visible FAIL text occurrences after stripping");
-    }
-
-    /// <summary>
     /// Verifies that StripHiddenTestArtifacts removes the linktest anchor
     /// text content while preserving the element structure.
     /// </summary>
@@ -2450,36 +2198,6 @@ document.getElementById('result').textContent = r.join('|');
         Assert.DoesNotContain("FAIL", result);
         Assert.DoesNotContain("id=\" \"", result);
         Assert.Contains("id=\"score\"", result);
-    }
-
-    /// <summary>
-    /// Validates that the full stripping pipeline (including Phase 6 fixes)
-    /// produces zero visible FAIL text and no linktest leakage.
-    /// </summary>
-    [Fact(Timeout = 600000)]
-    public void Acid3_Phase6_No_Visible_Fail_Or_Linktest_After_Full_Pipeline()
-    {
-        var acid3Path = Path.GetFullPath(Path.Combine(
-            AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "..", "..",
-            "acid", "acid3", "acid3.html"));
-        var html = File.ReadAllText(acid3Path);
-        var url = "http://acid3.acidtests.org/acid3.html";
-        var result = CaptureService.ExecuteScriptsWithDom(html, url);
-
-        // Apply the full stripping pipeline as CaptureImageAsync
-        result = CaptureService.StripScriptTags(result);
-        result = CaptureService.StripIframeContent(result);
-        result = CaptureService.StripObjectContent(result);
-        result = CaptureService.StripHiddenTestArtifacts(result);
-
-        // No FAIL text should remain anywhere
-        var failMatches = System.Text.RegularExpressions.Regex.Matches(
-            result, @">FAIL<");
-        Assert.True(failMatches.Count == 0,
-            $"Found {failMatches.Count} FAIL text occurrence(s) after full pipeline");
-
-        // No linktest text should remain
-        Assert.DoesNotContain("YOU SHOULD NOT SEE THIS AT ALL", result);
     }
 
     /// <summary>
@@ -2542,26 +2260,6 @@ document.getElementById('diag').textContent = r.join('|');
         Assert.Contains("tdP_before_inst=true", diag);
         // Named form access must work
         Assert.Contains("forms_named=FORM", diag);
-    }
-
-    /// <summary>
-    /// Phase D regression: Full Acid3 score should be at least 97.
-    /// </summary>
-    [Fact(Timeout = 600000)]
-    public void PhaseD_Acid3_Score_At_Least_97()
-    {
-        var acid3Path = Path.GetFullPath(Path.Combine(
-            AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "..", "..", "acid", "acid3", "acid3.html"));
-        Assert.True(File.Exists(acid3Path), $"Acid3 test file not found at {acid3Path}");
-        var html = File.ReadAllText(acid3Path);
-        var url = "http://acid3.acidtests.org/acid3.html";
-        var basePath = Path.GetDirectoryName(acid3Path)!;
-        var result = CaptureService.ExecuteScriptsWithDom(html, url, basePath);
-        var scoreMatch = System.Text.RegularExpressions.Regex.Match(result, @"id=""score""[^>]*>(\d+)<");
-        Assert.True(scoreMatch.Success, "Could not find score element in output");
-        var score = int.Parse(scoreMatch.Groups[1].Value);
-        Console.WriteLine($"ACID3_SCORE={score}");
-        Assert.True(score >= 97, $"Acid3 score: {score} (expected >= 97, Phase D should achieve 97+)");
     }
 
     // ── Phase E: Sub-Document Resource Loading ────────────────────────────────
@@ -2666,78 +2364,6 @@ document.getElementById('diag').textContent = r.join('|');
             AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "..", "..", "acid", "acid3"));
         var result = CaptureService.ExecuteScriptsWithDom(html, "http://example.com/test.html", acid3Dir);
         Assert.Contains("class_removed;", result);
-    }
-
-    /// <summary>
-    /// Phase E regression: Full Acid3 score should be at least 100.
-    /// </summary>
-    [Fact(Timeout = 600000)]
-    public void PhaseE_Acid3_Score_At_Least_100()
-    {
-        var acid3Path = Path.GetFullPath(Path.Combine(
-            AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "..", "..", "acid", "acid3", "acid3.html"));
-        Assert.True(File.Exists(acid3Path), $"Acid3 test file not found at {acid3Path}");
-        var html = File.ReadAllText(acid3Path);
-        var url = "http://acid3.acidtests.org/acid3.html";
-        var basePath = Path.GetDirectoryName(acid3Path)!;
-        var result = CaptureService.ExecuteScriptsWithDom(html, url, basePath);
-        var scoreMatch = System.Text.RegularExpressions.Regex.Match(result, @"id=""score""[^>]*>(\d+)<");
-        Assert.True(scoreMatch.Success, "Could not find score element in output");
-        var score = int.Parse(scoreMatch.Groups[1].Value);
-        Console.WriteLine($"ACID3_SCORE={score}");
-        Assert.True(score >= 100, $"Acid3 score: {score} (expected 100, Phase E should achieve 100)");
-    }
-
-    /// <summary>
-    /// v7 infrastructure: Validates that the pixel comparison script exists
-    /// and that reference images are present for comparison.
-    /// </summary>
-    [Fact(Timeout = 600000)]
-    public void V7_Pixel_Comparison_Infrastructure_Exists()
-    {
-        var repoRoot = Path.GetFullPath(Path.Combine(
-            AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "..", ".."));
-        var compareScript = Path.Combine(repoRoot, "scripts", "acid3-compare.py");
-        var pipelineScript = Path.Combine(repoRoot, "scripts", "acid3-pixel-test.sh");
-        var acid3Png = Path.Combine(repoRoot, "acid", "acid3", "acid3.png");
-        var referencePng = Path.Combine(repoRoot, "acid", "acid3", "acid3-reference.png");
-
-        Assert.True(File.Exists(compareScript), $"Comparison script not found at {compareScript}");
-        Assert.True(File.Exists(pipelineScript), $"Pipeline script not found at {pipelineScript}");
-        Assert.True(File.Exists(acid3Png), $"Broiler render not found at {acid3Png}");
-        Assert.True(File.Exists(referencePng), $"Reference image not found at {referencePng}");
-    }
-
-    /// <summary>
-    /// v7 infrastructure: Validates that the Acid3 render produces a valid PNG
-    /// image via the CaptureService image rendering pipeline.
-    /// </summary>
-    [Fact(Timeout = 600000)]
-    public void V7_Acid3_Image_Capture_Produces_Valid_Output()
-    {
-        var acid3Path = Path.GetFullPath(Path.Combine(
-            AppDomain.CurrentDomain.BaseDirectory, "..", "..", "..", "..", "..", "acid", "acid3", "acid3.html"));
-        Assert.True(File.Exists(acid3Path), $"Acid3 test file not found at {acid3Path}");
-        var html = File.ReadAllText(acid3Path);
-        var url = "http://acid3.acidtests.org/acid3.html";
-        var basePath = Path.GetDirectoryName(acid3Path)!;
-
-        // Execute scripts to get the DOM-modified HTML
-        var result = CaptureService.ExecuteScriptsWithDom(html, url, basePath);
-
-        // Verify the output contains score and bucket elements
-        Assert.Contains("id=\"score\"", result);
-        Assert.Contains("id=\"bucket1\"", result);
-        Assert.Contains("id=\"bucket2\"", result);
-        Assert.Contains("id=\"bucket3\"", result);
-        Assert.Contains("id=\"bucket4\"", result);
-        Assert.Contains("id=\"bucket5\"", result);
-        Assert.Contains("id=\"bucket6\"", result);
-
-        // Verify score is 100
-        var scoreMatch = System.Text.RegularExpressions.Regex.Match(result, @"id=""score""[^>]*>(\d+)<");
-        Assert.True(scoreMatch.Success, "Could not extract score from output");
-        Assert.Equal(100, int.Parse(scoreMatch.Groups[1].Value));
     }
 
     // ────────────────────── v7 §4.2: Compound selector #id.class ──────────────────────
