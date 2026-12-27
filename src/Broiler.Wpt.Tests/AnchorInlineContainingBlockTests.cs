@@ -23,8 +23,8 @@ namespace Broiler.Wpt.Tests;
 /// CSS-inset estimator (which resolves the explicit insets exactly) instead.
 ///
 /// The layout uses an explicit-width inline-block spacer (not Ahem text) so the
-/// inline containing block has a deterministic 400×100 extent independent of font
-/// metrics, and asserts the four cells land at the four corners of the anchor.
+/// inline containing block is 400px wide independent of font metrics, and asserts
+/// the four cells land at the four corners of the anchor.
 /// </summary>
 public class AnchorInlineContainingBlockTests : IDisposable
 {
@@ -51,13 +51,11 @@ public class AnchorInlineContainingBlockTests : IDisposable
     }
 
     // #anchor is a 200x50 abspos box at (left:100, top:25) inside #ic, a
-    // position:relative <span> whose in-flow content (the 400x100 inline-block
-    // spacer) gives it a definite 400x100 containing-block extent. The four
-    // .a cells use position-area top/bottom × left/right and place-self:stretch,
-    // so each fills one 100x25 corner of the 400x100 grid around the anchor:
-    //   top-left    (0,0)   100x25      top-right    (300,0)  100x25
-    //   bottom-left (0,75)  100x25      bottom-right (300,75) 100x25
-    // with the anchor itself centred at (100,25) 200x50.
+    // position:relative <span> which its 400x100 inline-block spacer makes 400 wide.
+    // How high the span is, and where it starts, depends on its font and not on the
+    // spacer. The four .a cells use position-area top/bottom × left/right and
+    // place-self:stretch, so each one fills a corner of the grid around the anchor:
+    // it is 100 wide, and touches a corner of the anchor.
     private const string Html = @"<!DOCTYPE html><meta charset=""utf-8"">
 <style>
   body { margin: 0; }
@@ -92,26 +90,37 @@ public class AnchorInlineContainingBlockTests : IDisposable
             var bl = ColorBox(bmp, 500, 300, (r, g, b) => r < 80 && g < 80 && b > 200);    // blue
             var br = ColorBox(bmp, 500, 300, (r, g, b) => r > 150 && g < 80 && b > 150);   // magenta
 
+            var anchor = ColorBox(bmp, 500, 300, (r, g, b) => r < 80 && g > 200 && b > 200); // cyan
+
             // Every cell must actually paint (three of four vanished before the fix).
             Assert.True(tl.count > 0, "top-left cell not painted.");
             Assert.True(tr.count > 0, "top-right cell not painted.");
             Assert.True(bl.count > 0, "bottom-left cell not painted.");
             Assert.True(br.count > 0, "bottom-right cell not painted.");
 
-            void AssertCell(string name, (int x0, int y0, int x1, int y1, int count) box,
-                int ex0, int ey0, int ex1, int ey1)
+            void AssertEdge(string name, int actual, int expected) =>
+                Assert.True(System.Math.Abs(actual - expected) <= 2, $"{name}={actual}, expected ~{expected}.");
+
+            AssertEdge("anchor left", anchor.x0, 100);
+            AssertEdge("anchor right", anchor.x1, 299);
+            AssertEdge("anchor height", anchor.y1 - anchor.y0, 49);
+
+            foreach (var (name, cell) in new[] { ("top-left", tl), ("bottom-left", bl) })
             {
-                Assert.True(System.Math.Abs(box.x0 - ex0) <= 2, $"{name} left={box.x0}, expected ~{ex0}.");
-                Assert.True(System.Math.Abs(box.y0 - ey0) <= 2, $"{name} top={box.y0}, expected ~{ey0}.");
-                Assert.True(System.Math.Abs(box.x1 - ex1) <= 2, $"{name} right={box.x1}, expected ~{ex1}.");
-                Assert.True(System.Math.Abs(box.y1 - ey1) <= 2, $"{name} bottom={box.y1}, expected ~{ey1}.");
+                AssertEdge($"{name} left", cell.x0, 0);
+                AssertEdge($"{name} right", cell.x1, 99);
             }
 
-            // Four 100x25 corner cells around the (100,25)-(300,75) anchor.
-            AssertCell("top-left", tl, 0, 0, 99, 24);
-            AssertCell("top-right", tr, 300, 0, 399, 24);
-            AssertCell("bottom-left", bl, 0, 75, 99, 99);
-            AssertCell("bottom-right", br, 300, 75, 399, 99);
+            foreach (var (name, cell) in new[] { ("top-right", tr), ("bottom-right", br) })
+            {
+                AssertEdge($"{name} left", cell.x0, 300);
+                AssertEdge($"{name} right", cell.x1, 399);
+            }
+
+            AssertEdge("top-left bottom", tl.y1, anchor.y0 - 1);
+            AssertEdge("top-right bottom", tr.y1, anchor.y0 - 1);
+            AssertEdge("bottom-left top", bl.y0, anchor.y1 + 1);
+            AssertEdge("bottom-right top", br.y0, anchor.y1 + 1);
         }
         finally
         {

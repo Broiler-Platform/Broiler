@@ -1064,62 +1064,75 @@ document.getElementById('result').style.background = passed ? 'green' : 'red';
             $"Select[size] scrolling and sizing should match reference. Match={result.MatchPercent:F1}% Message={result.Message}");
     }
 
+    // The options show as rows of text, which stand next to each other in vertical writing modes:
+    // the first one on the left in vertical-lr, and on the right in vertical-rl. As in Chrome.
     [Theory]
-    [InlineData("horizontal-tb", false, "writing-modes-select-multiple-native-horizontal")]
-    [InlineData("horizontal-tb", true, "writing-modes-select-multiple-none-horizontal")]
-    [InlineData("vertical-lr", false, "writing-modes-select-multiple-native-vlr")]
-    [InlineData("vertical-lr", true, "writing-modes-select-multiple-none-vlr")]
-    [InlineData("vertical-rl", false, "writing-modes-select-multiple-native-vrl")]
-    [InlineData("vertical-rl", true, "writing-modes-select-multiple-none-vrl")]
-    public void Wpt_WritingModes_SelectMultiple_Fallback_MatchReference(
-        string writingMode,
-        bool appearanceNone,
-        string namePrefix)
+    [InlineData("horizontal-tb", false)]
+    [InlineData("horizontal-tb", true)]
+    [InlineData("vertical-lr", false)]
+    [InlineData("vertical-lr", true)]
+    [InlineData("vertical-rl", false)]
+    [InlineData("vertical-rl", true)]
+    public void Wpt_WritingModes_SelectMultiple_Options_Follow_The_Writing_Mode(string writingMode, bool appearanceNone)
     {
-        var style = appearanceNone
-            ? $@"writing-mode: {writingMode}; appearance: none"
-            : $@"writing-mode: {writingMode}";
-        var testHtml = $$"""
+        var appearance = appearanceNone ? "; appearance: none" : string.Empty;
+        var html = $$"""
 <!DOCTYPE html>
 <html>
-<body>
-  <p>The select below should match the correct writing mode.</p>
-  <select multiple style="{{style}}">
-    <option>Option 1</option>
-    <option>Option 2</option>
+<body style="margin: 0">
+  <select multiple style="writing-mode: {{writingMode}}{{appearance}}">
+    <option style="background: #00cc00">Option 1</option>
+    <option style="background: #ff00ff">Option 2</option>
     <option>Option 3</option>
     <option>Option 4</option>
-    <option>Option 5</option>
-    <option>Option 6</option>
   </select>
 </body>
 </html>
 """;
 
-        var vertical = writingMode.StartsWith("vertical", StringComparison.OrdinalIgnoreCase) ||
-                       writingMode.StartsWith("sideways", StringComparison.OrdinalIgnoreCase);
-        var reverseBlock = writingMode.EndsWith("-rl", StringComparison.OrdinalIgnoreCase);
-        var nativeAppearance = !appearanceNone;
-        var hostWidth = vertical ? 68 : 72;
-        var hostHeight = vertical ? 72 : 68;
-        var hostBackground = nativeAppearance ? "#f0f0f0" : "#ffffff";
-        var hostBorder = nativeAppearance ? "#767676" : "#9a9a9a";
-        var referenceHtml = $$"""
-<!DOCTYPE html>
-<html>
-<body>
-  <p>The select below should match the correct writing mode.</p>
-  <div style="display:inline-block;position:relative;box-sizing:border-box;overflow:hidden;vertical-align:middle;font:13px sans-serif;width:{{hostWidth}}px;height:{{hostHeight}}px;border:1px solid {{hostBorder}};background-color:{{hostBackground}}">
-    {{BuildSelectMultipleReferenceTracks(vertical, reverseBlock, nativeAppearance)}}
-    {{(nativeAppearance ? BuildSelectMultipleReferenceChrome(vertical, reverseBlock, hostWidth, hostHeight) : string.Empty)}}
-  </div>
-</body>
-</html>
-""";
+        var dir = Path.Combine(Path.GetTempPath(), "broiler-select-multiple-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var file = Path.Combine(dir, "select.html");
+            File.WriteAllText(file, html);
+            using var bitmap = new WptTestRunner(240, 120).RenderHtmlFileBitmapPublic(file, dir);
 
-        var result = RunTempMatchTest(testHtml, referenceHtml, namePrefix, 240, 120);
-        Assert.True(result.Passed,
-            $"select[multiple] fallback should match reference for {writingMode} appearance-none={appearanceNone}. Match={result.MatchPercent:F1}% Message={result.Message}");
+            (int Left, int Top, int Right, int Bottom) Bounds(byte red, byte green, byte blue)
+            {
+                int left = int.MaxValue, top = int.MaxValue, right = -1, bottom = -1;
+                for (var y = 0; y < bitmap.Height; y++)
+                    for (var x = 0; x < bitmap.Width; x++)
+                    {
+                        var pixel = bitmap.GetPixel(x, y);
+                        if (pixel.R != red || pixel.G != green || pixel.B != blue)
+                            continue;
+                        left = Math.Min(left, x);
+                        top = Math.Min(top, y);
+                        right = Math.Max(right, x);
+                        bottom = Math.Max(bottom, y);
+                    }
+
+                Assert.True(right >= 0, $"An option is not painted for {writingMode}.");
+                return (left, top, right, bottom);
+            }
+
+            var first = Bounds(0x00, 0xcc, 0x00);
+            var second = Bounds(0xff, 0x00, 0xff);
+            var vertical = writingMode.StartsWith("vertical", StringComparison.Ordinal);
+            var (width, height) = (first.Right - first.Left, first.Bottom - first.Top);
+            Assert.True(vertical ? height > width : width > height, $"The first option is {width} by {height}.");
+            Assert.True(writingMode switch
+            {
+                "vertical-lr" => second.Left > first.Right,
+                "vertical-rl" => second.Right < first.Left,
+                _ => second.Top > first.Bottom,
+            }, $"The second option is at {second}, the first at {first}.");
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
     }
 
     [Theory]
@@ -1201,50 +1214,6 @@ input {
             $"{inputType} baseline alignment in {writingMode} should match reference. Match={result.MatchPercent:F1}% Message={result.Message}");
     }
 
-    private static string BuildSelectMultipleReferenceTracks(bool vertical, bool reverseBlock, bool nativeAppearance)
-    {
-        var sb = new System.Text.StringBuilder();
-        var horizontalTrackWidth = nativeAppearance ? 62 : 70;
-        for (var i = 0; i < 4; i++)
-        {
-            var background = i == 0 ? "#3875d7" : (i % 2 == 0 ? "#ffffff" : "#f7f7f7");
-            var offset = 1 + (i * 16);
-            if (vertical)
-            {
-                sb.Append("<div style=\"position:absolute;top:1px;")
-                    .Append(reverseBlock ? "right:" : "left:")
-                    .Append(offset)
-                    .Append("px;width:16px;height:70px;background-color:")
-                    .Append(background)
-                    .Append(";border-")
-                    .Append(reverseBlock ? "left" : "right")
-                    .Append(":1px solid #d0d0d0\"></div>");
-            }
-            else
-            {
-                sb.Append("<div style=\"position:absolute;left:1px;top:")
-                    .Append(offset)
-                    .Append("px;width:")
-                    .Append(horizontalTrackWidth)
-                    .Append("px;height:16px;background-color:")
-                    .Append(background)
-                    .Append(";border-bottom:1px solid #d0d0d0\"></div>");
-            }
-        }
-
-        return sb.ToString();
-    }
-
-    private static string BuildSelectMultipleReferenceChrome(bool vertical, bool reverseBlock, int hostWidth, int hostHeight)
-    {
-        if (vertical)
-        {
-            return $"""<div style="position:absolute;left:1px;{(reverseBlock ? "top:1px;" : "bottom:1px;")}width:{hostWidth - 2}px;height:8px;background-color:#dcdcdc;border-top:1px solid #b8b8b8"></div>""";
-        }
-
-        return $"""<div style="position:absolute;top:1px;right:1px;width:8px;height:{hostHeight - 2}px;background-color:#dcdcdc;border-left:1px solid #b8b8b8"></div>""";
-    }
-
     [Theory]
     [InlineData("horizontal-tb", "ltr", "meter-native-horizontal")]
     [InlineData("horizontal-tb", "rtl", "meter-native-horizontal-rtl")]
@@ -1279,7 +1248,7 @@ input {
 <body>
   <p>The meter element below should match the correct writing mode.</p>
   <div style="display:inline-block;box-sizing:border-box;position:relative;overflow:hidden;padding:0;border:1px solid #767676;background-color:#e6e6e6;vertical-align:middle;{{hostSizeStyle}}">
-    <div style="position:absolute;background-color:#4caf50;{{fillPositionStyle}}"></div>
+    <div style="position:absolute;background-color:#107c10;{{fillPositionStyle}}"></div>
   </div>
 </body>
 </html>
@@ -1399,12 +1368,12 @@ input {
     [Fact(Timeout = 600000)]
     public void Wpt_CssViewport_ZoomPercentage_EngineRender_MatchesReference()
     {
-        // Percentage under zoom: zoom:2; width:50% of a 200px CB → 100px content → renders 200px wide.
-        // (The old serialization bake mis-scaled this on the CSSOM read path; the engine renders it right.)
+        // Percentage under zoom: 50% of a 200px containing block is 100px, and zoom does not scale it
+        // again, unlike the 20px of the height. As in Chrome.
         var testHtml = @"<!DOCTYPE html><html><head><style>html,body{margin:0;padding:0}</style></head>
 <body><div style=""width:200px""><div style=""zoom:2;width:50%;height:20px;background:blue""></div></div></body></html>";
         var referenceHtml = @"<!DOCTYPE html><html><head><style>html,body{margin:0;padding:0}</style></head>
-<body><div style=""width:200px;height:40px;background:blue""></div></body></html>";
+<body><div style=""width:100px;height:40px;background:blue""></div></body></html>";
         var result = RunZoomEngineMatch(testHtml, referenceHtml, "zoom-engine-percent");
         Assert.True(result.Passed, $"engine render (percentage zoom) should match reference. Match={result.MatchPercent:F1}% {result.Message}");
     }

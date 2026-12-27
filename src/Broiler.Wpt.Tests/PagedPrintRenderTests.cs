@@ -372,18 +372,9 @@ public sealed class PagedPrintRenderTests : IDisposable
         Assert.True(TopStripInk(rendered, page: 1) > 0, "page 2 should carry the header");
     }
 
-    // The page counters are reset per page on the overlay's root, so `counter(page)` has the right
-    // value to read — but nothing reads it yet: the engine's `content` support takes a single
-    // quoted string and renders anything else as the text it is written as, `counter(page)` and
-    // `"a" "b"` alike.
-    //
-    // Which is why this is *not* worked around here. WPT's own references state the same content
-    // through a `::before` rule, so both sides of every comparison render the same literal text and
-    // agree; evaluating the counters on the test side alone would separate them and lose the eight
-    // margin-box tests that use one. The fix is generated content in the engine, and it fixes both
-    // sides at once.
+    // The page counters are reset per page on the overlay's root, so each page shows its own number.
     [Fact(Timeout = 600000)]
-    public void A_Page_Counter_Renders_As_Written_Until_The_Engine_Evaluates_Content()
+    public void A_Page_Counter_Shows_The_Number_Of_Each_Page()
     {
         const string html =
             "<!DOCTYPE html><meta charset=\"utf-8\"><style>"
@@ -395,8 +386,9 @@ public sealed class PagedPrintRenderTests : IDisposable
 
         using var rendered = RenderPrint(html);
 
-        Assert.Equal(TopStripInk(rendered, page: 0), TopStripInk(rendered, page: 1));
-        Assert.True(TopStripInk(rendered, page: 0) > 0);
+        Assert.True(TopStripInk(rendered, page: 0) > 0, "page 1 should carry its number");
+        Assert.True(TopStripInk(rendered, page: 1) > 0, "page 2 should carry its number");
+        Assert.NotEqual(TopStripInk(rendered, page: 0), TopStripInk(rendered, page: 1));
     }
 
     /// <summary>Ink in one page's top margin strip, which is where a running header goes.</summary>
