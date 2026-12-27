@@ -439,7 +439,8 @@ public class GoogleSearchPolyfillTests
             var rect = body.getBoundingClientRect();
             document.getElementById('result').textContent = 'W:' + rect.width + ',H:' + rect.height + ',TOP:' + rect.top;
         ");
-        Assert.Contains("TOP:0", result);
+        // The body's own box: within its margin of 8px, and as high as the empty div in it.
+        Assert.Contains("W:1008,H:0,TOP:8", result);
     }
 
     [Fact(Timeout = 600000)]
@@ -841,8 +842,9 @@ public class GoogleSearchPolyfillTests
             ].join('|');
         ");
 
+        // A <g> is not hit itself, only the shapes in it.
         Assert.Contains(
-            "middleRect2,middleRect1,middleG2,middleG1,svgRoot|image2,image1,imageGroup,svgRoot|foDiv,fo,svgRoot|translatedRect2,translatedRect1,translatedInner,translatedOuter,svgRoot",
+            "middleRect2,middleRect1,svgRoot,BODY,HTML|image2,image1,svgRoot,BODY|foDiv,fo,svgRoot|translatedRect2,translatedRect1,svgRoot,BODY,HTML",
             result);
     }
 

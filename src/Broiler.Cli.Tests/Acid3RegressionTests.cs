@@ -855,8 +855,8 @@ document.getElementById('result').textContent = 'done';
     }
 
     /// <summary>
-    /// Phase 2, Task 2.1: Verifies that cssRules getter picks up
-    /// new rules after textContent is changed on a style element.
+    /// Phase 2, Task 2.1: Verifies that a style element whose textContent
+    /// is changed has a new sheet with the new rules.
     /// </summary>
     [Fact(Timeout = 600000)]
     public void DynamicStyle_CssRules_Reflect_TextContent_Change()
@@ -873,6 +873,8 @@ var sheet = document.styleSheets[0];
 r.push(sheet.cssRules.length);
 s.textContent = 'p { color: blue; } div { margin: 0; }';
 r.push(sheet.cssRules.length);
+r.push(document.styleSheets[0].cssRules.length);
+r.push(document.styleSheets[0] === s.sheet && s.sheet !== sheet);
 document.getElementById('result').textContent = r.join(',');
 </script>
 </body></html>";
@@ -880,8 +882,9 @@ document.getElementById('result').textContent = r.join(',');
         var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
 
         // Before: 1 rule (body { background: red })
-        // After: 2 rules (p { color: blue } and div { margin: 0 })
-        Assert.Contains("1,2", result);
+        // After: the element has a new sheet with 2 rules (p { color: blue } and div { margin: 0 }).
+        // The old one is no longer the page's, and keeps its rule.
+        Assert.Contains("1,1,2,true", result);
     }
 
     /// <summary>
