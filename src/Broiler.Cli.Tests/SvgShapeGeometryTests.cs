@@ -132,18 +132,18 @@ document.getElementById('result').textContent = {report};
             "rect(g)"));
 
     /// <summary>
-    /// Hit testing descends into the SVG and reports the topmost shape first, then its ancestors —
-    /// the answer the whole of this was for.
+    /// Hit testing descends into the SVG and reports the topmost shape first, then the one beneath it
+    /// and the root — the answer the whole of this was for. A <c>g</c> draws nothing of its own, and is not hit.
     /// </summary>
     [Fact(Timeout = 600000)]
     public void HitTestingDescendsIntoTheSvg()
-        => Assert.Contains(">b,a,g,svg<", Rects(
+        => Assert.Contains(">b,a,svg<", Rects(
             "var s = host({ width: '300', height: '300' }); s.id = 'svg';"
             + "var g = mk('g', 'g', {});"
             + "g.appendChild(mk('rect', 'a', { x: '10', y: '10', width: '90', height: '90' }));"
             + "g.appendChild(mk('rect', 'b', { x: '20', y: '20', width: '70', height: '70' }));"
             + "s.appendChild(g);",
-            "document.elementsFromPoint(50, 50).slice(0, 4)"
+            "document.elementsFromPoint(50, 50).slice(0, 3)"
             + ".map(function (n) { return n.id || n.tagName; }).join(',')"));
 
     /// <summary>

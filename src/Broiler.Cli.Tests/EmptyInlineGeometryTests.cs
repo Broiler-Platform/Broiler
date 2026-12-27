@@ -24,12 +24,12 @@ body { margin: 0; }
 <span><div class=""filler""></div></span>
 <div id=""result""></div>
 <script>
-function top(id){ return Math.round(document.getElementById(id).getBoundingClientRect().top); }
+function topOf(id){ return Math.round(document.getElementById(id).getBoundingClientRect().top); }
 var t = document.getElementById('target');
-var targetBefore = top('target');
+var targetBefore = topOf('target');
 t.scrollIntoView();
 document.getElementById('result').textContent =
-  'rel=' + top('rel') + ',target=' + targetBefore + ',good=' + top('good') + ',scrollY=' + Math.round(window.scrollY);
+  'rel=' + topOf('rel') + ',target=' + targetBefore + ',good=' + topOf('good') + ',scrollY=' + Math.round(window.scrollY);
 </script>
 </body></html>";
 
@@ -39,9 +39,9 @@ document.getElementById('result').textContent =
         var result = CaptureService.ExecuteScriptsWithDom(Html, "file:///test.html");
 
         // The empty relative <span> sits on the line after the 3000px filler, so it and its
-        // absolutely-positioned target both report top ~3000 (not the 0 origin). The green .good
-        // block stays at 3000 — the invisible line box adds no strut — and scrollIntoView on the
-        // target therefore scrolls the green block to the top of the viewport.
-        Assert.Contains("rel=3000,target=3000,good=3000,scrollY=3000", result);
+        // absolutely-positioned target are 3000px down (not at the 0 origin). The invisible line box
+        // adds no strut, so scrollIntoView on the target scrolls the green .good block to the top of
+        // the viewport, and the span with it: both are at 0 there once it has scrolled, as in Chromium.
+        Assert.Contains("rel=0,target=3000,good=0,scrollY=3000", result);
     }
 }

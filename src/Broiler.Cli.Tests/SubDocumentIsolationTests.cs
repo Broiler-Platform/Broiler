@@ -74,7 +74,7 @@ public sealed class SubDocumentIsolationTests
     }
 
     [Fact(Timeout = 600000)]
-    public void Subframe_Element_Geometry_Composes_Into_The_Main_Frame_After_Sever()
+    public void Subframe_Element_Geometry_Is_From_The_Viewport_Of_Its_Frame_After_Sever()
     {
         using var bridge = AttachFrameHost(out var context);
 
@@ -88,9 +88,10 @@ public sealed class SubDocumentIsolationTests
             })()
             """);
 
-        // iframe content origin (100,300) + target inset (30,40) = (130,340), size 50x50 — the geometry
-        // is composed from the referenced content document, not an in-tree #subdoc-root subtree.
-        Assert.Equal("130,340,50,50", result.ToString());
+        // The target's inset (30,40), size 50x50, from the viewport of its own frame (CSSOM View,
+        // getBoundingClientRect), wherever that is on the page. The geometry is that of the referenced
+        // content document, not of an in-tree #subdoc-root subtree.
+        Assert.Equal("30,40,50,50", result.ToString());
     }
 
     [Fact(Timeout = 600000)]
