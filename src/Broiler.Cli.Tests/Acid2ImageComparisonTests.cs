@@ -698,17 +698,13 @@ public class Acid2ImageComparisonTests
                     args.Callback(greenImagePath);
             });
 
-        var wrapperPixel = bitmap.GetPixel(10, 10);
-        Assert.True(wrapperPixel.B > 120 && wrapperPixel.R > 120,
-            $"Expected purple pseudo-element wrapper, got ({wrapperPixel.R},{wrapperPixel.G},{wrapperPixel.B})");
-
-        var imagePixel = bitmap.GetPixel(40, 40);
-        Assert.True(imagePixel.G > 100 && imagePixel.R < 120 && imagePixel.B < 120,
-            $"Expected green pseudo-element image content, got ({imagePixel.R},{imagePixel.G},{imagePixel.B})");
-
-        var overflowPixel = bitmap.GetPixel(150, 150);
-        Assert.True(overflowPixel.G > 100 && overflowPixel.R < 120 && overflowPixel.B < 120,
-            $"Expected overflowing image content to remain green, got ({overflowPixel.R},{overflowPixel.G},{overflowPixel.B})");
+        // The image is drawn at its own 300x300 from the pseudo-element's corner, over all of the box.
+        foreach (var (x, y) in new[] { (10, 10), (40, 40), (150, 150), (190, 190) })
+        {
+            var pixel = bitmap.GetPixel(x, y);
+            Assert.True(pixel.G > 100 && pixel.R < 120 && pixel.B < 120,
+                $"Expected the image at ({x},{y}), got ({pixel.R},{pixel.G},{pixel.B})");
+        }
         }
         finally
         {

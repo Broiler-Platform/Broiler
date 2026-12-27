@@ -94,20 +94,22 @@ public sealed class AtomicInlineContainingBlockTests
 
     /// <summary>The bisect table from the WPT triage, as an exit gate. Every row was already
     /// correct except <c>inline-grid</c> with an <c>aspect-ratio</c>, which escaped the grid
-    /// and filled the page; neither condition alone reproduces it, so all four rows are
-    /// pinned.</summary>
+    /// and filled the page; neither condition alone reproduces it, so every row is pinned.
+    /// The sizes are Chrome's: in a block the 32px height decides and the ratio gives the width,
+    /// in a grid the 24px column decides and the ratio gives the height.</summary>
     [Theory]
-    [InlineData("inline-grid", false)]
-    [InlineData("inline-grid", true)]
-    [InlineData("grid", true)]
-    [InlineData("block", true)]
-    [InlineData("inline-block", true)]
-    public void APercentageHeightItemStaysInsideItsContainer(string containerDisplay, bool aspectRatio)
+    [InlineData("inline-grid", false, 24, 32)]
+    [InlineData("inline-grid", true, 24, 48)]
+    [InlineData("grid", true, 24, 48)]
+    [InlineData("block", true, 16, 32)]
+    [InlineData("inline-block", true, 16, 32)]
+    public void APercentageHeightItemResolvesAgainstItsContainer(
+        string containerDisplay, bool aspectRatio, double width, double height)
     {
         var item = Item(containerDisplay, aspectRatio);
 
-        Assert.Equal(ContainerWidth, item.width, 3);
-        Assert.Equal(ContainerHeight, item.height, 3);
+        Assert.Equal(width, item.width, 3);
+        Assert.Equal(height, item.height, 3);
     }
 
     // The control that keeps the rule to *atomic* inline-level boxes — a plain

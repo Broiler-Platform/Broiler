@@ -481,7 +481,7 @@ document.getElementById('result').textContent = [
         {
             Assert.True(fillHeight > fillWidth, "Vertical meter fill should be taller than it is wide.");
             if (reverseInline)
-                Assert.True(bounds.maxY > 80, "Vertical RTL meter fill should anchor toward the bottom edge.");
+                Assert.True(bounds.minY > 10 && bounds.maxY > 70, "Vertical RTL meter fill should anchor toward the bottom edge.");
             else
                 Assert.True(bounds.minY < 40, "Vertical LTR meter fill should anchor toward the top edge.");
         }

@@ -289,17 +289,18 @@ public sealed class GridTrackLayoutTests
     [Fact(Timeout = 600000)]
     public void GridAutoColumns_SizeToFixedContent()
     {
-        // Auto columns size to their item's max-content, driven here by a
-        // fixed-size inner block so the result is font-independent.
+        // Auto columns start at their item's max-content (80 and 120, driven by a fixed-size
+        // inner block so the result is font-independent); `justify-content: normal` then
+        // stretches them by an equal share of the 300px left over.
         string html =
             "<!DOCTYPE html><html><head><style>"
             + ".g{display:grid;position:relative;width:500px;grid-template-columns:auto auto;grid-template-rows:40px;}"
             + ".box{height:20px;}"
             + "</style></head><body style=\"margin:0\"><div class=\"g\">"
             + "<div id=\"a\" style=\"grid-column:1;grid-row:1;\" data-offset-x=\"0\" data-offset-y=\"0\" "
-            + "data-expected-width=\"80\"><div class=\"box\" style=\"width:80px\"></div></div>"
-            + "<div id=\"b\" style=\"grid-column:2;grid-row:1;\" data-offset-x=\"80\" data-offset-y=\"0\" "
-            + "data-expected-width=\"120\"><div class=\"box\" style=\"width:120px\"></div></div>"
+            + "data-expected-width=\"230\"><div class=\"box\" style=\"width:80px\"></div></div>"
+            + "<div id=\"b\" style=\"grid-column:2;grid-row:1;\" data-offset-x=\"230\" data-offset-y=\"0\" "
+            + "data-expected-width=\"270\"><div class=\"box\" style=\"width:120px\"></div></div>"
             + "</div></body></html>";
         AssertCheckLayout(html, "file:///grid-auto-content.html");
     }

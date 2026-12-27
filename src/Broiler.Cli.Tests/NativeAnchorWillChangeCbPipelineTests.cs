@@ -31,13 +31,14 @@ public sealed class NativeAnchorWillChangeCbPipelineTests
 
     // #cb is a 200×200 box at the origin whose ONLY containing-block-establishing property
     // is will-change: transform (it is NOT position:relative). #anchor is 20×20 at (40,40)
-    // → right/bottom = 60. #target is an auto-sized abspos box, position-area "bottom right".
+    // → right/bottom = 60. #target is an auto-sized abspos box, position-area "bottom right",
+    // stretched to its cell so that its size shows which containing block it was given.
     private const string Html =
         "<!DOCTYPE html><html><head><style>" +
         "body { margin: 0; }" +
         "#cb { will-change: transform; width: 200px; height: 200px; }" +
         "#anchor { position: absolute; left: 40px; top: 40px; width: 20px; height: 20px; anchor-name: --a; }" +
-        "#target { position: absolute; position-anchor: --a; position-area: bottom right; }" +
+        "#target { position: absolute; align-self: stretch; justify-self: stretch; position-anchor: --a; position-area: bottom right; }" +
         "</style></head><body><div id='cb'><div id='anchor'></div><div id='target'></div></div></body></html>";
 
     private static BoxGeometry LayoutTarget(bool nativeAnchor)

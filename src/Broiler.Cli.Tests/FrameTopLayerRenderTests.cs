@@ -39,6 +39,13 @@ public class FrameTopLayerRenderTests
     private static ((int R, int G, int B) Centre, (int R, int G, int B) Corner) Render(
         string script, bool nativeBackdrop = true)
     {
+        var at = RenderPixels(script, nativeBackdrop);
+        return (at(FrameWidth / 2, FrameHeight / 2), at(20, 20));
+    }
+
+    private static Func<int, int, (int R, int G, int B)> RenderPixels(
+        string script, bool nativeBackdrop)
+    {
         var html = $$"""
 <!DOCTYPE html>
 <body style="margin:0;background:blue">
@@ -55,10 +62,12 @@ public class FrameTopLayerRenderTests
         bridge.FlushTimers();
         bridge.ResolveAnchorPositions();
 
-        using var bitmap = HtmlRender.RenderToImageWithStyleSet(bridge.SerializeToHtml(), 600, 500);
-        var centre = bitmap.GetPixel(FrameWidth / 2, FrameHeight / 2);
-        var corner = bitmap.GetPixel(20, 20);
-        return ((centre.R, centre.G, centre.B), (corner.R, corner.G, corner.B));
+        var bitmap = HtmlRender.RenderToImageWithStyleSet(bridge.SerializeToHtml(), 600, 500);
+        return (x, y) =>
+        {
+            var pixel = bitmap.GetPixel(x, y);
+            return (pixel.R, pixel.G, pixel.B);
+        };
     }
 
     private const string ShowModal = "document.querySelector('iframe').contentDocument.getElementById('d').showModal();";
@@ -106,16 +115,18 @@ public class FrameTopLayerRenderTests
     }
 
     /// <summary>
-    /// A non-modal <c>show()</c> is not a top-layer dialog: no centring, no scrim. It stays where
-    /// normal flow puts it, so the frame's corner is its own white canvas and the centre is empty.
+    /// A non-modal <c>show()</c> is not a top-layer dialog: no scrim, and no centring down the
+    /// frame. It stays at the top, where normal flow puts it; across, the UA sheet's
+    /// <c>margin: auto</c> centres it, so the frame's corner is empty too.
     /// </summary>
     [Fact(Timeout = 600000)]
     public void NonModalDialogInFrame_IsLeftInNormalFlow()
     {
-        var (centre, corner) = Render(Show);
+        var at = RenderPixels(Show, nativeBackdrop: true);
 
-        Assert.Equal(LimeGreen, corner);
-        Assert.Equal(White, centre);
+        Assert.Equal(LimeGreen, at(180, 50));
+        Assert.Equal(White, at(20, 20));
+        Assert.Equal(White, at(FrameWidth / 2, FrameHeight / 2));
     }
 
     /// <summary>A frame with no open dialog is untouched — the frame's own canvas, no scrim.

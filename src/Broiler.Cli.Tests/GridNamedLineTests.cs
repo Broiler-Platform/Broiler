@@ -64,11 +64,12 @@ public sealed class GridNamedLineTests
     }
 
     [Fact(Timeout = 600000)]
-    public void UnknownName_FallsBackToAutoPlacement()
+    public void UnknownName_PlacesTheItemInAnImplicitColumn()
     {
-        // A name absent from the template resolves to auto — the item is auto-placed
-        // (into the first cell here), not dropped or mis-resolved.
+        // All implicit lines are taken to carry a name the template lacks, so the item
+        // goes past the last explicit line (css-grid-1 §8.3), not into the first cell.
         var r = Place(("a", "grid-column:nonesuch;grid-row:1"));
-        Expect(r["div#a"], 0, 0, 15, 37);
+        Assert.Equal(595.5, r["div#a"].x, 1);
+        Assert.Equal(428.5, r["div#a"].w, 1);
     }
 }

@@ -118,15 +118,14 @@ public sealed class FlexOutOfFlowAndColumnSizingTests
     }
 
     [Fact(Timeout = 600000)]
-    public void A_Min_Height_Alone_Leaves_The_Main_Size_Content_Based()
+    public void A_Min_Height_Alone_Gives_The_Items_Room_To_Grow()
     {
-        // The other half of the same rule, and the half that is easy to get wrong: with
-        // `height` auto the main size is indefinite, so nothing flexes even though
-        // `min-height` will grow the container afterwards. percentage-heights-003 asserts 0.
+        // `height` is auto, but the container's inner main size is its content size clamped by
+        // `min-height`, and that is the space the items flex into (css-flexbox-1 §9.2, §9.7).
         AssertCheckLayout(
             "<div style=\"height:100px\">" +
             "  <div class=\"probe\" style=\"display:flex;flex-direction:column;min-height:100%\">" +
-            "    <div style=\"flex-grow:1\" data-expected-height=\"0\"></div>" +
+            "    <div style=\"flex-grow:1\" data-expected-height=\"100\"></div>" +
             "  </div>" +
             "</div>");
     }
