@@ -178,17 +178,20 @@ public class SvgImageRenderingTests
     }
 
     [Fact(Timeout = 600000)]
-    public void BSvgRasterizer_RasterizeToBitmap_With_Explicit_Size_Scales_Content()
+    public void HtmlRender_SvgImage_Without_ViewBox_Is_Stretched_To_The_Size_Of_Its_Image()
     {
         const string svgMarkup =
             "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\">" +
             "<rect fill=\"red\" width=\"10\" height=\"10\"/></svg>";
 
-        using var bitmap = BSvgRasterizer.RasterizeToBitmap(svgMarkup, 20, 10);
+        var svgDataUri = "data:image/svg+xml;base64," +
+            Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(svgMarkup));
+        var html = $@"<!DOCTYPE html><html><body style=""margin:0"">" +
+                   $@"<img src=""{svgDataUri}"" width=""20"" height=""10""/></body></html>";
+
+        using var bitmap = HtmlRender.RenderToImageWithStyleSet(html, 40, 40);
 
         Assert.NotNull(bitmap);
-        Assert.Equal(20, bitmap.Width);
-        Assert.Equal(10, bitmap.Height);
 
         var pixel = bitmap.GetPixel(15, 5);
         Assert.True(pixel.R > 200, $"Expected red channel > 200, got {pixel.R}");
