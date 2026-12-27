@@ -188,37 +188,37 @@ public class FormControlClickTests
     }
 
     [Fact(Timeout = 600000)]
-    public void GetLinkBox_FindsSubmitButton()
+    public void LinkBoxAt_FindsSubmitButton()
     {
         var html = @"<html><body style='margin:0'>
             <input type='submit' value='Search'>
         </body></html>";
-        var root = GetLayoutRoot(html, 400, 40);
-        var inputBox = FindBoxByTagAndAttr(root, "input", "type", "submit");
+        using var container = CreateLaidOutContainer(html, 400, 40);
+        var inputBox = FindBoxByTagAndAttr(container.HtmlContainerInt.Root, "input", "type", "submit");
         Assert.NotNull(inputBox);
 
         // The submit button should be found when clicking in its area.
         // Get the box's center point.
         var loc = inputBox.Location;
         var clickPoint = new PointF(loc.X + 10, loc.Y + 5);
-        var foundBox = DomUtils.GetLinkBox(root, clickPoint);
+        var foundBox = container.HtmlContainerInt.GetLinkBoxAt(clickPoint);
         Assert.NotNull(foundBox);
         Assert.True(foundBox.IsClickable);
     }
 
     [Fact(Timeout = 600000)]
-    public void GetLinkBox_FindsButtonElement()
+    public void LinkBoxAt_FindsButtonElement()
     {
         var html = @"<html><body style='margin:0'>
             <button>OK</button>
         </body></html>";
-        var root = GetLayoutRoot(html, 400, 40);
-        var buttonBox = FindBoxByTag(root, "button");
+        using var container = CreateLaidOutContainer(html, 400, 40);
+        var buttonBox = FindBoxByTag(container.HtmlContainerInt.Root, "button");
         Assert.NotNull(buttonBox);
 
         var loc = buttonBox.Location;
         var clickPoint = new PointF(loc.X + 10, loc.Y + 5);
-        var foundBox = DomUtils.GetLinkBox(root, clickPoint);
+        var foundBox = container.HtmlContainerInt.GetLinkBoxAt(clickPoint);
         Assert.NotNull(foundBox);
         Assert.True(foundBox.IsClickable);
     }

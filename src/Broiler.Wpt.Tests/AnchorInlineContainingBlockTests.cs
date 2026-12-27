@@ -10,17 +10,9 @@ namespace Broiler.Wpt.Tests;
 /// (a <c>position:relative</c> &lt;span&gt;) — the css-anchor-position
 /// <c>position-area-inline-container</c> family.
 ///
-/// Root cause fixed (<c>DomBridge.ComputeElementBox</c>): with the shared
-/// renderer-layout geometry path enabled (the default, RF-BRIDGE-1b), the anchor
-/// rect was sourced from real layout. But Broiler's renderer cannot place an
-/// abspos box inside an inline box (see <c>PromoteAbsPosFromInlineCBs</c>), so the
-/// anchor landed at the inline-flow position (after the preceding text), ignoring
-/// its own <c>left</c>/<c>top</c> insets. That one wrong anchor rect collapsed all
-/// four position-area cells (top/left/bottom/right) onto the wrong grid lines —
-/// three of the four cells vanished and the survivor stretched to the full
-/// containing-block width. <c>ComputeElementBox</c> now bypasses the shared
-/// geometry path for an abspos anchor whose containing block is inline, using the
-/// CSS-inset estimator (which resolves the explicit insets exactly) instead.
+/// The bridge once placed the cells, and the anchor, by a guess of where the inline box is, and three of
+/// the four cells vanished. They are the layout engine's to place: it has the real inline box, and it
+/// stretches a cell without content over all of its area.
 ///
 /// The layout uses an explicit-width inline-block spacer (not Ahem text) so the
 /// inline containing block is 400px wide independent of font metrics, and asserts

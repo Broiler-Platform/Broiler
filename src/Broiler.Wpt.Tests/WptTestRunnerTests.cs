@@ -3078,8 +3078,10 @@ input {
     <div class=""target""></div>
   </div>
   <script>
-    document.querySelectorAll('.container')[0].scrollTo(300, 240);
-    document.querySelectorAll('.container')[1].scrollTo(300, 240);
+    // scrollIntoView() has inline: 'nearest': the target's right edge, at 320, comes to that of the
+    // 120px wide scroller. Down it goes to the start. Chrome 159 is at 200, 240 in both.
+    document.querySelectorAll('.container')[0].scrollTo(200, 240);
+    document.querySelectorAll('.container')[1].scrollTo(200, 240);
   </script>
 </body>
 </html>";
@@ -4011,10 +4013,10 @@ function scrollNode(scrollingElement, scrollFunction, behavior, elementToRevealL
       await waitForScrollEnd(scrollingElement);
       var after = scrollingElement.scrollLeft + '|' + scrollingElement.scrollTop;
       document.body.setAttribute('data-scroll-check', before + '|' + after);
-      // The target sits after a 500×250 inline spacer and uses vertical-align:-15px,
-      // so Broiler's start-alignment lands at 250|116 before the smooth-scroll flush
-      // and 500|232 after the queued completion step runs.
-      if (before === '250|116' && after === '500|232')
+      // The target sits after a 500×250 inline spacer and uses vertical-align:-15px, which has
+      // its top at 250. The smooth scroll ends there, at 500|250, as in Chrome 159. Broiler
+      // stands for the way there with one step half way, which it is on before the flush.
+      if (before === '250|125' && after === '500|250')
         document.getElementById('pass').setAttribute('data-scroll-result', 'green');
     });
   });
@@ -4022,7 +4024,7 @@ function scrollNode(scrollingElement, scrollFunction, behavior, elementToRevealL
 </body>";
 
         var result = RunTempScriptExecution(testHtml, "wpt-harness-subframe-root-scroll-behavior");
-        Assert.Contains("data-scroll-check=\"250|116|500|232\"", result);
+        Assert.Contains("data-scroll-check=\"250|125|500|250\"", result);
         Assert.Contains("id=\"pass\" data-scroll-result=\"green\"", result);
     }
 
@@ -8459,18 +8461,13 @@ function scrollWindow(scrollingWindow, scrollFunction, behavior, elementToReveal
     }
 
     [Fact(Timeout = 600000)]
-    public void Wpt_ResolveAnchorPositions_AbsPosChildOfInlineContainingBlock_PromotedWithoutThrow()
+    public void Wpt_ResolveAnchorPositions_AbsPosChildOfInlineContainingBlock_StaysInIt()
     {
-        // Regression for issue #1195 (top WPT crash, signature
-        // "DomBridge.CollectInlineCBPromotions — Destination array was not long
-        // enough"). CollectInlineCBPromotions walked the live child list with a raw
-        // element.Children.ToList(): Enumerable.ToList reads Count, allocates a
-        // destination of that size, then CopyTo materialises the current (possibly
-        // larger) child array, so a mid-walk mutation overflows the copy. The walk
-        // now goes through the tolerant SnapshotChildren helper (same fix already
-        // used by CollectStyleElementsInTree). This drives the promotion path: an
-        // absolutely-positioned box inside an inline (position:relative <span>)
-        // containing block must be moved out to its nearest block-level ancestor.
+        // The bridge used to move an absolutely-positioned box out of an inline (position:relative
+        // <span>) containing block to the nearest block-level ancestor, and to guess where the
+        // inline box is in that. The walk that did so threw on a list that changed meanwhile (issue
+        // #1195), and the box was a line or more away from where Chrome 159 has it. The layout
+        // engine places such a box by the inline box, so it stays where it is, with its own insets.
         const string html = @"<!DOCTYPE html>
 <div id=""block""><span id=""ic"" style=""position:relative"">ab<span id=""abs"" style=""position:absolute; left:10px; top:20px; width:5px; height:5px; background:red""></span></span></div>";
 
@@ -8478,19 +8475,15 @@ function scrollWindow(scrollingWindow, scrollFunction, behavior, elementToReveal
         var bridge = new Broiler.HtmlBridge.DomBridge();
         bridge.Attach(ctx, html, "file:///test.html");
 
-        // Must not throw (previously crashed with "Destination array was not long enough").
         bridge.ResolveAnchorPositions();
 
         Broiler.Dom.DomElement? abs = null;
         FindDomElement(bridge.DocumentElement, "abs", ref abs);
         Assert.NotNull(abs);
 
-        // The abspos child is promoted out of the inline containing block (#ic) to
-        // its nearest block-level ancestor (#block), since Broiler's renderer cannot
-        // place an abspos box inside an inline box.
         var absParent = abs!.ParentNode as Broiler.Dom.DomElement;
         Assert.NotNull(absParent);
-        Assert.Equal("block", absParent!.Id);
+        Assert.Equal("ic", absParent!.Id);
     }
 
     [Fact(Timeout = 600000)]

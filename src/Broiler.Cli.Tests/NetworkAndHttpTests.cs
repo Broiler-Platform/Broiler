@@ -215,7 +215,10 @@ document.getElementById('result').textContent = r.join('|');
 <html><body>
 <div id=""result""></div>
 <script>
-var formData = new FormData({ name: 'broiler' });
+var refused;
+try { new FormData({ name: 'broiler' }); } catch (e) { refused = e.name; }
+var formData = new FormData();
+formData.append('name', 'broiler');
 formData.append('name', 'oven bird');
 formData.set('count', 2);
 var names = formData.getAll('name').join(',');
@@ -225,14 +228,16 @@ document.getElementById('result').textContent = [
     formData.get('name'),
     names,
     formData.has('count'),
-    formData.toString().split('&').join(';')
+    new URLSearchParams(formData).toString().split('&').join(';'),
+    String(formData),
+    refused
 ].join('|');
 </script>
 </body></html>";
 
         var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
 
-        Assert.Contains("true|broiler|broiler,oven bird|false|name=broiler;name=oven+bird", result);
+        Assert.Contains("true|broiler|broiler,oven bird|false|name=broiler;name=oven+bird|[object FormData]|TypeError", result);
     }
 
     [Fact(Timeout = 600000)]

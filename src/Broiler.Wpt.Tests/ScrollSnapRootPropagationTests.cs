@@ -12,9 +12,9 @@ namespace Broiler.Wpt.Tests;
 ///
 /// <list type="number">
 /// <item><description><b>Root <c>overflow: hidden</c> refused every programmatic scroll.</b>
-/// <c>DisablesRootScrolling</c> treated <c>hidden</c> like <c>clip</c>, but <c>hidden</c> still
-/// establishes a scroll container — it only drops the user-interaction affordance, while
-/// <c>scrollTop</c>/<c>scrollIntoView</c> keep working (CSS Overflow 3 §3.3). Both WPT tests use
+/// <c>DisablesRootScrolling</c> treated it as if there were nothing to scroll, but <c>hidden</c>
+/// only drops the user-interaction affordance, while <c>scrollTop</c>/<c>scrollIntoView</c> keep
+/// working (CSS Overflow 3 §3.3). Both WPT tests use
 /// the very common reftest idiom <c>:root { overflow: hidden; /* hide scrollbars */ }</c>.</description></item>
 /// <item><description><b><c>scrollHeight</c> dropped trailing margins.</b> The scrollable overflow
 /// region is built from descendants' <em>margin</em> boxes (CSS Overflow 3 §3.1); unioning border
@@ -119,9 +119,12 @@ public class ScrollSnapRootPropagationTests : IDisposable
         Assert.True(Count(bmp, IsRed) < W * H * 0.02, "red block still visible after scrolling past it.");
     }
 
-    /// <summary><c>overflow: clip</c> genuinely suppresses the scroll container, so it must stay pinned.</summary>
+    /// <summary>
+    /// <c>overflow: clip</c> on the root is used as <c>hidden</c> for the viewport it propagates to
+    /// (CSS Overflow 3 §3.3), so a script still scrolls the page. Chrome 159 is at 768 here.
+    /// </summary>
     [Fact(Timeout = 600000)]
-    public void RootOverflowClip_RemainsUnscrollable()
+    public void RootOverflowClip_StillAcceptsProgrammaticScroll()
     {
         const string html =
             "<!DOCTYPE html><html><head><style>" +
@@ -133,8 +136,9 @@ public class ScrollSnapRootPropagationTests : IDisposable
             "</body></html>";
 
         using var bmp = Render(html);
-        Assert.True(Count(bmp, IsRed) > W * H * 0.95,
-            "overflow:clip root scrolled; clip suppresses the scroll container entirely.");
+        Assert.True(Count(bmp, IsGreen) > W * H * 0.95,
+            "overflow:clip root did not scroll; for the viewport clip is hidden, which a script can scroll.");
+        Assert.True(Count(bmp, IsRed) < W * H * 0.02, "red block still visible after scrolling past it.");
     }
 
     // ---------------------------------------------------------------------

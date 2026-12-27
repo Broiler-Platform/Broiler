@@ -220,7 +220,7 @@ function run() {
     // resolves against the main viewport — a separate sub-viewport follow-up — so it is
     // not exercised here.)
     [Fact(Timeout = 600000)]
-    public void DomBridge_SubframeElement_GetBoundingClientRect_Is_Composed_Into_Main_Frame()
+    public void DomBridge_SubframeElement_GetBoundingClientRect_Is_From_The_Viewport_Of_Its_Frame()
     {
         const string html = """
 <!DOCTYPE html>
@@ -243,8 +243,8 @@ function run() {
             })()
             """);
 
-        // Iframe content origin (100,300) + target inset (30,40) = (130,340), size 50x50.
-        Assert.Equal("130,340,50,50", result.ToString());
+        // The target's inset (30,40) in its own frame, wherever that is on the page.
+        Assert.Equal("30,40,50,50", result.ToString());
     }
 
     [Fact(Timeout = 600000)]

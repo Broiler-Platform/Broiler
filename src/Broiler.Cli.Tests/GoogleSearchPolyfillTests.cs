@@ -439,7 +439,8 @@ public class GoogleSearchPolyfillTests
             var rect = body.getBoundingClientRect();
             document.getElementById('result').textContent = 'W:' + rect.width + ',H:' + rect.height + ',TOP:' + rect.top;
         ");
-        Assert.Contains("TOP:0", result);
+        // The body's own box: within its margin of 8px, and as high as the empty div in it.
+        Assert.Contains("W:1008,H:0,TOP:8", result);
     }
 
     [Fact(Timeout = 600000)]
@@ -841,8 +842,9 @@ public class GoogleSearchPolyfillTests
             ].join('|');
         ");
 
+        // A <g> is not hit itself, only the shapes in it.
         Assert.Contains(
-            "middleRect2,middleRect1,middleG2,middleG1,svgRoot|image2,image1,imageGroup,svgRoot|foDiv,fo,svgRoot|translatedRect2,translatedRect1,translatedInner,translatedOuter,svgRoot",
+            "middleRect2,middleRect1,svgRoot,BODY,HTML|image2,image1,svgRoot,BODY|foDiv,fo,svgRoot|translatedRect2,translatedRect1,svgRoot,BODY,HTML",
             result);
     }
 
@@ -2462,7 +2464,9 @@ document.getElementById('result').textContent =
                 buildContainer('1') + '|' + buildContainer('2');
         ");
 
-        Assert.Contains("0,0,300,240|0,0,300,240", result);
+        // The target is near the right edge of the box already when that is scrolled as little as it takes
+        // to show it: 320px less the 120px of the box, as in Chromium, which hides its scrollbars there.
+        Assert.Contains("0,0,200,240|0,0,200,240", result);
     }
 
     [Fact(Timeout = 600000)]
@@ -2547,7 +2551,9 @@ document.getElementById('result').textContent =
             ].join('|');
         ");
 
-        Assert.Contains("-200,200|-150,100|-100,-150", result);
+        // Chromium's. An axis that runs backwards is scrolled from 0 to less, and the target, placed from the
+        // top left of the box, sticks out of it at the end that 0 shows. So it is as much in view as it can be.
+        Assert.Contains("0,200|0,100|0,0", result);
     }
 
     [Fact(Timeout = 600000)]

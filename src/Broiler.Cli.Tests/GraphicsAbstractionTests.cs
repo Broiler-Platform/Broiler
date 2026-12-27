@@ -1674,6 +1674,12 @@ public class GraphicsAbstractionTests
             charFitWidth = 9;
         }
 
+        public RectangleF MeasureInk(FontAdapter font, string text)
+        {
+            Calls.Add("MeasureInk");
+            return new RectangleF(1, 2, 5, 6);
+        }
+
         public bool TryDrawString(BCanvas canvas, FontAdapter font, string text, BColor color, PointF point)
         {
             Calls.Add("TryDrawString");
