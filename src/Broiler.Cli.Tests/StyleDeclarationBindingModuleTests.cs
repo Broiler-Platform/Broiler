@@ -157,21 +157,23 @@ public sealed class StyleDeclarationBindingModuleTests
     }
 
     [Fact(Timeout = 600000)]
-    public void Assigning_ElementStyle_A_NonString_Is_A_No_Op()
+    public void Assigning_ElementStyle_A_NonString_Sets_It_As_Text()
     {
         using var bridge = Attach(out var context,
             "<!DOCTYPE html><html><body><div id='d' style='color: green'></div></body></html>");
 
-        // The element.style assignment setter only acts on a string RHS (a quirk preserved from the
-        // original bridge setter); a non-string assignment leaves the existing inline style intact.
+        // The assignment goes to cssText, which takes what it gets as a string. "123" declares nothing, so what
+        // was declared goes, and the attribute stays, empty.
         var result = context.Eval("""
             (() => {
                 var d = document.getElementById('d');
                 d.style = 123;
-                return d.style.color + '|' + (d.getAttribute('style').indexOf('green') >= 0);
+                var afterNumber = d.style.color + '|' + (d.getAttribute('style') === '');
+                d.style = { toString() { return 'color: red'; } };
+                return afterNumber + '|' + d.style.color;
             })()
             """);
 
-        Assert.Equal("green|true", result.ToString());
+        Assert.Equal("|true|red", result.ToString());
     }
 }

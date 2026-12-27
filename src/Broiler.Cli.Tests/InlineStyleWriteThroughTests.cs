@@ -59,16 +59,16 @@ function mark(v) {{ document.getElementById('result').textContent = 'MARK=[' + (
     [Fact(Timeout = 600000)]
     public void RemoveProperty_Reflects_Live_In_GetAttribute()
     {
-        // Removing the only property empties the declaration → getAttribute("style") is null/empty live.
+        // Removing the only property empties the declaration → getAttribute("style") is empty live.
         var result = Run("t.style.removeProperty('color'); mark(t.getAttribute('style'));");
         Assert.Contains("MARK=[]", result);
     }
 
     [Fact(Timeout = 600000)]
-    public void Emptying_All_Properties_Removes_The_Style_Attribute_Live()
+    public void Emptying_All_Properties_Leaves_An_Empty_Style_Attribute_Live()
     {
-        var result = Run("t.style.removeProperty('color'); mark(t.hasAttribute('style'));");
-        Assert.Contains("MARK=[false]", result);
+        var result = Run("t.style.removeProperty('color'); mark(t.getAttribute('style') === '');");
+        Assert.Contains("MARK=[true]", result);
     }
 
     [Fact(Timeout = 600000)]
