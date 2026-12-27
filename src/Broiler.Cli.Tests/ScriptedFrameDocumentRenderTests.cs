@@ -43,7 +43,9 @@ public class ScriptedFrameDocumentRenderTests : IDisposable
     /// </summary>
     private (int R, int G, int B) RenderFrameCentre(string frameSrc, string script = "")
     {
-        var pageUrl = new Uri(Path.Combine(_directory, "page.html")).AbsoluteUri;
+        // Over http: a file: page may not reach into a frame beside it.
+        using var site = new LoopbackSite(_directory);
+        var pageUrl = site.PageUrl;
         var html = $$"""
 <!DOCTYPE html>
 <body style="margin:0;background:green">
@@ -60,7 +62,8 @@ public class ScriptedFrameDocumentRenderTests : IDisposable
         bridge.FlushTimers();
 
         using var bitmap = HtmlRender.RenderToImageWithStyleSet(
-            bridge.SerializeToHtml(), 400, 300, baseUrl: pageUrl);
+            bridge.SerializeToHtml(), 400, 300,
+            baseUrl: new Uri(Path.Combine(_directory, "page.html")).AbsoluteUri); // a frame nobody touched is read from disk
         var pixel = bitmap.GetPixel(FrameWidth / 2, FrameHeight / 2);
         return (pixel.R, pixel.G, pixel.B);
     }

@@ -1,6 +1,7 @@
 using Broiler.HtmlBridge;
 using Broiler.HtmlBridge.Dom;
 using Broiler.HtmlBridge.Logging;
+using Broiler.Net.Http;
 using Broiler.JavaScript.Engine;
 
 namespace Broiler.Cli.Tests;
@@ -18,11 +19,10 @@ namespace Broiler.Cli.Tests;
 /// calls <c>fetch(this._url)</c>.
 /// </para>
 /// <para>
-/// What is asserted is the URL the binding resolved, not a response body. The page URLs use the
-/// reserved <c>.invalid</c> TLD (RFC 2606), which cannot resolve anywhere, so these reach no host:
-/// the request fails, and the resolved URL is still what the binding reports as
-/// <c>response.url</c> — on the error path as much as the success path. A request that fails is the
-/// expected outcome here; a request that was never made because the URI would not parse is the bug.
+/// What is asserted is the URL that was asked for, not a response body: a handler stands in for the
+/// network and records it. A request that fails rejects the promise and so has no
+/// <c>response.url</c> to read, which is why the answer here is a success. The remaining tests use
+/// the reserved <c>.invalid</c> TLD (RFC 2606), which cannot resolve anywhere.
 /// </para>
 /// </summary>
 public sealed class FetchRelativeUrlTests
@@ -71,15 +71,21 @@ public sealed class FetchRelativeUrlTests
     [InlineData("https://absolute.invalid/kept", "https://absolute.invalid/kept")]
     public void FetchResolvesItsInputAgainstThePageUrl(string requested, string expected)
     {
-        var (context, bridge) = Attach();
-        using var _ = context;
-        using var __ = bridge;
+        var requestedUrls = new List<string>();
+        using var network = new BrowserNetworkSession(new() { Handler = new AnswerEverything(requestedUrls) });
+        using var context = new JSContext();
+        using var bridge = new DomBridge(new DomBridgeSessionOptions { Network = network, Cookies = network });
+        bridge.Attach(context, "<!doctype html><html><body></body></html>", PageUrl);
 
-        var errors = ErrorsDuring(() => context.Eval(
-            $"globalThis.__resolved = null; fetch('{requested}').then(function(r) {{ globalThis.__resolved = r.url; }});"));
+        var errors = ErrorsDuring(() =>
+        {
+            // no-cors, because two of the targets are on another origin and nothing here is about CORS.
+            context.Eval($"fetch('{requested}', {{ mode: 'no-cors' }});");
+            FetchContentTypeTests.WaitForRequests(bridge);
+        });
 
         AssertNoInvalidUriError(errors);
-        Assert.Equal(expected, context.Eval("String(globalThis.__resolved)").ToString());
+        Assert.Equal(expected, Assert.Single(requestedUrls));
     }
 
     /// <summary>
@@ -118,21 +124,39 @@ public sealed class FetchRelativeUrlTests
     }
 
     /// <summary>
-    /// A target that resolves against nothing is a failed request, not a failed script: the binding
-    /// reports an error <c>Response</c> the way it reports any other network failure. Throwing would
+    /// A target that resolves against nothing is a failed request, not a failed script: the promise
+    /// rejects with a <c>TypeError</c>, as it does for any other network failure. Throwing would
     /// abort the whole calling script over one beacon.
     /// </summary>
     [Fact(Timeout = 600000)]
-    public void AnUnresolvableTarget_YieldsAnErrorResponse_RatherThanThrowing()
+    public void AnUnresolvableTarget_RejectsThePromise_RatherThanThrowing()
     {
-        var (context, bridge) = Attach(url: string.Empty);
-        using var _ = context;
-        using var __ = bridge;
+        const string script = """
+            var out = document.getElementById('result');
+            fetch('/gen_204').catch(function(e) { out.textContent += e.name; });
+            out.textContent = 'went on|';
+            """;
 
-        var thrown = Record.Exception(() => context.Eval(
-            "globalThis.__type = null; fetch('/gen_204').then(function(r) { globalThis.__type = r.type; });"));
+        var result = new ScriptEngine().Execute(
+            [script], "<!doctype html><html><body><div id=\"result\"></div></body></html>", string.Empty);
 
-        Assert.Null(thrown);
-        Assert.Equal("error", context.Eval("String(globalThis.__type)").ToString());
+        Assert.Contains(">went on|TypeError<", result);
+    }
+
+    /// <summary>Stands in for the network: records each URL and answers 200.</summary>
+    private sealed class AnswerEverything(List<string> urls) : HttpMessageHandler
+    {
+        protected override HttpResponseMessage Send(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            lock (urls) urls.Add(request.RequestUri!.AbsoluteUri);
+            return new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+            {
+                RequestMessage = request,
+                Content = new StringContent("ok"),
+            };
+        }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(Send(request, cancellationToken));
     }
 }

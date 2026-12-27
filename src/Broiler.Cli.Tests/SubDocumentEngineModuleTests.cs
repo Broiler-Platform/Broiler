@@ -41,14 +41,26 @@ public sealed class SubDocumentEngineModuleTests
         Assert.True(EngineModuleSupport.Available,
             "engine module path expected active on the pinned engine (98b07636)");
 
-        using var context = new BridgeModuleContext(csp: null, pageUrl: "file:///host.html");
-        var bridge = new DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
-        bridge.Attach(context, FrameHost, "file:///host.html");
-
-        context.Eval(SetSrcdocWithModule);
+        // A frame's module runs as a job of the frame's own window, and the queue those go to comes from
+        // the engine that runs the page. (Read a moment after the frame's load event: that should wait for
+        // the module and does not yet.)
+        var html = $$"""
+            <!DOCTYPE html><html><body><iframe id="fr"></iframe><div id="result">not run</div>
+            <script type="module">
+            document.getElementById('fr').onload = function () {
+                setTimeout(function () {
+                    document.getElementById('result').textContent = 'marker:' + {{ReadSubDocMarker}};
+                }, 200);
+            };
+            {{SetSrcdocWithModule}};
+            </script></body></html>
+            """;
+        var page = ScriptExtractionService.ExtractAll(html, "file:///host.html");
+        var result = new ScriptEngine().Execute(
+            page.Scripts, page.DeferredScripts, html, "file:///host.html", page.ModuleRoots);
 
         // The iframe's module imported the value and wrote it onto the sub-document DOM.
-        Assert.Equal("eng", context.Eval(ReadSubDocMarker).StringValue);
+        Assert.Contains(">marker:eng<", result);
     }
 
     [Fact(Timeout = 600000)]

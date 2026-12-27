@@ -4,6 +4,7 @@ using System.Text;
 using Broiler.HtmlBridge;
 using Broiler.HtmlBridge.Dom;
 using Broiler.HtmlBridge.Logging;
+using Broiler.HtmlBridge.Scripting;
 using Broiler.JavaScript.Engine;
 
 namespace Broiler.Cli.Tests;
@@ -51,9 +52,8 @@ public sealed class FetchContentTypeTests
         RenderLogger.EntryLogged += Handler;
         try
         {
-            // The binding's network call is synchronous (SendAsync(...).GetAwaiter().GetResult()), so
-            // the origin has recorded the request by the time Eval returns — nothing to wait for.
             context.Eval(script);
+            WaitForRequests(bridge);
         }
         finally
         {
@@ -63,16 +63,21 @@ public sealed class FetchContentTypeTests
         lock (errors) return [.. errors];
     }
 
+    /// <summary>
+    /// A request goes out while the page runs on, so the bridge's queue is drained until everything
+    /// the script asked for has been answered and delivered.
+    /// </summary>
+    internal static void WaitForRequests(DomBridge bridge) =>
+        AsyncDrainOperations.DrainUntilSettled(new MicroTaskQueue(), bridge);
+
     private static void AssertNoInvalidFormatError(List<string> errors) =>
         Assert.DoesNotContain(errors, e => e.Contains("format of value", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
-    /// The reported failure, and its neighbours. The expected value is the parsed header re-rendered,
-    /// which inserts the conventional space after <c>;</c> — the media type and every parameter
-    /// survive, which is what the page and the server care about.
+    /// The reported failure, and its neighbours. The header arrives exactly as the page wrote it.
     /// </summary>
     [Theory]
-    [InlineData("application/x-www-form-urlencoded;charset=utf-8", "application/x-www-form-urlencoded; charset=utf-8")]
+    [InlineData("application/x-www-form-urlencoded;charset=utf-8", "application/x-www-form-urlencoded;charset=utf-8")]
     [InlineData("application/x-www-form-urlencoded; charset=UTF-8", "application/x-www-form-urlencoded; charset=UTF-8")]
     [InlineData("text/plain; charset=UTF-8", "text/plain; charset=UTF-8")]
     [InlineData("multipart/form-data; boundary=----WebKitFormBoundaryhQ1", "multipart/form-data; boundary=----WebKitFormBoundaryhQ1")]
@@ -117,7 +122,8 @@ public sealed class FetchContentTypeTests
         var request = Assert.Single(origin.Requests);
         Assert.Equal("POST", request.Method);
         Assert.Equal("/gen_204", request.Path);
-        Assert.Equal("application/x-www-form-urlencoded; charset=utf-8", request.ContentType);
+        // XMLHttpRequest corrects the charset of a string body, spelling it as UTF-8 (XHR, send()).
+        Assert.Equal("application/x-www-form-urlencoded;charset=UTF-8", request.ContentType);
         Assert.Equal("ei=abc&s=web", request.Body);
     }
 
@@ -134,7 +140,7 @@ public sealed class FetchContentTypeTests
 
         AssertNoInvalidFormatError(errors);
         var request = Assert.Single(origin.Requests);
-        Assert.Equal("text/plain; charset=utf-8", request.ContentType);
+        Assert.Equal("text/plain;charset=UTF-8", request.ContentType);
     }
 
     /// <summary>
@@ -156,7 +162,7 @@ public sealed class FetchContentTypeTests
 
         AssertNoInvalidFormatError(errors);
         var request = Assert.Single(origin.Requests);
-        Assert.Equal("application/x-www-form-urlencoded; charset=iso-8859-1", request.ContentType);
+        Assert.Equal("application/x-www-form-urlencoded;charset=iso-8859-1", request.ContentType);
         Assert.Equal("q=café—über", request.Body);
     }
 
@@ -186,23 +192,20 @@ public sealed class FetchContentTypeTests
     [Fact(Timeout = 600000)]
     public void Fetch_WithAParameterisedContentType_ResolvesWithTheOriginsResponse()
     {
-        using var origin = new RecordingOrigin();
+        using var site = new LoopbackSite().Add("/post", "ok", "text/plain");
 
-        var status = string.Empty;
-        using var context = new JSContext();
-        using var bridge = new DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
-        bridge.Attach(context, "<!doctype html><html><body></body></html>", origin.PageUrl);
-        context.Eval("""
-            globalThis.__status = null;
+        var result = site.Run("""
+            <!doctype html><html><body><div id="result"></div>
+            <script>
             fetch('/post', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8' },
                 body: 'q=broiler'
-            }).then(function(r) { globalThis.__status = r.status + '|' + r.type; });
+            }).then(function(r) { document.getElementById('result').textContent = r.status + '|' + r.type; });
+            </script></body></html>
             """);
-        status = context.Eval("String(globalThis.__status)").ToString();
 
-        Assert.Equal("200|basic", status);
+        Assert.Contains(">200|basic<", result);
     }
 }
 

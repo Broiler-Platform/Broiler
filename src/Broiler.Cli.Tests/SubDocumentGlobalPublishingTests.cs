@@ -33,10 +33,11 @@ public class SubDocumentGlobalPublishingTests : IDisposable
     /// and returns what it assigned to <c>globalThis.result</c>.</summary>
     private string Probe(string script)
     {
-        var pageUrl = new Uri(Path.Combine(_directory, "page.html")).AbsoluteUri;
+        // Over http: a file: page may not reach into a frame beside it.
+        using var site = new LoopbackSite(_directory);
         using var context = new JSContext();
         var bridge = new DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
-        bridge.Attach(context, """<!DOCTYPE html><body><iframe src="child.html"></iframe></body>""", pageUrl);
+        bridge.Attach(context, """<!DOCTYPE html><body><iframe src="child.html"></iframe></body>""", site.PageUrl);
         bridge.FireWindowLoadEvent();
         bridge.FlushTimers();
         context.Eval($"var result = ''; {script}");
@@ -108,12 +109,13 @@ public class SubDocumentGlobalPublishingTests : IDisposable
 </body>
 """);
 
-        var pageUrl = new Uri(Path.Combine(_directory, "page.html")).AbsoluteUri;
+        // Over http: a file: page may not reach into a frame beside it.
+        using var site = new LoopbackSite(_directory);
         using var context = new JSContext();
         var bridge = new DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
         bridge.Attach(context,
             """<!DOCTYPE html><body><div id="marker"></div><iframe src="child.html"></iframe></body>""",
-            pageUrl);
+            site.PageUrl);
         bridge.FireWindowLoadEvent();
         bridge.FlushTimers();
         context.Eval("frames[0].window.stamp();");
