@@ -15,8 +15,7 @@ namespace Broiler.Cli.Tests;
 /// containing block is an <em>inline</em> element (a <c>position:relative</c>
 /// &lt;span&gt;) against the real inline-CB geometry
 /// (<c>CssBox.GetInlineBoundingBox</c>, CSS2.1 §10.1) — the case the bridge's
-/// estimator could not do, which is why <c>PromoteAbsPosFromInlineCBs</c> DOM-moves
-/// abspos children out of inline CBs on the baked path. Mirrors the
+/// estimator could not do. Mirrors the
 /// css-anchor-position <c>position-area-inline-container</c> family: the anchor is an
 /// abspos box inside the inline CB, so its rect comes from real layout, not inline flow.
 /// </summary>
