@@ -377,7 +377,7 @@ document.getElementById('result').textContent = r.join('|');
 </body></html>";
 
         var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
-        Assert.Contains("fontSize=5em", result);
+        Assert.Contains("fontSize=80px", result);
         Assert.Contains("cursor=help", result);
     }
 

@@ -95,7 +95,7 @@ r.push(m.usedJSHeapSize % (100 * 1024) === 0);
     }
 
     [Fact(Timeout = 600000)]
-    public void Navigation_Timing_Entry_Names_The_Protocol_It_Was_Fetched_Over()
+    public void Navigation_Timing_Entry_Claims_No_Protocol_For_A_Page_That_Was_Not_Fetched()
     {
         var result = Run(@"
 var entries = performance.getEntries();
@@ -104,7 +104,7 @@ var nav = entries[0];
 r.push(nav.entryType === 'navigation');
 r.push(nav.type === 'navigate');
 r.push(nav.name === 'https://example.test/page.html');
-r.push(nav.nextHopProtocol === 'http/1.1');
+r.push(nav.nextHopProtocol === '');   // this page was handed over as a string, not fetched
 r.push(nav.startTime === 0);
 r.push(performance.getEntriesByType('navigation')[0] === nav);
 r.push(performance.getEntriesByType('resource').length === 0);

@@ -1830,7 +1830,8 @@ document.getElementById('result').textContent =
 
         var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
 
-        const string expectedMarker = "expected=60|actual=60|clientRects=2";
+        // Each of the two boxes answers with its own rect and with that of the text in it.
+        const string expectedMarker = "expected=60|actual=60|clientRects=4";
         var markerStart = result.IndexOf("expected=", StringComparison.Ordinal);
         var markerEnd = markerStart < 0 ? -1 : result.IndexOf('<', markerStart);
         var actualMarker = markerStart < 0

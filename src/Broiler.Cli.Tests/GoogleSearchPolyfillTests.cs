@@ -333,49 +333,42 @@ public class GoogleSearchPolyfillTests
     }
 
     [Fact(Timeout = 600000)]
-    public void Navigator_SendBeacon_Forwards_Post_Body_And_Keepalive_To_Fetch()
+    public void Navigator_SendBeacon_Posts_Its_Body()
     {
-        var result = ExecJs(@"
-            var originalFetch = fetch;
-            fetch = window.fetch = function(url, opts) {
-                document.getElementById('result').textContent = [
-                    'RESULT',
-                    url,
-                    opts && opts.method,
-                    opts && opts.body,
-                    opts && (opts.keepalive === true)
-                ].join('|');
-                return {
-                    then: function(resolve) {
-                        if (typeof resolve === 'function') {
-                            resolve(new Response('', { status: 204 }));
-                        }
-                        return { catch: function() {} };
-                    }
-                };
-            };
-            var ok = navigator.sendBeacon('https://example.com/log', 'data=1');
-            fetch = window.fetch = originalFetch;
-            document.getElementById('result').textContent += '|' + ok;
-        ");
+        using var site = new LoopbackSite().Add("/log", "", "text/plain");
 
-        Assert.Contains("RESULT|https://example.com/log|POST|data=1|true|true", result);
+        var result = site.Run("""
+            <!DOCTYPE html><html><body><div id="result"></div>
+            <script>
+            var ok = navigator.sendBeacon('/log', 'data=1');
+            document.getElementById('result').textContent = 'RESULT:' + ok;
+            </script></body></html>
+            """);
+
+        Assert.Contains("RESULT:true", result);
+        var request = Assert.Single(site.Requests);
+        Assert.Equal("POST", request.Method);
+        Assert.Equal("/log", request.Path);
+        Assert.Equal("data=1", request.Body);
     }
 
     [Fact(Timeout = 600000)]
-    public void Navigator_SendBeacon_Returns_False_When_Fetch_Throws()
+    public void Navigator_SendBeacon_Does_Not_Go_Through_The_Pages_Fetch()
     {
-        var result = ExecJs(@"
-            var originalFetch = fetch;
-            fetch = window.fetch = function() {
-                throw new Error('boom');
-            };
-            var ok = navigator.sendBeacon('https://example.com/log', 'data');
-            fetch = window.fetch = originalFetch;
-            document.getElementById('result').textContent = 'RESULT:' + ok;
-        ");
+        // The user agent queues a beacon itself, so a page that replaced fetch neither sees nor
+        // breaks it.
+        using var site = new LoopbackSite().Add("/log", "", "text/plain");
 
-        Assert.Contains("RESULT:false", result);
+        var result = site.Run("""
+            <!DOCTYPE html><html><body><div id="result"></div>
+            <script>
+            fetch = window.fetch = function() { throw new Error('boom'); };
+            document.getElementById('result').textContent = 'RESULT:' + navigator.sendBeacon('/log', 'data');
+            </script></body></html>
+            """);
+
+        Assert.Contains("RESULT:true", result);
+        Assert.Equal("data", Assert.Single(site.Requests).Body);
     }
 
     [Fact(Timeout = 600000)]
@@ -1019,7 +1012,8 @@ public class GoogleSearchPolyfillTests
             ].join('|');
         ");
 
-        Assert.Contains("rectG|rectG,dinos,BODY,HTML|dinos", result);
+        // An area has no box: it stands in for the image as the topmost hit and is no entry of its own.
+        Assert.Contains("rectG|dinos,BODY,HTML|dinos", result);
     }
 
     [Fact(Timeout = 600000)]
@@ -2564,6 +2558,7 @@ document.getElementById('result').textContent =
         bridge.Attach(ctx, "<!DOCTYPE html><html><body></body></html>", "file:///test.html");
 
         var result = ctx.Eval("""
+            var report;
             (() => {
                 var scroller = document.createElement('div');
                 scroller.style.overflowY = 'hidden';
@@ -2584,10 +2579,8 @@ document.getElementById('result').textContent =
                 document.body.appendChild(scroller);
 
                 var interrupted = 0;
-                var scrollEvents = 0;
                 var scrollEnds = 0;
                 scroller.onscroll = function () {
-                    scrollEvents++;
                     if (scroller.scrollTop > 1 && scroller.scrollTop < 200) {
                         scroller.scrollTop = 1;
                         interrupted++;
@@ -2598,11 +2591,15 @@ document.getElementById('result').textContent =
                 };
 
                 scroller.scrollTop = 200;
-                return [scroller.scrollTop, interrupted, scrollEvents, scrollEnds].join('|');
+                report = function () { return [scroller.scrollTop, interrupted, scrollEnds].join('|'); };
+                return report();
             })()
             """);
 
-        Assert.Equal("1|1|2|1", result.ToString());
+        // Nothing moves in the call itself; the animation runs in later frames, where the handler stops it.
+        Assert.Equal("0|0|0", result.ToString());
+        FetchContentTypeTests.WaitForRequests(bridge);
+        Assert.Equal("1|1|1", ctx.Eval("report()").ToString());
     }
 
     [Fact(Timeout = 600000)]
@@ -2625,9 +2622,10 @@ document.getElementById('result').textContent =
             }
 
             document.getElementById('result').textContent =
-                measure('1') + '|' + measure('2');
+                String(measure('1') === measure('2')) + '|' + (parseInt(measure('1')) > 0);
         ");
-        Assert.Contains("40,80|40,80", result);
+        // How wide a "0" is depends on the installed monospace font; that zoom leaves it alone does not.
+        Assert.Contains("true|true", result);
     }
 
     [Fact(Timeout = 600000)]
@@ -2924,6 +2922,7 @@ document.getElementById('result').textContent =
             document.body.style.margin = '0';
 
             function measure(zoom) {
+                document.documentElement.style.lineHeight = '20px';
                 var box = document.createElement('div');
                 box.style.width = '3rlh';
                 box.style.height = '2rlh';
@@ -2938,7 +2937,7 @@ document.getElementById('result').textContent =
             document.getElementById('result').textContent =
                 measure('1') + '|' + measure('2');
         ");
-        Assert.Contains("57.599999999999994,38.4|57.599999999999994,38.4", result);
+        Assert.Contains("60,40|60,40", result);
     }
 
     // ---------------------------------------------------------------
@@ -2953,7 +2952,7 @@ document.getElementById('result').textContent =
             img.src = 'test.png';
             document.getElementById('result').textContent = 'SRC:' + img.src + ',W:' + img.width;
         ");
-        Assert.Contains("SRC:test.png", result);
+        Assert.Contains("/test.png,W:", result);
         Assert.Contains("W:0", result);
     }
 

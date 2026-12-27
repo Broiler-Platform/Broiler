@@ -317,7 +317,8 @@ document.getElementById('result').textContent = [elementCount, documentCount, wi
 
         var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
 
-        Assert.Contains(">1,1,1<", result);
+        // The window hears both events: the first one bubbles up to it.
+        Assert.Contains(">1,1,2<", result);
     }
 
     [Fact(Timeout = 600000)]

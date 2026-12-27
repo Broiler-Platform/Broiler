@@ -86,10 +86,10 @@ document.getElementById('result').textContent = r.join(';');
 
         var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
 
-        Assert.Contains("div1=rgb(0, 0, 255)|16px|normal|static", result);
-        Assert.Contains("div2=rgb(0, 0, 0)|25px|normal|static", result);
+        Assert.Contains("div1=rgb(0, 0, 255)|16px|400|static", result);
+        Assert.Contains("div2=rgb(0, 0, 0)|25px|400|static", result);
         Assert.Contains("div3=rgb(0, 0, 0)|16px|900|static", result);
-        Assert.Contains("div4=rgb(0, 0, 0)|16px|normal|static", result);
+        Assert.Contains("div4=rgb(0, 0, 0)|16px|400|static", result);
     }
 
     [Fact(Timeout = 600000)]
@@ -139,10 +139,10 @@ document.getElementById('result').textContent = r.join(';');
 
         var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
 
-        Assert.Contains("div1=rgb(0, 0, 255)|16px|normal|static", result);
-        Assert.Contains("div2=rgb(0, 0, 0)|25px|normal|static", result);
+        Assert.Contains("div1=rgb(0, 0, 255)|16px|400|static", result);
+        Assert.Contains("div2=rgb(0, 0, 0)|25px|400|static", result);
         Assert.Contains("div3=rgb(0, 0, 0)|16px|900|static", result);
-        Assert.Contains("div4=rgb(0, 0, 0)|16px|normal|static", result);
+        Assert.Contains("div4=rgb(0, 0, 0)|16px|400|static", result);
     }
 
     [Fact(Timeout = 600000)]

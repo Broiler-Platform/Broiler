@@ -1644,7 +1644,7 @@ document.getElementById('score').textContent = ws;
 <div id=""result""></div>
 <script>
 var r = [];
-var doc = document.implementation.createDocument('', 'html', null);
+var doc = document.implementation.createDocument('http://www.w3.org/1999/xhtml', 'html', null);
 doc.documentElement.appendChild(doc.createElement('body'));
 var t1 = doc.body.appendChild(doc.createElement('t1'));
 var t2 = doc.body.appendChild(doc.createElement('t2'));
@@ -1654,34 +1654,35 @@ var t4 = doc.body.appendChild(doc.createElement('t4'));
 // Simple test: iterate forward, remove during previousNode
 var callCount2 = 0;
 var i2 = doc.createNodeIterator(doc.body, 0xFFFFFFFF, null, false);
-var fwd1 = i2.nextNode(); r.push('fwd1=' + (fwd1 ? fwd1.tagName : 'null'));
-var fwd2 = i2.nextNode(); r.push('fwd2=' + (fwd2 ? fwd2.tagName : 'null'));
-var fwd3 = i2.nextNode(); r.push('fwd3=' + (fwd3 ? fwd3.tagName : 'null'));
-var fwd4 = i2.nextNode(); r.push('fwd4=' + (fwd4 ? fwd4.tagName : 'null'));
-var fwd5 = i2.nextNode(); r.push('fwd5=' + (fwd5 ? fwd5.tagName : 'null'));
+var fwd1 = i2.nextNode(); r.push('fwd1=' + (fwd1 ? fwd1.localName : 'null'));
+var fwd2 = i2.nextNode(); r.push('fwd2=' + (fwd2 ? fwd2.localName : 'null'));
+var fwd3 = i2.nextNode(); r.push('fwd3=' + (fwd3 ? fwd3.localName : 'null'));
+var fwd4 = i2.nextNode(); r.push('fwd4=' + (fwd4 ? fwd4.localName : 'null'));
+var fwd5 = i2.nextNode(); r.push('fwd5=' + (fwd5 ? fwd5.localName : 'null'));
 // Now referenceNode = t4, pointerBefore = false
 // Remove t4
 doc.body.removeChild(t4);
-r.push('after_remove_ref=' + (i2.referenceNode ? i2.referenceNode.tagName : 'null'));
+r.push('after_remove_ref=' + (i2.referenceNode ? i2.referenceNode.localName : 'null'));
 r.push('after_remove_pbr=' + i2.pointerBeforeReferenceNode);
 // previousNode should find t3
 var bk1 = i2.previousNode();
-r.push('bk1=' + (bk1 ? bk1.tagName : 'null'));
+r.push('bk1=' + (bk1 ? bk1.localName : 'null'));
 var bk2 = i2.previousNode();
-r.push('bk2=' + (bk2 ? bk2.tagName : 'null'));
+r.push('bk2=' + (bk2 ? bk2.localName : 'null'));
 var bk3 = i2.previousNode();
-r.push('bk3=' + (bk3 ? bk3.tagName : 'null'));
+r.push('bk3=' + (bk3 ? bk3.localName : 'null'));
 
 document.getElementById('result').textContent = r.join('|');
 </script>
 </body></html>";
         var result = CaptureService.ExecuteScriptsWithDom(html, "http://test/test.html");
         Console.WriteLine("NodeIterator: " + result);
-        // After removing t4 (pointerBefore=false), reference should shift to t3 (pointerBefore=true)
-        Assert.Contains("after_remove_ref=T3", result);
-        Assert.Contains("bk1=T2", result);
-        Assert.Contains("bk2=T1", result);
-        Assert.Contains("bk3=BODY", result);
+        // After removing t4 the reference moves to t3 with the pointer still behind it, so the first
+        // step back answers t3 itself.
+        Assert.Contains("after_remove_ref=t3|after_remove_pbr=false", result);
+        Assert.Contains("bk1=t3", result);
+        Assert.Contains("bk2=t2", result);
+        Assert.Contains("bk3=t1", result);
     }
 
     /// <summary>
@@ -1695,7 +1696,7 @@ document.getElementById('result').textContent = r.join('|');
 <div id=""result""></div>
 <script>
 var r = [];
-var doc = document.implementation.createDocument('', 'html', null);
+var doc = document.implementation.createDocument('http://www.w3.org/1999/xhtml', 'html', null);
 doc.documentElement.appendChild(doc.createElement('body'));
 var t1 = doc.body.appendChild(doc.createElement('t1'));
 var t2 = doc.body.appendChild(doc.createElement('t2'));
@@ -1717,15 +1718,15 @@ var i = doc.createNodeIterator(doc.documentElement.lastChild, 0xFFFFFFFF,
     function(node) { return filterFunctions[callCount++](node); }, true);
 
 try {
-    var n1 = i.nextNode(); r.push('n1=' + (n1 ? n1.tagName || n1.nodeName : 'null'));
-    var n2 = i.nextNode(); r.push('n2=' + (n2 ? n2.tagName || n2.nodeName : 'null'));
-    var n3 = i.nextNode(); r.push('n3=' + (n3 ? n3.tagName || n3.nodeName : 'null'));
-    var n4 = i.nextNode(); r.push('n4=' + (n4 ? n4.tagName || n4.nodeName : 'null'));
+    var n1 = i.nextNode(); r.push('n1=' + (n1 ? n1.localName || n1.nodeName : 'null'));
+    var n2 = i.nextNode(); r.push('n2=' + (n2 ? n2.localName || n2.nodeName : 'null'));
+    var n3 = i.nextNode(); r.push('n3=' + (n3 ? n3.localName || n3.nodeName : 'null'));
+    var n4 = i.nextNode(); r.push('n4=' + (n4 ? n4.localName || n4.nodeName : 'null'));
     doc.body.appendChild(t4);
-    var n5 = i.nextNode(); r.push('n5=' + (n5 ? n5.tagName || n5.nodeName : 'null'));
-    var p1 = i.previousNode(); r.push('p1=' + (p1 ? p1.tagName || p1.nodeName : 'null'));
-    var p2 = i.previousNode(); r.push('p2=' + (p2 ? p2.tagName || p2.nodeName : 'null'));
-    var p3 = i.previousNode(); r.push('p3=' + (p3 ? p3.tagName || p3.nodeName : 'null'));
+    var n5 = i.nextNode(); r.push('n5=' + (n5 ? n5.localName || n5.nodeName : 'null'));
+    var p1 = i.previousNode(); r.push('p1=' + (p1 ? p1.localName || p1.nodeName : 'null'));
+    var p2 = i.previousNode(); r.push('p2=' + (p2 ? p2.localName || p2.nodeName : 'null'));
+    var p3 = i.previousNode(); r.push('p3=' + (p3 ? p3.localName || p3.nodeName : 'null'));
 } catch(e) {
     r.push('ERROR=' + e.message);
 }
@@ -1734,14 +1735,14 @@ document.getElementById('result').textContent = r.join('|');
 </body></html>";
         var result = CaptureService.ExecuteScriptsWithDom(html, "http://test/test.html");
         Console.WriteLine("Full Test 2: " + result);
-        Assert.Contains("n1=BODY", result);
-        Assert.Contains("n2=T1", result);
-        Assert.Contains("n3=T2", result);
-        Assert.Contains("n4=T3", result);
-        Assert.Contains("n5=T4", result);
-        Assert.Contains("p1=T3", result);
-        Assert.Contains("p2=T2", result);
-        Assert.Contains("p3=T1", result);
+        Assert.Contains("n1=body", result);
+        Assert.Contains("n2=t1", result);
+        Assert.Contains("n3=t2", result);
+        Assert.Contains("n4=t3", result);
+        Assert.Contains("n5=t4", result);
+        Assert.Contains("p1=t3", result);
+        Assert.Contains("p2=t2", result);
+        Assert.Contains("p3=t1", result);
     }
 
     /// <summary>
@@ -2962,8 +2963,7 @@ document.getElementById('result').textContent =
 
         var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
         Assert.Contains("parent=16px", result);
-        // getComputedStyle returns the raw CSS value in this engine
-        Assert.Contains("child=2em", result);
+        Assert.Contains("child=32px", result);
         Assert.Contains("Scaled", result);
     }
 
@@ -3000,9 +3000,8 @@ document.getElementById('result').textContent =
 
         var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
         Assert.Contains("g=10px", result);
-        // getComputedStyle returns raw CSS values in this engine
-        Assert.Contains("p=2em", result);
-        Assert.Contains("c=1.5em", result);
+        Assert.Contains("p=20px", result);
+        Assert.Contains("c=30px", result);
         Assert.Contains("Deep", result);
     }
 

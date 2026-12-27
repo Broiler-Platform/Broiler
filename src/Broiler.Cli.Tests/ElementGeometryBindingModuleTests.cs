@@ -72,12 +72,12 @@ public sealed class ElementGeometryBindingModuleTests
     }
 
     [Fact(Timeout = 600000)]
-    public void GetClientRects_Returns_An_Array()
+    public void GetClientRects_Returns_A_DOMRectList()
     {
         var body = "<div id='a' style='width:100px;height:40px'></div>";
-        Assert.Equal("true,1", Eval(body,
+        Assert.Equal("[object DOMRectList],1", Eval(body,
             "(function(){var rects=document.getElementById('a').getClientRects();" +
-            "return Array.isArray(rects)+','+rects.length;})()"));
+            "return Object.prototype.toString.call(rects)+','+rects.length;})()"));
     }
 
     [Fact(Timeout = 600000)]

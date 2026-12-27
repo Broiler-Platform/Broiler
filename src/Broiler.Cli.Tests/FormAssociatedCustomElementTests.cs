@@ -270,9 +270,9 @@ public sealed class FormAssociatedCustomElementTests
     {
         using var bridge = Attach(out var context);
 
-        Assert.Equal("3/MY-IN/MY-IN/INPUT", Eval(context, """
+        Assert.Equal("FIELDSET/MY-IN/MY-IN/INPUT", Eval(context, """
             var els = document.getElementById('f1').elements;
-            return els.length + '/' + els[0].tagName + '/' + els[1].tagName + '/' + els[2].tagName;
+            return Array.from(els, function (el) { return el.tagName; }).join('/');
             """));
     }
 

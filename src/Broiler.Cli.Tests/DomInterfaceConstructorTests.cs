@@ -139,7 +139,7 @@ r.push(!('div' instanceof HTMLElement));
     }
 
     /// <summary>
-    /// The interfaces are not constructible, exactly as in a browser: their objects come from
+    /// These interfaces are not constructible, exactly as in a browser: their objects come from
     /// <c>document.createElement</c> and friends, so calling one directly throws rather than
     /// handing back a plain object that merely looks like an element.
     /// </summary>
@@ -147,15 +147,27 @@ r.push(!('div' instanceof HTMLElement));
     public void Interface_Constructors_Are_Not_Directly_Constructible()
     {
         var result = Run(@"
-var names = ['Element','HTMLElement','HTMLUnknownElement','Document',
-             'DocumentFragment','CharacterData','Text','Comment','Attr'];
+var names = ['Element','HTMLElement','HTMLUnknownElement','CharacterData','Attr'];
 for (var i = 0; i < names.length; i++) {
   var threw = false;
   try { new window[names[i]](); } catch (e) { threw = e instanceof TypeError; }
   r.push(threw);
 }
 ");
-        Assert.Contains("true,true,true,true,true,true,true,true,true", result);
+        Assert.Contains("true,true,true,true,true", result);
+    }
+
+    /// <summary>The DOM Standard gives these four a constructor of their own.</summary>
+    [Fact(Timeout = 600000)]
+    public void Document_Fragment_Text_And_Comment_Are_Constructible()
+    {
+        var result = Run(@"
+var names = ['Document','DocumentFragment','Text','Comment'];
+for (var i = 0; i < names.length; i++) {
+  try { r.push(new window[names[i]]().nodeType); } catch (e) { r.push(names[i] + ' ' + e.name); }
+}
+");
+        Assert.Contains("9,11,3,8", result);
     }
 
     /// <summary>

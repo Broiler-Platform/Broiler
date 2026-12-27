@@ -44,10 +44,12 @@ public sealed class DataUriStylesheetLinkTests : IDisposable
 window.onload = function() {
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'data:text/css,' + encodeURI('#probe { color: rgb(0, 128, 0); }');
+  link.href = 'data:text/css,' + encodeURIComponent('#probe { color: rgb(0, 128, 0); }');
+  link.onload = function() {
+    document.getElementById('out').textContent =
+      getComputedStyle(document.getElementById('probe')).color;
+  };
   document.head.appendChild(link);
-  document.getElementById('out').textContent =
-    getComputedStyle(document.getElementById('probe')).color;
 };
 </script>
 """);
@@ -66,7 +68,7 @@ window.onload = function() {
 window.onload = function() {
   var link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = 'data:text/css,' + encodeURI('#out { color: rgb(0, 128, 0); }');
+  link.href = 'data:text/css,' + encodeURIComponent('#out { color: rgb(0, 128, 0); }');
   link.addEventListener('load', function(e) { document.getElementById('out').textContent = 'load ' + (e.currentTarget === link); });
   link.addEventListener('error', function() { document.getElementById('out').textContent = 'error'; });
   document.head.appendChild(link);
@@ -123,14 +125,16 @@ document.getElementById('out').textContent = getComputedStyle(document.getElemen
 <div id="out">not run</div>
 <script>
 window.onload = function() {
-  var sheet = 'data:text/css,' + encodeURI('#probe { color: rgb(0, 128, 0); }');
+  var sheet = 'data:text/css,' + encodeURIComponent('#probe { color: rgb(0, 128, 0); }');
   document.getElementById('frame').srcdoc = '<link rel="stylesheet" href="' + sheet + '"><div id="probe">child</div>';
   var link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = sheet;
+  link.onload = function() {
+    document.getElementById('out').textContent =
+      getComputedStyle(document.getElementById('probe')).color;
+  };
   document.head.appendChild(link);
-  document.getElementById('out').textContent =
-    getComputedStyle(document.getElementById('probe')).color;
 };
 </script>
 """);

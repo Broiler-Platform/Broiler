@@ -1108,14 +1108,16 @@ document.getElementById('out').appendChild(p);
 
         var result = bridge.SerializeToHtml();
 
+        // The zooms multiply to 4. Font-relative lengths are written out in pixels, 1em being 20px and
+        // 1rem 10px before the zoom.
         Assert.Contains("id=\"icon\" width=\"400\" height=\"400\"", result);
-        Assert.Contains("id=\"box\" width=\"20rem\" height=\"400\"", result);
-        Assert.Contains("id=\"em-line\" y1=\"40\" y2=\"40\" x1=\"0\" x2=\"2em\" style=\"stroke-width: 8px\"", result);
-        Assert.Contains("id=\"rem-line\" y1=\"80\" y2=\"80\" x1=\"0\" x2=\"2rem\" style=\"stroke-width: 8px\"", result);
-        Assert.Contains("id=\"vw-line\" y1=\"120\" y2=\"120\" x1=\"0\" x2=\"4vw\" style=\"stroke-width: 8px\"", result);
+        Assert.Contains("id=\"box\" width=\"400\" height=\"400\"", result);
+        Assert.Contains("id=\"em-line\" y1=\"40\" y2=\"40\" x1=\"0\" x2=\"80\" stroke=\"lime\" stroke-width=\"8px\" style=\"stroke-width: 8px;", result);
+        Assert.Contains("id=\"rem-line\" y1=\"80\" y2=\"80\" x1=\"0\" x2=\"40\" stroke=\"lime\" stroke-width=\"8px\" style=\"stroke-width: 8px;", result);
+        Assert.Contains("id=\"vw-line\" y1=\"120\" y2=\"120\" x1=\"0\" x2=\"4vw\" stroke=\"lime\" stroke-width=\"8px\" style=\"stroke-width: 8px;", result);
         Assert.Contains("id=\"poly\" points=\"0,200 200,200 200,240 0,240\"", result);
         Assert.Contains("id=\"p\" d=\"M320,240H100\"", result);
-        Assert.Contains("id=\"label\" x=\"320\" y=\"240\" style=\"font-size: 40px\"", result);
+        Assert.Contains("id=\"label\" x=\"320\" y=\"240\" font-size=\"40px\" style=\"font-size: 40px\"", result);
     }
 
     [Fact(Timeout = 600000)]
@@ -1175,8 +1177,8 @@ document.getElementById('out').appendChild(p);
         bridge.ResolveAnchorPositions();
 
         var anchoredWidth =
-            context.Eval("document.getElementById('anchored').style.width").ToString();
-        Assert.Equal("137px", anchoredWidth);
+            context.Eval("document.getElementById('anchored').offsetWidth").ToString();
+        Assert.Equal("137", anchoredWidth);
     }
 
     [Fact(Timeout = 600000)]
@@ -1422,15 +1424,12 @@ document.getElementById('out').appendChild(p);
 
         var result = bridge.SerializeToHtml();
 
-        // Pinch-zoom scale 2 doubles the 10000px root height and the fixed
-        // element's 50vh/100vw box from 384x1024 to 768x2048.
-        Assert.Contains("<html style=\"height: 20000px\"", result);
-        Assert.Contains("id=\"fixed\" style=\"position: fixed; bottom: 0px; height: 768px; width: 2048px; overflow: scroll; background-color: gray\"", result);
-        // The visual viewport pans to pageTop=1384, so root scroll simulation
-        // serializes as -1384*2=-2768px and the fixed scroller keeps the
-        // target aligned by scaling its own 575.6px-ish internal scroll offset.
-        Assert.Contains("style=\"position: relative; top: -2768px", result);
-        Assert.Contains("style=\"position: relative; top: -1151.2px", result);
+        // Pinch-zoom is one zoom of 2 on the root, which the renderer applies to everything in it;
+        // the boxes keep the sizes the page gave them.
+        Assert.Contains("style=\"zoom: 2\"", result);
+        // The visual viewport pans to pageTop=1384, which is 1384*2=2768px of the zoomed page.
+        Assert.Contains("<html data-broiler-scroll-top=\"2768\"", result);
+        Assert.Matches("id=\"fixed\" data-broiler-scroll-top=\"[1-9]", result);
     }
 
     [Fact(Timeout = 600000)]

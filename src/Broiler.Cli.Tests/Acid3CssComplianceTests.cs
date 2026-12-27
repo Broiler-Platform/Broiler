@@ -1061,10 +1061,8 @@ document.getElementById('result').textContent = 'ws=' + cs.whiteSpace;
 </body></html>";
 
         var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
-        // "inherit" should be accepted as a valid value — Broiler's
-        // getComputedStyle preserves the keyword (does not resolve to the
-        // parent's computed value), so we check for "inherit" directly.
-        Assert.Contains("ws=inherit", result);
+        // The keyword is accepted, and the computed value is what it stands for.
+        Assert.Contains("ws=pre", result);
     }
 
     // ────────────── TODO-1 (D3): Viewport / box-model ──────────────
@@ -1482,7 +1480,8 @@ document.getElementById('result').textContent = r.join(',');
     /// <summary>
     /// Verifies that <c>getComputedStyle</c> returns correct CSS initial values
     /// for properties commonly queried by Acid3 that were not previously in
-    /// the initial-values dictionary (z-index, width, height, etc.).
+    /// the initial-values dictionary (z-index, max-width, etc.). Width and height
+    /// are left out: on a rendered box they answer with the used size, not <c>auto</c>.
     /// </summary>
     [Fact(Timeout = 600000)]
     public void GetComputedStyle_Returns_Correct_Initial_Values()
@@ -1497,8 +1496,6 @@ var r = [];
 r.push('zi=' + cs.zIndex);
 r.push('t=' + cs.top);
 r.push('l=' + cs.left);
-r.push('w=' + cs.width);
-r.push('h=' + cs.height);
 r.push('mw=' + cs.maxWidth);
 r.push('mh=' + cs.maxHeight);
 r.push('bs=' + cs.boxSizing);
@@ -1520,13 +1517,11 @@ document.getElementById('result').textContent = r.join(',');
         Assert.Contains("zi=auto", result);
         Assert.Contains("t=auto", result);
         Assert.Contains("l=auto", result);
-        Assert.Contains("w=auto", result);
-        Assert.Contains("h=auto", result);
         Assert.Contains("mw=none", result);
         Assert.Contains("mh=none", result);
         Assert.Contains("bs=content-box", result);
         Assert.Contains("ls=normal", result);
-        Assert.Contains("ws=normal", result);
+        Assert.Contains("ws=0px", result);
         Assert.Contains("ti=0px", result);
         Assert.Contains("ts=none", result);
         Assert.Contains("fv=normal", result);
