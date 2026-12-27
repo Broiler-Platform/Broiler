@@ -74,7 +74,7 @@ var sheet = document.styleSheets[0];
 r.push(sheet.cssRules.length === 1);
 // Change text content via firstChild.data
 sheet.ownerNode.firstChild.data = 'p { color: blue; } span { color: green; }';
-r.push(sheet.cssRules.length === 2);
+r.push(document.styleSheets[0].cssRules.length === 2);
 document.getElementById('result').textContent = r.join(',');
 </script>
 </body></html>";
@@ -96,7 +96,7 @@ var sheet = document.styleSheets[0];
 r.push(sheet.cssRules.length === 1);
 // Append a new text node with an additional rule
 sheet.ownerNode.appendChild(document.createTextNode('span { color: green; }'));
-r.push(sheet.cssRules.length === 2);
+r.push(document.styleSheets[0].cssRules.length === 2);
 document.getElementById('result').textContent = r.join(',');
 </script>
 </body></html>";

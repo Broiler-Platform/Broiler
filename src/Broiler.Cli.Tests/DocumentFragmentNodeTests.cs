@@ -71,13 +71,12 @@ public sealed class DocumentFragmentNodeTests
                 f.appendChild(p);
                 f.appendChild(document.createElement('b'));
                 var q = f.querySelector('.x');
-                // getElementById is intentionally NOT on the bridge's fragment surface (behaviour
-                // preserved across the migration) — assert its absence so the guard stays honest.
-                return f.children.length + '|' + (q === p) + '|' + (f.getElementById ? 'has-gebid' : 'no-gebid');
+                // A fragment is a NonElementParentNode as well, as a document is.
+                return f.children.length + '|' + (q === p) + '|' + (f.getElementById('pp') === p) + '|' + f.getElementById('no');
             })()
             """);
 
-        Assert.Equal("2|true|no-gebid", result.ToString());
+        Assert.Equal("2|true|true|null", result.ToString());
     }
 
     [Fact(Timeout = 600000)]

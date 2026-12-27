@@ -99,7 +99,8 @@ document.getElementById('target').addEventListener('load', function(e) {
     }
 
     // A link created and populated while detached has not fetched anything, so the event is due on
-    // insertion — not on createElement, and not on the href write that preceded it.
+    // insertion — not on createElement, and not on the href write that preceded it. It is a task of its
+    // own, so it has not fired yet when appendChild() returns.
     [Fact(Timeout = 600000)]
     public void Detached_Link_Fires_On_Insertion_Not_Before()
     {
@@ -111,19 +112,24 @@ window.onload = function() {
   var l = document.createElement('link');
   l.rel = 'stylesheet';
   l.href = 'sheet.css';
-  l.addEventListener('load', function() { log.push('fired'); });
-  log.push('beforeInsert=' + log.length);
-  document.head.appendChild(l);
-  document.getElementById('out').textContent = log.join(',');
+  l.addEventListener('load', function() {
+    log.push('fired');
+    document.getElementById('out').textContent = log.join(',');
+  });
+  setTimeout(function() {
+    log.push('beforeInsert=' + log.length);
+    document.head.appendChild(l);
+    log.push('inserted=' + log.length);
+  }, 50);
 };
 </script>
 """);
 
-        Assert.Contains(">beforeInsert=0,fired<", result);
+        Assert.Contains(">beforeInsert=0,inserted=1,fired<", result);
     }
 
-    // Once per fetch: re-writing the same href is not a new fetch and must stay silent, while
-    // pointing the link at a different sheet is, and fires again.
+    // Once per sheet: writing the same href twice in a row fires one event, and pointing the link at a
+    // different sheet fires another.
     [Fact(Timeout = 600000)]
     public void The_Event_Fires_Once_Per_Href()
     {
@@ -137,14 +143,19 @@ window.onload = function() {
   t.addEventListener('load', function() { n++; });
   t.href = 'sheet.css';
   t.href = 'sheet.css';
-  var afterRepeat = n;
-  t.href = 'other.css';
-  document.getElementById('out').textContent = 'repeat=' + afterRepeat + ' repoint=' + n;
+  setTimeout(function() {
+    var afterRepeat = n;
+    t.href = 'other.css';
+    var atOnce = n;
+    setTimeout(function() {
+      document.getElementById('out').textContent = 'repeat=' + afterRepeat + ' atOnce=' + atOnce + ' repoint=' + n;
+    }, 50);
+  }, 50);
 };
 </script>
 """);
 
-        Assert.Contains(">repeat=1 repoint=2<", result);
+        Assert.Contains(">repeat=1 atOnce=1 repoint=2<", result);
     }
 
     // A link that is not a stylesheet is not a stylesheet fetch, so it fires nothing.

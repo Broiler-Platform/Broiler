@@ -1944,6 +1944,9 @@ sheet.insertRule('.second { color: blue; }', 1);
 r.push(sheet.cssRules.length === 2);
 r.push(sheet.cssRules[1].selectorText === '.second');
 styleEl.textContent = '.third { color: green; }';
+// The element has a new sheet now. The one with the inserted rule belongs to nothing.
+r.push(sheet.ownerNode === null);
+sheet = document.styleSheets[0];
 r.push(sheet.cssRules.length === 1);
 r.push(sheet.cssRules[0].selectorText === '.third');
 r.push(sheet.cssRules[1] === undefined);
@@ -1952,7 +1955,7 @@ document.getElementById('result').textContent = r.join(',');
 </body></html>";
 
         var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
-        Assert.Contains("true,true,true,true,true", result);
+        Assert.Contains("true,true,true,true,true,true", result);
     }
 
     [Fact(Timeout = 600000)]
