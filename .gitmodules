@@ -126,3 +126,6 @@
 [submodule "Broiler.Documents.Codecs.Pdf"]
 	path = Broiler.Documents.Codecs.Pdf
 	url = https://github.com/Broiler-Platform/Broiler.Documents.Codecs.Pdf.git
+[submodule "Broiler.ECMAScript"]
+	path = Broiler.ECMAScript
+	url = https://github.com/Broiler-Platform/Broiler.ECMAScript
