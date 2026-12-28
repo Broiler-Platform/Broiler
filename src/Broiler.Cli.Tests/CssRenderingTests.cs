@@ -254,18 +254,18 @@ document.getElementById('result').textContent = r.join(',');
 <script>
 var r = [];
 var rules = document.styleSheets[0].cssRules;
-r.push(rules.length === 5);
-r.push(rules[0].type === 2);
-r.push(rules[1].type === 3);
-r.push(rules[2].type === 6);
-r.push(rules[3].type === 5);
-r.push(rules[4].type === 1);
+// The numbers are CSSOM's CSSRule constants; a rule newer than those has type 0.
+r.push(rules.length === 4);
+r.push(rules[0].type === 3);
+r.push(rules[1].type === 6);
+r.push(rules[2].type === 5);
+r.push(rules[3].type === 1);
 document.getElementById('result').textContent = r.join(',');
 </script>
 </body></html>";
 
         var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
-        Assert.Contains("true,true,true,true,true,true", result);
+        Assert.Contains("true,true,true,true,true", result);
     }
 
     [Fact(Timeout = 600000)]
@@ -286,7 +286,7 @@ document.getElementById('result').textContent = r.join(',');
 var r = [];
 var sheet = document.styleSheets[0];
 var rule = sheet.cssRules[0];
-r.push(rule.type === 25);
+r.push(rule.type === 0);
 r.push(rule.parentStyleSheet === sheet);
 r.push(rule.parentRule === null);
 r.push(rule.name === '--roadmap-color');
@@ -326,19 +326,19 @@ document.getElementById('result').textContent = r.join(',');
 <script>
 var r = [];
 var rules = document.styleSheets[0].cssRules;
-r.push(rules.length === 5);
-r.push(rules[0].type === 2);
-r.push(rules[1].type === 3);
-r.push(rules[2].type === 25);
-r.push(rules[3].type === 5);
-r.push(rules[4].type === 1);
-r.push(rules[2].name === '--roadmap-gap');
+// The numbers are CSSOM's CSSRule constants; a rule newer than those has type 0.
+r.push(rules.length === 4);
+r.push(rules[0].type === 3);
+r.push(rules[1].type === 0);
+r.push(rules[2].type === 5);
+r.push(rules[3].type === 1);
+r.push(rules[1].name === '--roadmap-gap');
 document.getElementById('result').textContent = r.join(',');
 </script>
 </body></html>";
 
         var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
-        Assert.Contains("true,true,true,true,true,true,true", result);
+        Assert.Contains("true,true,true,true,true,true", result);
     }
 
     [Fact(Timeout = 600000)]
@@ -360,7 +360,7 @@ document.getElementById('result').textContent = r.join(',');
 var r = [];
 var sheet = document.styleSheets[0];
 var rule = sheet.cssRules[0];
-r.push(rule.type === 10);
+r.push(rule.type === 11);
 r.push(rule.parentStyleSheet === sheet);
 r.push(rule.parentRule === null);
 r.push(rule.name === 'roadmap-counter');
@@ -404,20 +404,20 @@ document.getElementById('result').textContent = r.join(',');
 <script>
 var r = [];
 var rules = document.styleSheets[0].cssRules;
-r.push(rules.length === 6);
-r.push(rules[0].type === 2);
-r.push(rules[1].type === 3);
-r.push(rules[2].type === 10);
-r.push(rules[3].type === 25);
-r.push(rules[4].type === 5);
-r.push(rules[5].type === 1);
-r.push(rules[2].name === 'roadmap-counter');
+// The numbers are CSSOM's CSSRule constants; a rule newer than those has type 0.
+r.push(rules.length === 5);
+r.push(rules[0].type === 3);
+r.push(rules[1].type === 11);
+r.push(rules[2].type === 0);
+r.push(rules[3].type === 5);
+r.push(rules[4].type === 1);
+r.push(rules[1].name === 'roadmap-counter');
 document.getElementById('result').textContent = r.join(',');
 </script>
 </body></html>";
 
         var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
-        Assert.Contains("true,true,true,true,true,true,true,true", result);
+        Assert.Contains("true,true,true,true,true,true,true", result);
     }
 
     [Fact(Timeout = 600000)]
@@ -1233,7 +1233,7 @@ document.getElementById('result').textContent = r.join(',');
 <script>
 var r = [];
 var rule = document.styleSheets[0].cssRules[0];
-r.push(rule.type === 11);
+r.push(rule.type === 12);
 r.push(rule.conditionText === '(display: flex)');
 r.push(rule.cssRules.length === 1);
 r.push(rule.cssRules[0].type === 1);
@@ -1315,9 +1315,10 @@ document.getElementById('result').textContent = r.join(',');
 <script>
 var r = [];
 var rules = document.styleSheets[0].cssRules;
+// The numbers are CSSOM's CSSRule constants; a rule newer than those has type 0.
 r.push(rules.length === 5);
 r.push(rules[0].type === 3);
-r.push(rules[1].type === 11);
+r.push(rules[1].type === 12);
 r.push(rules[2].type === 4);
 r.push(rules[3].type === 7);
 r.push(rules[4].type === 1);
@@ -1342,7 +1343,7 @@ document.getElementById('result').textContent = r.join(',');
 <script>
 var r = [];
 var rule = document.styleSheets[0].cssRules[0];
-r.push(rule.type === 12);
+r.push(rule.type === 0);
 r.push(rule.name === 'utilities');
 r.push(rule.cssRules.length === 1);
 r.push(rule.cssRules[0].type === 1);
@@ -1399,16 +1400,18 @@ var r = [];
 var rules = document.styleSheets[0].cssRules;
 var rule = rules[0];
 r.push(rules.length === 2);
-r.push(rule.type === 12);
-r.push(rule.name === 'base');
-r.push(rule.cssRules.length === 0);
+r.push(rule.type === 0);
+// The statement form names layers; it holds no rules (CSSLayerStatementRule).
+r.push(rule.nameList.length === 1 && rule.nameList[0] === 'base');
+r.push(rule.name === undefined);
+r.push(rule.cssRules === undefined);
 r.push(rule.cssText === '@layer base;');
 document.getElementById('result').textContent = r.join(',');
 </script>
 </body></html>";
 
         var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
-        Assert.Contains("true,true,true,true,true", result);
+        Assert.Contains("true,true,true,true,true,true", result);
     }
 
     [Fact(Timeout = 600000)]
@@ -1454,11 +1457,12 @@ document.getElementById('result').textContent = r.join(',');
 <script>
 var r = [];
 var rules = document.styleSheets[0].cssRules;
+// The numbers are CSSOM's CSSRule constants; a rule newer than those has type 0.
 r.push(rules.length === 6);
 r.push(rules[0].type === 3);
-r.push(rules[1].type === 12);
-r.push(rules[2].type === 12);
-r.push(rules[3].type === 11);
+r.push(rules[1].type === 0);
+r.push(rules[2].type === 0);
+r.push(rules[3].type === 12);
 r.push(rules[4].type === 4);
 r.push(rules[5].type === 1);
 document.getElementById('result').textContent = r.join(',');
@@ -1485,11 +1489,11 @@ var r = [];
 var rules = document.styleSheets[0].cssRules;
 var prefixedRule = rules[0];
 var defaultRule = rules[1];
-r.push(prefixedRule.type === 9);
+r.push(prefixedRule.type === 10);
 r.push(prefixedRule.prefix === 'svg');
 r.push(prefixedRule.namespaceURI === 'http://www.w3.org/2000/svg');
-r.push(defaultRule.type === 9);
-r.push(defaultRule.prefix === undefined);
+r.push(defaultRule.type === 10);
+r.push(defaultRule.prefix === '');
 r.push(defaultRule.namespaceURI === 'http://www.w3.org/1999/xhtml');
 document.getElementById('result').textContent = r.join(',');
 </script>
@@ -1512,7 +1516,7 @@ document.getElementById('result').textContent = r.join(',');
 <script>
 var r = [];
 var rule = document.styleSheets[0].cssRules[0];
-r.push(rule.type === 9);
+r.push(rule.type === 10);
 r.push(rule.prefix === 'mathml');
 r.push(rule.namespaceURI === 'http://www.w3.org/1998/Math/MathML');
 r.push(rule.cssText.indexOf('@namespace mathml') >= 0);
@@ -1542,11 +1546,12 @@ document.getElementById('result').textContent = r.join(',');
 <script>
 var r = [];
 var rules = document.styleSheets[0].cssRules;
+// The numbers are CSSOM's CSSRule constants; a rule newer than those has type 0.
 r.push(rules.length === 5);
 r.push(rules[0].type === 3);
-r.push(rules[1].type === 9);
-r.push(rules[2].type === 12);
-r.push(rules[3].type === 11);
+r.push(rules[1].type === 10);
+r.push(rules[2].type === 0);
+r.push(rules[3].type === 12);
 r.push(rules[4].type === 1);
 document.getElementById('result').textContent = r.join(',');
 </script>
@@ -1628,23 +1633,24 @@ document.getElementById('result').textContent = r.join(',');
 <div id=""result""></div>
 <script>
 var r = [];
+// A @namespace after any rule but @charset, @import and @layer; is invalid and dropped.
 var rules = document.styleSheets[0].cssRules;
-r.push(rules.length === 5);
+// The numbers are CSSOM's CSSRule constants; a rule newer than those has type 0.
+r.push(rules.length === 4);
 r.push(rules[0].type === 3);
 r.push(rules[1].type === 6);
-r.push(rules[2].type === 9);
-r.push(rules[3].type === 12);
-r.push(rules[4].type === 1);
+r.push(rules[2].type === 0);
+r.push(rules[3].type === 1);
 document.getElementById('result').textContent = r.join(',');
 </script>
 </body></html>";
 
         var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
-        Assert.Contains("true,true,true,true,true,true", result);
+        Assert.Contains("true,true,true,true,true", result);
     }
 
     [Fact(Timeout = 600000)]
-    public void CssCharsetRule_Exposes_Type_Encoding_And_CssText()
+    public void CssCharset_Is_Not_Exposed_As_A_Rule()
     {
         var html = @"<!DOCTYPE html>
 <html><head>
@@ -1656,31 +1662,29 @@ body { color: black; }
 <div id=""result""></div>
 <script>
 var r = [];
-var sheet = document.styleSheets[0];
-var rule = sheet.cssRules[0];
-r.push(rule.type === 2);
-r.push(rule.encoding === 'UTF-8');
-r.push(rule.cssText === '@charset ""UTF-8"";');
-r.push(rule.parentStyleSheet === sheet);
-r.push(rule.parentRule === null);
+// @charset names the encoding and is no rule: it does not appear in cssRules (CSS Syntax 3).
+var rules = document.styleSheets[0].cssRules;
+r.push(rules.length === 1);
+r.push(rules[0].type === 1);
+r.push(rules[0].selectorText === 'body');
 document.getElementById('result').textContent = r.join(',');
 </script>
 </body></html>";
 
         var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
-        Assert.Contains("true,true,true,true,true", result);
+        Assert.Contains("true,true,true", result);
     }
 
     [Fact(Timeout = 600000)]
-    public void CssCharsetRule_Preserves_Mixed_Rule_Order()
+    public void CssCharset_Does_Not_Shift_The_Rules_After_It()
     {
         var html = @"<!DOCTYPE html>
 <html><head>
 <style>
 @charset ""windows-1252"";
 @import url(""base.css"");
-@page :left { margin-top: 2cm; }
 @namespace svg ""http://www.w3.org/2000/svg"";
+@page :left { margin-top: 2cm; }
 @layer theme { .button { color: red; } }
 .plain { color: black; }
 </style>
@@ -1689,20 +1693,19 @@ document.getElementById('result').textContent = r.join(',');
 <script>
 var r = [];
 var rules = document.styleSheets[0].cssRules;
-r.push(rules.length === 6);
-r.push(rules[0].type === 2);
-r.push(rules[1].type === 3);
+// The numbers are CSSOM's CSSRule constants; a rule newer than those has type 0.
+r.push(rules.length === 5);
+r.push(rules[0].type === 3);
+r.push(rules[1].type === 10);
 r.push(rules[2].type === 6);
-r.push(rules[3].type === 9);
-r.push(rules[4].type === 12);
-r.push(rules[5].type === 1);
-r.push(rules[0].encoding === 'windows-1252');
+r.push(rules[3].type === 0);
+r.push(rules[4].type === 1);
 document.getElementById('result').textContent = r.join(',');
 </script>
 </body></html>";
 
         var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
-        Assert.Contains("true,true,true,true,true,true,true,true", result);
+        Assert.Contains("true,true,true,true,true,true", result);
     }
 
     // ────────────────────── Acid3-specific CSS patterns ──────────────────────
@@ -2076,7 +2079,7 @@ document.getElementById('result').textContent = cs.cursor;
 var cs = window.getComputedStyle(document.getElementById('target'));
 var r = [];
 r.push(cs.fontWeight === '700');
-r.push(cs.fontSize === '5em');
+r.push(cs.fontSize === '80px');
 document.getElementById('result').textContent = r.join(',');
 </script>
 </body></html>";

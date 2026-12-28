@@ -92,29 +92,33 @@ public sealed class NativeAnchorAbsInlineCbPipelineTests
 
         // The abspos anchor lays out at its inset position inside the abspos inline CB's
         // bounding box: (100,25) 200x50. So the anchor edges are left=100, right=300,
-        // top=25, bottom=75, and the CB (inline bounding box) is (0,0) 400x100.
+        // top=25, bottom=75, and the CB (inline bounding box) is 400 wide from (0,0) down to
+        // the bottom of the span, which the descent of its font puts below the spacer.
         var anchor = Box(g, doc, "anchor");
         Assert.Equal(100f, anchor.BorderBox.Left, 1);
         Assert.Equal(25f, anchor.BorderBox.Top, 1);
 
-        // 3x3 grid corner cells, each 100x25:
+        var bottom = Box(g, doc, "ic").BorderBox.Bottom;
+        Assert.True(bottom >= 100f);
+
+        // 3x3 grid corner cells:
         //   top left     [0..100]   x [0..25]
         //   top right    [300..400] x [0..25]
-        //   bottom left  [0..100]   x [75..100]
-        //   bottom right [300..400] x [75..100]
-        void AssertCorner(string id, float x, float y)
+        //   bottom left  [0..100]   x [75..bottom]
+        //   bottom right [300..400] x [75..bottom]
+        void AssertCorner(string id, float x, float y, float height)
         {
             var b = Box(g, doc, id).BorderBox;
             Assert.Equal(x, b.Left, 1);
             Assert.Equal(y, b.Top, 1);
             Assert.Equal(100f, b.Width, 1);
-            Assert.Equal(25f, b.Height, 1);
+            Assert.Equal(height, b.Height, 1);
         }
 
-        AssertCorner("tl", 0f, 0f);
-        AssertCorner("tr", 300f, 0f);
-        AssertCorner("bl", 0f, 75f);
-        AssertCorner("br", 300f, 75f);
+        AssertCorner("tl", 0f, 0f, 25f);
+        AssertCorner("tr", 300f, 0f, 25f);
+        AssertCorner("bl", 0f, 75f, bottom - 75f);
+        AssertCorner("br", 300f, 75f, bottom - 75f);
     }
 
     [Fact(Timeout = 600000)]

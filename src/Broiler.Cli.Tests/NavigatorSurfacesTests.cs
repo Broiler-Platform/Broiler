@@ -221,22 +221,22 @@ public sealed class NavigatorSurfacesTests
     }
 
     /// <summary>
-    /// The three that stay absent, pinned so their absence remains a decision rather than drifting
+    /// The two that stay absent, pinned so their absence remains a decision rather than drifting
     /// into an omission.
     /// </summary>
     /// <remarks>
     /// <c>connection</c> claims the user agent can report the connection's quality — Broiler
     /// measures none of it, and the interface has no "not known" state, so any value would be an
-    /// invention rather than a negative answer. <c>mediaDevices</c> and <c>mediaCapabilities</c> are
-    /// media surfaces whose capability decisions belong with the rest of media.
+    /// invention rather than a negative answer. <c>mediaCapabilities</c> is a media surface whose
+    /// capability decisions belong with the rest of media.
     /// </remarks>
     [Fact(Timeout = 600000)]
     public void The_Deliberately_Absent_Surfaces_Are_Absent()
     {
         using var bridge = Attach(out var context);
 
-        Assert.Equal("false,false,false", Eval(context, """
-            return ['connection', 'mediaDevices', 'mediaCapabilities'].map(function (name) {
+        Assert.Equal("false,false", Eval(context, """
+            return ['connection', 'mediaCapabilities'].map(function (name) {
                 return String(name in navigator);
             }).join(',');
             """));

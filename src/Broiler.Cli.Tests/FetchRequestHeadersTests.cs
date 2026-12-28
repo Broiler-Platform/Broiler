@@ -27,6 +27,7 @@ public sealed class FetchRequestHeadersTests
         using var bridge = new DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
         bridge.Attach(context, "<!doctype html><html><body></body></html>", origin.PageUrl);
         context.Eval(script);
+        FetchContentTypeTests.WaitForRequests(bridge);
     }
 
     private static string PostWith(RecordingOrigin origin, string headersLiteral, string body = "payload")
@@ -84,7 +85,7 @@ public sealed class FetchRequestHeadersTests
             """);
 
         var request = Assert.Single(origin.Requests);
-        Assert.Equal("application/x-www-form-urlencoded; charset=utf-8", request.ContentType);
+        Assert.Equal("application/x-www-form-urlencoded;charset=utf-8", request.ContentType);
         Assert.Equal("de", request.Header("Content-Language"));
         Assert.Equal("XMLHttpRequest", request.Header("X-Requested-With"));
         Assert.Equal("application/json", request.Header("Accept"));

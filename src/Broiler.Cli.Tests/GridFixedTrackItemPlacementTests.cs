@@ -74,14 +74,11 @@ public sealed class GridFixedTrackItemPlacementTests
         AssertPlacedInColumnsThreeToSix("display:grid;grid-template-columns:subgrid");
 
     [Fact(Timeout = 600000)]
-    public void AnAutoRow_StillGatesTheNestedGridChildAway()
+    public void AnAutoRow_KeepsTheNestedGridChildInItsColumns()
     {
         // No `grid-auto-rows`: the parent's rows are content-sized from the nested
-        // grid's measured height, which is exactly what the gate exists to distrust.
-        // The container still takes its width from the implicit columns, but the
-        // child is laid out by the approximation and spans the whole content box.
-        // Placing it correctly needs the row axis to stop depending on a single
-        // measurement, not a wider hole in this gate.
+        // grid's measured height. The container takes its width from the six implicit
+        // columns, and the child still spans the four it was placed in.
         var by = Measure(
             "<!DOCTYPE html><html><head><style>"
             + "html,body{margin:0;padding:0;font:10px/1 monospace}"
@@ -89,10 +86,10 @@ public sealed class GridFixedTrackItemPlacementTests
             + "</style></head><body>"
             + "<div id=\"g\" class=\"grid\" data-expected-width=\"92\">"
             + "<div id=\"c\" style=\"display:grid;grid-column:3 / span 4;"
-            + "grid-auto-rows:8px;background:grey\" data-expected-width=\"90\"></div>"
+            + "grid-auto-rows:8px;background:grey\" data-expected-width=\"60\"></div>"
             + "</div></body></html>");
 
         Assert.Equal(92, Value("div#g", "width", by), 1);
-        Assert.Equal(90, Value("div#c", "width", by), 1);
+        Assert.Equal(60, Value("div#c", "width", by), 1);
     }
 }

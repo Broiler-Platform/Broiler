@@ -70,12 +70,11 @@ body { background-color: green; }
     }
 
     /// <summary>
-    /// Regression: Chromium currently treats <c>background-clip: border-area</c>
-    /// like an unsupported value, so Broiler must fall back to
-    /// <c>background-clip: border-box</c> for screenshot parity.
+    /// <c>background-clip: border-area</c> paints the background only where the border is
+    /// drawn: not inside it, and not along a side whose style is <c>hidden</c>.
     /// </summary>
     [Fact(Timeout = 600000)]
-    public void BackgroundClip_BorderArea_FallsBackToBorderBoxLikeChromium()
+    public void BackgroundClip_BorderArea_PaintsOnlyUnderTheDrawnBorder()
     {
         const string bluePixelPng = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYPj/HwADAgH/5ncLrgAAAABJRU5ErkJggg==";
         var html = $@"<!DOCTYPE html>
@@ -103,10 +102,8 @@ body {{ margin: 0; background: white; }}
 
         Assert.True(topBorder.B >= 245 && topBorder.R <= 10 && topBorder.G <= 10,
             $"Expected a blue top border pixel but got ({topBorder.R},{topBorder.G},{topBorder.B})");
-        Assert.True(center.B >= 245 && center.R <= 10 && center.G <= 10,
-            $"Expected center to be blue but got ({center.R},{center.G},{center.B})");
-        Assert.True(hiddenRightBorder.B >= 245 && hiddenRightBorder.R <= 10 && hiddenRightBorder.G <= 10,
-            $"Expected hidden right side to remain blue but got ({hiddenRightBorder.R},{hiddenRightBorder.G},{hiddenRightBorder.B})");
+        Assert.Equal((255, 255, 255), ((int)center.R, (int)center.G, (int)center.B));
+        Assert.Equal((255, 255, 255), ((int)hiddenRightBorder.R, (int)hiddenRightBorder.G, (int)hiddenRightBorder.B));
     }
 
     /// <summary>
@@ -188,11 +185,11 @@ document.getElementById('result').textContent =
     }
 
     /// <summary>
-    /// Regression: Chromium paints the body's <c>background-clip:border-area</c>
-    /// across the viewport, so Broiler must not leave the body interior white.
+    /// The same on a body whose root has a background of its own: a border around the
+    /// edge of the viewport, and nothing inside it.
     /// </summary>
     [Fact(Timeout = 600000)]
-    public void BackgroundClip_BorderArea_OnBody_FillsViewportLikeChromium()
+    public void BackgroundClip_BorderArea_OnBody_PaintsOnlyItsBorder()
     {
         var html = @"<!DOCTYPE html>
 <title>background-clip:border-area on the root</title>
@@ -218,8 +215,10 @@ There should be a 20px green border around the edge of the viewport.";
 
         var center = bitmap.GetPixel(512, 384);
 
-        Assert.True(center.G >= 120 && center.R <= 10 && center.B <= 10,
-            $"Expected viewport center to be green but got ({center.R},{center.G},{center.B})");
+        var edge = bitmap.GetPixel(5, 384);
+
+        Assert.Equal((255, 255, 255), ((int)center.R, (int)center.G, (int)center.B));
+        Assert.Equal((0, 128, 0), ((int)edge.R, (int)edge.G, (int)edge.B));
     }
 
     /// <summary>

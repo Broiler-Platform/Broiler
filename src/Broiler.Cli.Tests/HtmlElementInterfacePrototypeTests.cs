@@ -126,7 +126,7 @@ document.getElementById('result').textContent = String({script});
             + "['click', 'focus', 'blur'].forEach(function (name) {"
             + "  d.addEventListener(name, function () { got.push(name); });"
             + "});"
-            + "d.click(); d.focus(); d.blur(); return got.join(','); })()"));
+            + "d.tabIndex = 0; d.click(); d.focus(); d.blur(); return got.join(','); })()"));
 
     /// <summary>The box metrics answer from the prototype for the receiver's element.</summary>
     [Fact(Timeout = 600000)]

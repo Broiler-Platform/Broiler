@@ -27,7 +27,7 @@ public sealed class FormSubmitBindingModuleTests
     }
 
     [Fact(Timeout = 600000)]
-    public void Submit_Fires_The_Submit_Listener_And_Honors_PreventDefault()
+    public void RequestSubmit_Fires_The_Submit_Listener_And_Honors_PreventDefault()
     {
         var html = @"<!DOCTYPE html>
 <html><body>
@@ -46,7 +46,9 @@ f.addEventListener('submit', function (e) {
   r.push(e.defaultPrevented === true);
 });
 
-f.submit();
+f.submit();                      // submits without asking anybody: no event
+r.push(fired === 0);
+f.requestSubmit();
 r.push(fired === 1);
 r.push(sawCancelable === true);
 
@@ -55,7 +57,7 @@ document.getElementById('result').textContent = r.join(',');
 </body></html>";
 
         var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
-        Assert.Contains(">true,true,true<", result);
+        Assert.Contains(">true,true,true,true<", result);
     }
 
     [Fact(Timeout = 600000)]

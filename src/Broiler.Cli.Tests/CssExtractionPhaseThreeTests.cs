@@ -10,16 +10,17 @@ public sealed class CssExtractionPhaseThreeTests
         var root = FindRepositoryRoot();
         var project = XDocument.Load(Path.Combine(
             root,
+            "Broiler.HtmlBridge",
             "src",
-            "Broiler.HtmlBridge.Dom",
-            "Broiler.HtmlBridge.Dom.csproj"));
+            "Broiler.HtmlBridge.Core",
+            "Broiler.HtmlBridge.Core.csproj"));
         var references = project
-            .Descendants("ProjectReference")
+            .Descendants("PackageReference")
             .Select(static element => (string?)element.Attribute("Include"))
             .Where(static reference => reference is not null)
             .ToArray();
 
-        Assert.Contains(@"..\..\Broiler.CSS\Broiler.CSS.Dom\Broiler.CSS.Dom.csproj", references);
+        Assert.Contains("Broiler.CSS.Dom", references);
     }
 
     private static string FindRepositoryRoot()

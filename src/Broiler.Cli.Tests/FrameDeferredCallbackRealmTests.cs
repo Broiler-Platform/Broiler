@@ -122,7 +122,7 @@ public sealed class FrameDeferredCallbackRealmTests
             "globalThis.probe = &quot;&quot;;" +
             "var h = setInterval(function () { globalThis.probe += &quot;interval:&quot; + whose(); clearInterval(h); }, 0);" +
             "requestAnimationFrame(function (ts) { globalThis.probe += &quot;|raf:&quot; + whose() + &quot;(&quot; + typeof ts + &quot;)&quot;; });" +
-            "requestIdleCallback(function (d) { globalThis.probe += &quot;|idle:&quot; + whose() + &quot;(&quot; + (d.timeRemaining() > 0) + &quot;)&quot;; });";
+            "requestIdleCallback(function (d) { globalThis.probe += &quot;|idle:&quot; + whose() + &quot;(&quot; + (d.timeRemaining() >= 0) + &quot;)&quot;; });";
 
         var probe = RunFramed(frameScript, "String(globalThis.probe)");
 

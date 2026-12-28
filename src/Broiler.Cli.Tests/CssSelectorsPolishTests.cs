@@ -97,8 +97,8 @@ var r = [];
 r.push(document.querySelector('#a1:link') !== null);
 r.push(document.querySelector('#a2:link') === null);
 r.push(document.querySelector('#s1:link') === null);
-// :visited returns same styles as :link (privacy)
-r.push(document.querySelector('#a1:visited') !== null);
+// :visited never matches from script, so it gives no history away (privacy)
+r.push(document.querySelector('#a1:visited') === null);
 document.getElementById('result').textContent = r.join(',');
 </script>
 </body></html>";

@@ -39,7 +39,7 @@ public sealed class NativeAnchorInlineCbPipelineTests
         "</style></head><body><div id='outer'><span id='ic'><span id='spacer'></span>" +
         "<span id='anchor'></span><div id='br'></div></span></div></body></html>";
 
-    private static (BoxGeometry anchor, BoxGeometry br) LayoutBoxes(bool nativeAnchor)
+    private static (BoxGeometry anchor, BoxGeometry br, BoxGeometry ic) LayoutBoxes(bool nativeAnchor)
     {
         using var context = new JSContext();
         var bridge = new DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
@@ -71,26 +71,26 @@ public sealed class NativeAnchorInlineCbPipelineTests
         Assert.NotNull(br);
         Assert.True(geometry.ContainsKey(anchor!), "anchor box has no geometry");
         Assert.True(geometry.ContainsKey(br!), "br box has no geometry");
-        return (geometry[anchor!], geometry[br!]);
+        return (geometry[anchor!], geometry[br!], geometry[document.GetElementById("ic")!]);
     }
 
     [Fact(Timeout = 600000)]
     public void NativeFlagOn_PlacesInlineCbPositionAreaBox_AtGridCorner()
     {
-        var (anchor, br) = LayoutBoxes(nativeAnchor: true);
+        var (anchor, br, ic) = LayoutBoxes(nativeAnchor: true);
 
         // The engine lays out the abspos anchor at its inset position relative to the
-        // inline CB's bounding box: (100,25) 200x50 (NOT the inline-flow position).
+        // inline CB's bounding box: (100,25) 200x50 (NOT the inline-flow position). That box
+        // is as tall as the span's font, which rises less above the baseline than the spacer does.
         Assert.Equal(100f, anchor.BorderBox.Left, 1);
-        Assert.Equal(25f, anchor.BorderBox.Top, 1);
+        Assert.InRange(anchor.BorderBox.Top, 25f, 50f);
+        Assert.Equal(50f, anchor.BorderBox.Height, 1);
 
-        // "bottom right" cell = [anchorRight=300..gridRight=400] x [anchorBottom=75..
-        // gridBottom=100] → the 100x25 corner cell at (300,75), matching the bridge's
-        // baked AnchorInlineContainingBlockTests corner.
+        // "bottom right" cell = [anchorRight=300..gridRight=400] x [anchorBottom..gridBottom].
         Assert.Equal(300f, br.BorderBox.Left, 1);
-        Assert.Equal(75f, br.BorderBox.Top, 1);
+        Assert.Equal(anchor.BorderBox.Bottom, br.BorderBox.Top, 1);
         Assert.Equal(100f, br.BorderBox.Width, 1);
-        Assert.Equal(25f, br.BorderBox.Height, 1);
+        Assert.Equal(ic.BorderBox.Bottom, br.BorderBox.Bottom, 1);
     }
 
     [Fact(Timeout = 600000)]
@@ -98,7 +98,7 @@ public sealed class NativeAnchorInlineCbPipelineTests
     {
         // Flag off → the engine ignores position-area, so #br sits at its ordinary abspos
         // position, not the (300,75) anchor cell. Pins the placement to the post-pass.
-        var (_, br) = LayoutBoxes(nativeAnchor: false);
+        var (_, br, _) = LayoutBoxes(nativeAnchor: false);
         Assert.False(
             System.Math.Abs(br.BorderBox.Left - 300f) < 1 && System.Math.Abs(br.BorderBox.Top - 75f) < 1,
             $"br was unexpectedly at the anchor cell without the native flag: {br.BorderBox}");

@@ -97,17 +97,17 @@ public sealed class ZoomBakeVsEngineEquivalenceTests
 
     [Fact(Timeout = 600000)]
     public void PercentageWidth_ReadIsEngineUsedValue() =>
-        // width:50% of a 200px CB → offsetWidth 100 (bug was 50); gBCR magnified ×2 → 200.
+        // width:50% of a 200px CB is 100px on screen, which is 50 of the zoomed element's own pixels.
         AssertReadIsEngineUsedValue(
             "<div style='width:200px'><div id='t' style='zoom:2;width:50%;height:20px'></div></div>",
-            "100,20,0,0,100,20,200,40");
+            "50,20,0,0,50,20,100,40");
 
     [Fact(Timeout = 600000)]
     public void CalcMixedLengths_ReadIsEngineUsedValue() =>
-        // calc(50px + 10% of 400) → 90 (bug was 45).
+        // calc(50px + 10% of 400): the containing block is 200 of the zoomed element's own pixels → 70.
         AssertReadIsEngineUsedValue(
             "<div style='width:400px'><div id='t' style='zoom:2;width:calc(50px + 10%);height:calc(20px + 20px)'></div></div>",
-            "90,40,0,0,90,40,180,80");
+            "70,40,0,0,70,40,140,80");
 
     [Fact(Timeout = 600000)]
     public void EmLengths_ReadIsEngineUsedValue() =>

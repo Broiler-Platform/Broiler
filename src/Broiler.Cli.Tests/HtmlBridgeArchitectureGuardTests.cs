@@ -76,7 +76,8 @@ public class HtmlBridgeArchitectureGuardTests
     public void Bridge_Dom_Project_Graph_Does_Not_Reach_Html_Image()
     {
         var reachable = TransitiveProjectReferences("Broiler.HtmlBridge.Dom");
-        Assert.DoesNotContain("Broiler.HTML.Image", reachable);
+        Assert.Contains("Broiler.HtmlBridge.Core", reachable);
+        Assert.DoesNotContain(reachable, static name => name.StartsWith("Broiler.HTML", StringComparison.Ordinal));
     }
 
     // (The former Bridge_Rendering_Project_Graph_Does_Not_Reach_Html_Image guard was removed with the
@@ -120,7 +121,7 @@ public class HtmlBridgeArchitectureGuardTests
     }
 
     // Set of Broiler assembly names reachable through the csproj <ProjectReference> graph
-    // rooted at the given project. Literal relative Includes are resolved; MSBuild
+    // rooted at the given project, with the packages those projects name. Literal relative Includes are resolved; MSBuild
     // property-based Includes are skipped rather than MSBuild-evaluated.
     private static HashSet<string> TransitiveProjectReferences(string rootProjectName)
     {
@@ -135,7 +136,7 @@ public class HtmlBridgeArchitectureGuardTests
         visited.Add(start);
 
         var includePattern = new System.Text.RegularExpressions.Regex(
-            "<ProjectReference\\s+Include=\"([^\"]+)\"", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            "<(Project|Package)Reference\\s+Include=\"([^\"]+)\"", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
         while (queue.Count > 0)
         {
@@ -143,7 +144,13 @@ public class HtmlBridgeArchitectureGuardTests
             var directory = Path.GetDirectoryName(projectFile)!;
             foreach (System.Text.RegularExpressions.Match match in includePattern.Matches(File.ReadAllText(projectFile)))
             {
-                var include = match.Groups[1].Value;
+                var include = match.Groups[2].Value;
+                if (match.Groups[1].Value.Equals("Package", StringComparison.OrdinalIgnoreCase))
+                {
+                    result.Add(include); // another component, which is as far as this repository's graph goes
+                    continue;
+                }
+
                 if (include.Contains('$', StringComparison.Ordinal))
                     continue; // property-based path (Dom/Graphics kernel) — never reaches the image stack
 
@@ -162,7 +169,7 @@ public class HtmlBridgeArchitectureGuardTests
 
     private static string? FindProjectFile(string repositoryRoot, string projectName)
     {
-        var candidate = Path.Combine(repositoryRoot, "src", projectName, projectName + ".csproj");
+        var candidate = Path.Combine(repositoryRoot, "Broiler.HtmlBridge", "src", projectName, projectName + ".csproj");
         return File.Exists(candidate) ? candidate : null;
     }
 

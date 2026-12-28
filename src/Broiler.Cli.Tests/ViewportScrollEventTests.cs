@@ -31,6 +31,9 @@ public class ViewportScrollEventTests
         var bridge = new DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
         bridge.Attach(context, Page, "file:///test.html");
         context.Eval(script);
+        // A scroll event comes with the next frame, once however often the page scrolled before it.
+        bridge.FlushTimers();
+        context.Eval("if (typeof report === 'function') report();");
         return bridge.SerializeToHtml();
     }
 
@@ -41,11 +44,14 @@ public class ViewportScrollEventTests
             var fired = 0;
             addEventListener('scroll', function(){ fired++; }, { once: true, capture: true });
             document.documentElement.scrollTop = 500;
-            document.getElementById('out').textContent =
-              'fired=' + fired + ' top=' + document.documentElement.scrollTop;
+            var sync = fired;
+            function report() {
+              document.getElementById('out').textContent =
+                'sync=' + sync + ' fired=' + fired + ' top=' + document.documentElement.scrollTop;
+            }
         """);
 
-        Assert.Contains("fired=1", html);
+        Assert.Contains("sync=0 fired=1", html);
         Assert.Contains("top=500", html);
     }
 
@@ -57,11 +63,14 @@ public class ViewportScrollEventTests
             addEventListener('scroll', function(){ fired++; });
             window.scrollTo(0, 200);
             window.scrollBy(0, 100);
-            document.getElementById('out').textContent =
-              'fired=' + fired + ' top=' + document.documentElement.scrollTop;
+            var sync = fired;
+            function report() {
+              document.getElementById('out').textContent =
+                'sync=' + sync + ' fired=' + fired + ' top=' + document.documentElement.scrollTop;
+            }
         """);
 
-        Assert.Contains("fired=2", html);
+        Assert.Contains("sync=0 fired=1", html);
         Assert.Contains("top=300", html);
     }
 
@@ -102,6 +111,9 @@ public class ViewportScrollEventTests
             var box = document.getElementById('box');
             box.addEventListener('scroll', function(){ onElement++; });
             box.scrollTop = 50;
+        """);
+        bridge.FlushTimers();
+        context.Eval("""
             document.getElementById('out').textContent =
               'window=' + onWindow + ' element=' + onElement;
         """);

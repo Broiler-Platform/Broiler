@@ -8,11 +8,11 @@ namespace Broiler.Cli.Tests;
 public class SubResourceFetchingTests
 {
     // ------------------------------------------------------------------
-    //  2.1 File:// sub-resource fetching
+    //  2.1 Sub-resource fetching. Served over http: a file: page may not read a frame beside it.
     // ------------------------------------------------------------------
 
     [Fact(Timeout = 600000)]
-    public void Iframe_FileUrl_Html_Loads_ContentDocument()
+    public void Iframe_Url_Html_Loads_ContentDocument()
     {
         // Create a temporary HTML file to serve as an iframe source
         var tmpDir = Path.Combine(Path.GetTempPath(), "broiler_test_" + Guid.NewGuid().ToString("N"));
@@ -21,12 +21,13 @@ public class SubResourceFetchingTests
         File.WriteAllText(subHtmlPath, "<html><body><p id=\"inner\">Hello Sub</p></body></html>");
         try
         {
-            var pageUrl = new Uri(Path.Combine(tmpDir, "page.html")).AbsoluteUri;
-            var html = $@"<!DOCTYPE html>
+            using var site = new LoopbackSite(tmpDir);
+            var html = @"<!DOCTYPE html>
 <html><body>
 <iframe id=""fr"" src=""sub.html""></iframe>
 <div id=""out""></div>
 <script>
+window.onload = function () {
 var fr = document.getElementById('fr');
 var doc = fr.contentDocument;
 var r = [];
@@ -35,10 +36,11 @@ r.push(doc.body !== null);
 r.push(doc.getElementById('inner') !== null);
 r.push(doc.getElementById('inner').textContent);
 document.getElementById('out').textContent = r.join('|');
+};
 </script>
 </body></html>";
 
-            var result = CaptureService.ExecuteScriptsWithDom(html, pageUrl);
+            var result = CaptureService.ExecuteScriptsWithDom(html, site.PageUrl);
             Assert.Contains("true|true|true|Hello Sub", result);
         }
         finally
@@ -48,9 +50,9 @@ document.getElementById('out').textContent = r.join('|');
     }
 
     [Fact(Timeout = 600000)]
-    public void Iframe_FileUrl_Relative_Resolves_Against_Base()
+    public void Iframe_Relative_Url_Resolves_Against_Base()
     {
-        // Ensure relative URLs are resolved against the page's file:// URL
+        // Ensure relative URLs are resolved against the page's URL
         var tmpDir = Path.Combine(Path.GetTempPath(), "broiler_test_" + Guid.NewGuid().ToString("N"));
         var subDir = Path.Combine(tmpDir, "subdir");
         Directory.CreateDirectory(subDir);
@@ -58,12 +60,13 @@ document.getElementById('out').textContent = r.join('|');
             "<html><body><span id=\"msg\">From Child</span></body></html>");
         try
         {
-            var pageUrl = new Uri(Path.Combine(tmpDir, "page.html")).AbsoluteUri;
+            using var site = new LoopbackSite(tmpDir);
             var html = @"<!DOCTYPE html>
 <html><body>
 <iframe id=""fr"" src=""subdir/child.html""></iframe>
 <div id=""out""></div>
 <script>
+window.onload = function () {
 var fr = document.getElementById('fr');
 var doc = fr.contentDocument;
 var r = [];
@@ -73,10 +76,11 @@ var span = doc.getElementById('msg');
 r.push(span !== null);
 r.push(span ? span.textContent : 'missing');
 document.getElementById('out').textContent = r.join('|');
+};
 </script>
 </body></html>";
 
-            var result = CaptureService.ExecuteScriptsWithDom(html, pageUrl);
+            var result = CaptureService.ExecuteScriptsWithDom(html, site.PageUrl);
             Assert.Contains("true|true|true|From Child", result);
         }
         finally
@@ -99,12 +103,13 @@ document.getElementById('out').textContent = r.join('|');
         File.WriteAllBytes(Path.Combine(tmpDir, "test.png"), [0x89, 0x50, 0x4E, 0x47]);
         try
         {
-            var pageUrl = new Uri(Path.Combine(tmpDir, "page.html")).AbsoluteUri;
+            using var site = new LoopbackSite(tmpDir);
             var html = @"<!DOCTYPE html>
 <html><body>
 <iframe id=""fr"" src=""test.png"">FAIL</iframe>
 <div id=""out""></div>
 <script>
+window.onload = function () {
 var fr = document.getElementById('fr');
 var doc = fr.contentDocument;
 var r = [];
@@ -116,10 +121,11 @@ var bodyText = doc.body.textContent || '';
 r.push(bodyText.indexOf('FAIL') === -1);
 r.push(bodyText === '');
 document.getElementById('out').textContent = r.join(',');
+};
 </script>
 </body></html>";
 
-            var result = CaptureService.ExecuteScriptsWithDom(html, pageUrl);
+            var result = CaptureService.ExecuteScriptsWithDom(html, site.PageUrl);
             Assert.Contains("true,true,true,true,true", result);
         }
         finally
@@ -137,12 +143,13 @@ document.getElementById('out').textContent = r.join(',');
         File.WriteAllText(Path.Combine(tmpDir, "readme.txt"), "Hello plain text");
         try
         {
-            var pageUrl = new Uri(Path.Combine(tmpDir, "page.html")).AbsoluteUri;
+            using var site = new LoopbackSite(tmpDir);
             var html = @"<!DOCTYPE html>
 <html><body>
 <iframe id=""fr"" src=""readme.txt"">FAIL</iframe>
 <div id=""out""></div>
 <script>
+window.onload = function () {
 var fr = document.getElementById('fr');
 var doc = fr.contentDocument;
 var r = [];
@@ -153,10 +160,11 @@ var bodyText = doc.body.textContent || '';
 r.push(bodyText.indexOf('FAIL') === -1);
 r.push(bodyText.indexOf('Hello plain text') !== -1);
 document.getElementById('out').textContent = r.join(',');
+};
 </script>
 </body></html>";
 
-            var result = CaptureService.ExecuteScriptsWithDom(html, pageUrl);
+            var result = CaptureService.ExecuteScriptsWithDom(html, site.PageUrl);
             Assert.Contains("true,true,true,true", result);
         }
         finally
@@ -175,12 +183,13 @@ document.getElementById('out').textContent = r.join(',');
             "<!DOCTYPE html><html><head><title>Sub</title></head><body><div id=\"content\">Loaded</div></body></html>");
         try
         {
-            var pageUrl = new Uri(Path.Combine(tmpDir, "index.html")).AbsoluteUri;
+            using var site = new LoopbackSite(tmpDir);
             var html = @"<!DOCTYPE html>
 <html><body>
 <iframe id=""fr"" src=""page.html""></iframe>
 <div id=""out""></div>
 <script>
+window.onload = function () {
 var fr = document.getElementById('fr');
 var doc = fr.contentDocument;
 var r = [];
@@ -191,10 +200,11 @@ var content = doc.getElementById('content');
 r.push(content !== null);
 r.push(content ? content.textContent : 'missing');
 document.getElementById('out').textContent = r.join('|');
+};
 </script>
 </body></html>";
 
-            var result = CaptureService.ExecuteScriptsWithDom(html, pageUrl);
+            var result = CaptureService.ExecuteScriptsWithDom(html, site.PageUrl);
             Assert.Contains("true|true|true|true|Loaded", result);
         }
         finally
@@ -240,7 +250,7 @@ document.getElementById('out').textContent = r.join(',');
             "<html><body><p id=\"loaded\">Object Content</p></body></html>");
         try
         {
-            var pageUrl = new Uri(Path.Combine(tmpDir, "page.html")).AbsoluteUri;
+            using var site = new LoopbackSite(tmpDir);
             var html = @"<!DOCTYPE html>
 <html><body>
 <object id=""obj"" data=""obj.html"" type=""text/html"">
@@ -248,6 +258,7 @@ document.getElementById('out').textContent = r.join(',');
 </object>
 <div id=""out""></div>
 <script>
+window.onload = function () {
 var obj = document.getElementById('obj');
 var r = [];
 r.push(obj.contentDocument !== null);
@@ -256,10 +267,11 @@ var loaded = obj.contentDocument.getElementById('loaded');
 r.push(loaded !== null);
 r.push(loaded ? loaded.textContent : 'missing');
 document.getElementById('out').textContent = r.join('|');
+};
 </script>
 </body></html>";
 
-            var result = CaptureService.ExecuteScriptsWithDom(html, pageUrl);
+            var result = CaptureService.ExecuteScriptsWithDom(html, site.PageUrl);
             Assert.Contains("true|true|true|Object Content", result);
         }
         finally
@@ -368,12 +380,13 @@ document.getElementById('out').textContent = r.join('|');
         File.WriteAllText(Path.Combine(tmpDir, "style.css"), "body { color: red; }");
         try
         {
-            var pageUrl = new Uri(Path.Combine(tmpDir, "page.html")).AbsoluteUri;
+            using var site = new LoopbackSite(tmpDir);
             var html = @"<!DOCTYPE html>
 <html><body>
 <iframe id=""fr"" src=""style.css""></iframe>
 <div id=""out""></div>
 <script>
+window.onload = function () {
 var fr = document.getElementById('fr');
 var doc = fr.contentDocument;
 var r = [];
@@ -383,10 +396,11 @@ r.push(doc.body !== null);
 var bodyText = doc.body.textContent || '';
 r.push(bodyText.indexOf('body') !== -1);
 document.getElementById('out').textContent = r.join(',');
+};
 </script>
 </body></html>";
 
-            var result = CaptureService.ExecuteScriptsWithDom(html, pageUrl);
+            var result = CaptureService.ExecuteScriptsWithDom(html, site.PageUrl);
             Assert.Contains("true,true,true", result);
         }
         finally
@@ -399,6 +413,9 @@ document.getElementById('out').textContent = r.join(',');
     public void ContentType_Detection_From_Extension()
     {
         // Verify MIME type detection from file extensions used in sub-resource handling
+        // None of the three exists: what comes back is the site's 404 page, never the markup
+        // between the tags.
+        using var site = new LoopbackSite();
         var html = @"<!DOCTYPE html>
 <html><body>
 <iframe id=""fr1"" src=""photo.png"">FAIL</iframe>
@@ -406,6 +423,7 @@ document.getElementById('out').textContent = r.join(',');
 <iframe id=""fr3"" src=""page.html"">FAIL</iframe>
 <div id=""out""></div>
 <script>
+window.onload = function () {
 var r = [];
 // Image should get empty body (binary content)
 var doc1 = document.getElementById('fr1').contentDocument;
@@ -423,10 +441,11 @@ r.push(doc3 !== null);
 r.push(doc3.body !== null);
 
 document.getElementById('out').textContent = r.join(',');
+};
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        var result = CaptureService.ExecuteScriptsWithDom(html, site.PageUrl);
         Assert.Contains("true,true,true,true,true,true", result);
     }
 }

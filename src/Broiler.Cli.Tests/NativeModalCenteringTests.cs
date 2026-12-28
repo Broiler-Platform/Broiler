@@ -32,7 +32,10 @@ public sealed class NativeModalCenteringTests
             "var r=document.getElementById('d').getBoundingClientRect(); r.left+'|'+r.top+'|'+r.width+'|'+r.height")
             .ToString();
         var p = raw!.Split('|');
-        return (double.Parse(p[0]), double.Parse(p[1]), double.Parse(p[2]), double.Parse(p[3]));
+        return (Number(p[0]), Number(p[1]), Number(p[2]), Number(p[3]));
+
+        static double Number(string text) =>
+            double.Parse(text, System.Globalization.CultureInfo.InvariantCulture);
     }
 
     [Fact(Timeout = 600000)]
@@ -63,13 +66,14 @@ public sealed class NativeModalCenteringTests
     }
 
     [Fact(Timeout = 600000)]
-    public void Author_Positioning_Suppresses_The_Ua_Centering()
+    public void Author_Insets_Leave_The_Ua_Auto_Margins_In_Force()
     {
-        // Author places the modal explicitly → the UA centring default must not fight it.
+        // Author insets replace the UA's zeros, but its `margin: auto` is still there and shares out
+        // what is left between left: 40px and right: 0 (and between top: 30px and bottom: 0).
         var (left, top, _, _) = ShowModalRect("dialog { width: 200px; height: 100px; left: 40px; top: 30px; }");
 
-        Assert.Equal(40, left, 1);
-        Assert.Equal(30, top, 1);
+        Assert.Equal(413, left, 1);
+        Assert.Equal(330, top, 1);
     }
 
     [Fact(Timeout = 600000)]

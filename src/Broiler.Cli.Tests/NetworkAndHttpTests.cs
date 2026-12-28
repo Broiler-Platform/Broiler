@@ -19,12 +19,13 @@ public class NetworkAndHttpTests
     [Fact(Timeout = 600000)]
     public void Fetch_Response_Has_Headers_Object()
     {
+        using var site = new LoopbackSite().Add("/data", "payload", "text/plain");
         var html = @"<!DOCTYPE html>
 <html><body>
 <div id=""result""></div>
 <script>
 var r = [];
-fetch('http://example.com').then(function(response) {
+fetch('/data').then(function(response) {
     r.push(typeof response.headers);
     r.push(typeof response.headers.get);
     r.push(typeof response.headers.has);
@@ -34,7 +35,7 @@ fetch('http://example.com').then(function(response) {
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        var result = site.Run(html);
         // If fetch fails (no network), headers should still exist as an object
         Assert.Contains("object", result);
     }
@@ -42,12 +43,13 @@ fetch('http://example.com').then(function(response) {
     [Fact(Timeout = 600000)]
     public void Fetch_Response_Has_Status_And_StatusText()
     {
+        using var site = new LoopbackSite().Add("/data", "payload", "text/plain");
         var html = @"<!DOCTYPE html>
 <html><body>
 <div id=""result""></div>
 <script>
 var r = [];
-fetch('http://example.com').then(function(response) {
+fetch('/data').then(function(response) {
     r.push(typeof response.status);
     r.push(typeof response.statusText);
     r.push(typeof response.ok);
@@ -56,38 +58,40 @@ fetch('http://example.com').then(function(response) {
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        var result = site.Run(html);
         Assert.Contains("number", result);
     }
 
     [Fact(Timeout = 600000)]
     public void Fetch_Response_Has_Url_Property()
     {
+        using var site = new LoopbackSite().Add("/data", "payload", "text/plain");
         var html = @"<!DOCTYPE html>
 <html><body>
 <div id=""result""></div>
 <script>
 var r = [];
-fetch('http://example.com').then(function(response) {
+fetch('/data').then(function(response) {
     r.push(typeof response.url === 'string');
     document.getElementById('result').textContent = r.join(',');
 });
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        var result = site.Run(html);
         Assert.Contains("true", result);
     }
 
     [Fact(Timeout = 600000)]
     public void Fetch_Response_Has_Type_And_BodyUsed()
     {
+        using var site = new LoopbackSite().Add("/data", "payload", "text/plain");
         var html = @"<!DOCTYPE html>
 <html><body>
 <div id=""result""></div>
 <script>
 var r = [];
-fetch('http://example.com').then(function(response) {
+fetch('/data').then(function(response) {
     r.push(typeof response.type === 'string');
     r.push(typeof response.redirected === 'boolean');
     document.getElementById('result').textContent = r.join(',');
@@ -95,36 +99,38 @@ fetch('http://example.com').then(function(response) {
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        var result = site.Run(html);
         Assert.Contains("true", result);
     }
 
     [Fact(Timeout = 600000)]
     public void Fetch_Response_Headers_Get_Returns_Null_For_Missing()
     {
+        using var site = new LoopbackSite().Add("/data", "payload", "text/plain");
         var html = @"<!DOCTYPE html>
 <html><body>
 <div id=""result""></div>
 <script>
-fetch('http://example.com').then(function(response) {
+fetch('/data').then(function(response) {
     var v = response.headers.get('X-Nonexistent-Header');
     document.getElementById('result').textContent = String(v);
 });
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        var result = site.Run(html);
         Assert.Contains("null", result);
     }
 
     [Fact(Timeout = 600000)]
     public void Fetch_Response_Has_Clone_Method()
     {
+        using var site = new LoopbackSite().Add("/data", "payload", "text/plain");
         var html = @"<!DOCTYPE html>
 <html><body>
 <div id=""result""></div>
 <script>
-fetch('http://example.com').then(function(response) {
+fetch('/data').then(function(response) {
     var r = [];
     r.push(typeof response.clone === 'function');
     document.getElementById('result').textContent = r.join(',');
@@ -132,18 +138,19 @@ fetch('http://example.com').then(function(response) {
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        var result = site.Run(html);
         Assert.Contains("true", result);
     }
 
     [Fact(Timeout = 600000)]
     public void Fetch_Response_Has_ArrayBuffer_Method()
     {
+        using var site = new LoopbackSite().Add("/data", "payload", "text/plain");
         var html = @"<!DOCTYPE html>
 <html><body>
 <div id=""result""></div>
 <script>
-fetch('http://example.com').then(function(response) {
+fetch('/data').then(function(response) {
     var r = [];
     r.push(typeof response.arrayBuffer === 'function');
     document.getElementById('result').textContent = r.join(',');
@@ -151,7 +158,7 @@ fetch('http://example.com').then(function(response) {
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        var result = site.Run(html);
         Assert.Contains("true", result);
     }
 
@@ -349,7 +356,7 @@ document.getElementById('result').textContent = [
     clone.referrer,
     clone.integrity,
     clone.method,
-    clone.headers.get('content-type') === null,
+    clone.headers.get('content-type'),
     clone.bodyUsed === false
 ].join('|');
 </script>
@@ -357,7 +364,7 @@ document.getElementById('result').textContent = [
 
         var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
 
-        Assert.Contains("same-origin|include|reload|error|http://example.com/source|sha256-test|POST|true|true", result);
+        Assert.Contains("same-origin|include|reload|error|http://example.com/source|sha256-test|POST|text/plain;charset=UTF-8|true", result);
     }
 
     [Fact(Timeout = 600000)]
@@ -622,12 +629,10 @@ var request = new Request('http://example.com/data', {
 var firstRead = request.text();
 var r = [];
 r.push(request.bodyUsed === true);
-try {
-    request.json();
-    r.push('NO_THROW');
-} catch (e) {
-    r.push(e.message);
-}
+// The second reader answers with a rejected promise; it does not throw at the caller.
+request.json().then(
+    function() { r.push('resolved'); },
+    function(e) { r.push(e.name); });
 firstRead.then(function(text) {
     r.push(text);
     document.getElementById('result').textContent = r.join('|');
@@ -637,7 +642,7 @@ firstRead.then(function(text) {
 
         var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
 
-        Assert.Contains("true|Failed to execute body reader on 'Request': body is already used.|payload", result);
+        Assert.Contains("true|TypeError|payload", result);
     }
 
     [Fact(Timeout = 600000)]
@@ -975,12 +980,10 @@ var response = new Response('{""name"":""broiler""}', {
 var firstRead = response.text();
 var r = [];
 r.push(response.bodyUsed === true);
-try {
-    response.json();
-    r.push('NO_THROW');
-} catch (e) {
-    r.push(e.message);
-}
+// The second reader answers with a rejected promise; it does not throw at the caller.
+response.json().then(
+    function() { r.push('resolved'); },
+    function(e) { r.push(e.name); });
 firstRead.then(function(text) {
     r.push(text);
     document.getElementById('result').textContent = r.join('|');
@@ -990,7 +993,7 @@ firstRead.then(function(text) {
 
         var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
 
-        Assert.Contains("true|Failed to execute body reader on 'Response': body is already used.|", result);
+        Assert.Contains("true|TypeError|", result);
     }
 
     // `.json()` over a malformed body REJECTS its promise; it does not throw synchronously out of
@@ -1484,38 +1487,21 @@ document.getElementById('result').textContent = r.join(',');
 <html><body>
 <div id=""result""></div>
 <script>
-var originalFetch = fetch;
-fetch = window.fetch = function() {
-    return {
-        then: function(resolve) {
-            resolve(new Response('payload', {
-                status: 200,
-                headers: { 'Content-Type': 'text/plain' }
-            }));
-            return { catch: function() {} };
-        }
-    };
-};
-
 var xhr = new XMLHttpRequest();
 var readyStates = [];
 xhr.onreadystatechange = function() {
     readyStates.push(xhr.readyState);
 };
-xhr.open('GET', 'http://example.com/data');
-xhr.send();
-fetch = window.fetch = originalFetch;
-// The polyfill reads the body through response.text(), which is a real Promise, so readyState 3 and
-// 4 are delivered on a microtask rather than inside send() — the same asynchrony a browser has for
-// an async XHR. Observe after the queue drains; the assertion is still that LOADING arrives, in
-// order, before DONE.
-Promise.resolve().then(function () {}).then(function () {
+xhr.onloadend = function() {
     document.getElementById('result').textContent = readyStates.join(',');
-});
+};
+xhr.open('GET', '/data');
+xhr.send();
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        using var site = new LoopbackSite().Add("/data", "payload", "text/plain");
+        var result = site.Run(html);
 
         Assert.Contains("1,2,3,4", result);
     }
@@ -1527,19 +1513,6 @@ Promise.resolve().then(function () {}).then(function () {
 <html><body>
 <div id=""result""></div>
 <script>
-var originalFetch = fetch;
-fetch = window.fetch = function() {
-    return {
-        then: function(resolve) {
-            resolve(new Response('payload', {
-                status: 200,
-                headers: { 'Content-Type': 'text/plain' }
-            }));
-            return { catch: function() {} };
-        }
-    };
-};
-
 var xhr = new XMLHttpRequest();
 var events = [];
 xhr.addEventListener('readystatechange', function(event) {
@@ -1558,13 +1531,13 @@ xhr.addEventListener('loadend', function(event) {
     events.push(['loadend', event.lengthComputable, event.loaded, event.total, event.target === xhr].join(':'));
     document.getElementById('result').textContent = events.join('|');
 });
-xhr.open('GET', 'http://example.com/data');
+xhr.open('GET', '/data');
 xhr.send();
-fetch = window.fetch = originalFetch;
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        using var site = new LoopbackSite().Add("/data", "payload", "text/plain");
+        var result = site.Run(html);
 
         Assert.Contains("rs:1:true:true", result);
         Assert.Contains("loadstart:false:0:0:true", result);
@@ -1583,19 +1556,6 @@ fetch = window.fetch = originalFetch;
 <html><body>
 <div id=""result""></div>
 <script>
-var originalFetch = fetch;
-fetch = window.fetch = function() {
-    return {
-        then: function(resolve) {
-            resolve(new Response('payload', {
-                status: 200,
-                headers: { 'Content-Type': 'text/plain' }
-            }));
-            return { catch: function() {} };
-        }
-    };
-};
-
 var xhr = new XMLHttpRequest();
 var order = [];
 xhr.onload = function() { order.push('property'); };
@@ -1603,13 +1563,13 @@ xhr.addEventListener('load', function() { order.push('listener'); });
 xhr.addEventListener('loadend', function() {
     document.getElementById('result').textContent = order.join(',');
 });
-xhr.open('GET', 'http://example.com/data');
+xhr.open('GET', '/data');
 xhr.send();
-fetch = window.fetch = originalFetch;
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        using var site = new LoopbackSite().Add("/data", "payload", "text/plain");
+        var result = site.Run(html);
 
         Assert.Contains("property,listener", result);
     }
@@ -1751,22 +1711,9 @@ fetch = window.fetch = originalFetch;
 <html><body>
 <div id=""result""></div>
 <script>
-var originalFetch = fetch;
-fetch = window.fetch = function() {
-    return {
-        then: function(resolve) {
-            resolve(new Response('payload', {
-                status: 200,
-                headers: { 'Content-Type': 'text/plain' }
-            }));
-            return { catch: function() {} };
-        }
-    };
-};
-
 var xhr = new XMLHttpRequest();
 var events = [];
-xhr.timeout = 1;
+xhr.timeout = 1000;
 xhr.ontimeout = function() { events.push('timeout'); };
 xhr.onload = function() { events.push('load'); };
 xhr.onloadend = function() {
@@ -1777,15 +1724,15 @@ xhr.onloadend = function() {
             xhr.status === 200,
             xhr.responseText === 'payload'
         ].join('|');
-    }, 5);
+    }, 2000);
 };
-xhr.open('GET', 'http://example.com/data');
+xhr.open('GET', '/data');
 xhr.send();
-fetch = window.fetch = originalFetch;
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        using var site = new LoopbackSite().Add("/data", "payload", "text/plain");
+        var result = site.Run(html);
 
         Assert.Contains("load,loadend|true|true", result);
     }
@@ -1941,6 +1888,9 @@ try {
     [Fact(Timeout = 600000)]
     public void Object_Data_Change_Invalidates_SubDocument()
     {
+        using var site = new LoopbackSite()
+            .Add("/first.html", "<body>first</body>", "text/html")
+            .Add("/second.html", "<body>second</body>", "text/html");
         var html = @"<!DOCTYPE html>
 <html><body>
 <div id=""result""></div>
@@ -1958,7 +1908,7 @@ document.getElementById('result').textContent = r.join(',');
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        var result = CaptureService.ExecuteScriptsWithDom(html, site.PageUrl);
         Assert.Contains("true,true", result);
     }
 
@@ -1985,6 +1935,7 @@ document.getElementById('result').textContent = String(doc);
     [Fact(Timeout = 600000)]
     public void Iframe_SameOrigin_ContentDocument_Returns_Document()
     {
+        using var site = new LoopbackSite().Add("/page2.html", "<body>second</body>", "text/html");
         var html = @"<!DOCTYPE html>
 <html><body>
 <iframe id=""so"" src=""page2.html""></iframe>
@@ -1998,13 +1949,15 @@ document.getElementById('result').textContent = r.join(',');
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        var result = CaptureService.ExecuteScriptsWithDom(html, site.PageUrl);
         Assert.Contains("true", result);
     }
 
     [Fact(Timeout = 600000)]
-    public void Iframe_FileScheme_ContentDocument_Is_SameOrigin()
+    public void Iframe_FileScheme_ContentDocument_Is_Null()
     {
+        // Every file: document has an origin of its own, so the frame is out of reach: Chrome answers
+        // null here too.
         var html = @"<!DOCTYPE html>
 <html><body>
 <iframe id=""fi"" src=""file:///other/page.html""></iframe>
@@ -2013,18 +1966,19 @@ document.getElementById('result').textContent = r.join(',');
 var iframe = document.getElementById('fi');
 var doc = iframe.contentDocument;
 var r = [];
-r.push(doc !== null);
+r.push(doc === null);
 document.getElementById('result').textContent = r.join(',');
 </script>
 </body></html>";
 
         var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
-        Assert.Contains("true", result);
+        Assert.Contains(">true</div>", result);
     }
 
     [Fact(Timeout = 600000)]
-    public void Iframe_CrossOrigin_ContentWindow_Returns_Null()
+    public void Iframe_CrossOrigin_ContentWindow_Is_There_But_Closed()
     {
+        // contentWindow is there for any frame; what a foreign one refuses is a look inside.
         var html = @"<!DOCTYPE html>
 <html><body>
 <iframe id=""xow"" src=""https://evil.example.com/page.html""></iframe>
@@ -2032,12 +1986,14 @@ document.getElementById('result').textContent = r.join(',');
 <script>
 var iframe = document.getElementById('xow');
 var win = iframe.contentWindow;
-document.getElementById('result').textContent = String(win);
+var inside;
+try { inside = String(win.document); } catch (e) { inside = e.name; }
+document.getElementById('result').textContent = [win !== null, inside].join('|');
 </script>
 </body></html>";
 
         var result = CaptureService.ExecuteScriptsWithDom(html, "http://mysite.example.com/index.html");
-        Assert.Contains("null", result);
+        Assert.Contains("true|SecurityError", result);
     }
 
     // ────────────────── iframe src property ──────────────────
@@ -2110,25 +2066,22 @@ document.getElementById('result').textContent = r.join(',');
     // ────────────────── Error handling ──────────────────
 
     [Fact(Timeout = 600000)]
-    public void Fetch_Error_Response_Has_Headers_Object()
+    public void Fetch_Failure_Rejects_With_A_TypeError()
     {
-        // When fetch fails, the error response should still have a headers object
+        // A request that never got an answer rejects; there is no Response to look at.
+        using var site = new LoopbackSite();
         var html = @"<!DOCTYPE html>
 <html><body>
 <div id=""result""></div>
 <script>
-fetch('http://nonexistent.invalid.domain.test/page').then(function(response) {
-    var r = [];
-    r.push(typeof response.headers === 'object');
-    r.push(typeof response.headers.get === 'function');
-    r.push(typeof response.headers.has === 'function');
-    document.getElementById('result').textContent = r.join(',');
-});
+fetch('http://127.0.0.1:1/page').then(
+    function() { document.getElementById('result').textContent = 'resolved'; },
+    function(e) { document.getElementById('result').textContent = 'rejected:' + e.name; });
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
-        Assert.Contains("true,true,true", result);
+        var result = site.Run(html);
+        Assert.Contains("rejected:TypeError", result);
     }
 
     [Fact(Timeout = 600000)]
@@ -2158,21 +2111,8 @@ document.getElementById('result').textContent = r.join(',');
 <html><body>
 <div id=""result""></div>
 <script>
-var originalFetch = fetch;
-fetch = window.fetch = function() {
-    return {
-        then: function(resolve) {
-            resolve(new Response('<section id=""payload""><span>OK</span></section>', {
-                status: 200,
-                headers: { 'Content-Type': 'text/plain' }
-            }));
-            return { catch: function() {} };
-        }
-    };
-};
-
 var xhr = new XMLHttpRequest();
-xhr.open('GET', 'http://example.com/data');
+xhr.open('GET', '/data');
 xhr.overrideMimeType('text/html');
 xhr.onload = function() {
     var payload = xhr.responseXML && xhr.responseXML.getElementById('payload');
@@ -2185,11 +2125,11 @@ xhr.onload = function() {
     ].join('|');
 };
 xhr.send();
-fetch = window.fetch = originalFetch;
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        using var site = new LoopbackSite().Add("/data", "<section id=\"payload\"><span>OK</span></section>", "text/plain");
+        var result = site.Run(html);
         Assert.Contains("true|true|true|true|OK", result);
     }
 
@@ -2200,21 +2140,8 @@ fetch = window.fetch = originalFetch;
 <html><body>
 <div id=""result""></div>
 <script>
-var originalFetch = fetch;
-fetch = window.fetch = function() {
-    return {
-        then: function(resolve) {
-            resolve(new Response('plain text payload', {
-                status: 200,
-                headers: { 'Content-Type': 'text/html' }
-            }));
-            return { catch: function() {} };
-        }
-    };
-};
-
 var xhr = new XMLHttpRequest();
-xhr.open('GET', 'http://example.com/data');
+xhr.open('GET', '/data');
 xhr.overrideMimeType('text/plain');
 xhr.onload = function() {
     document.getElementById('result').textContent = [
@@ -2224,11 +2151,11 @@ xhr.onload = function() {
     ].join('|');
 };
 xhr.send();
-fetch = window.fetch = originalFetch;
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        using var site = new LoopbackSite().Add("/data", "plain text payload", "text/html");
+        var result = site.Run(html);
         Assert.Contains("true|plain text payload|true", result);
     }
 
@@ -2239,21 +2166,8 @@ fetch = window.fetch = originalFetch;
 <html><body>
 <div id=""result""></div>
 <script>
-var originalFetch = fetch;
-fetch = window.fetch = function() {
-    return {
-        then: function(resolve) {
-            resolve(new Response('AB', {
-                status: 200,
-                headers: { 'Content-Type': 'application/octet-stream' }
-            }));
-            return { catch: function() {} };
-        }
-    };
-};
-
 var xhr = new XMLHttpRequest();
-xhr.open('GET', 'http://example.com/data');
+xhr.open('GET', '/data');
 xhr.responseType = 'arraybuffer';
 xhr.onload = function() {
     var view = new Uint8Array(xhr.response);
@@ -2265,11 +2179,11 @@ xhr.onload = function() {
     ].join('|');
 };
 xhr.send();
-fetch = window.fetch = originalFetch;
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        using var site = new LoopbackSite().Add("/data", "AB", "application/octet-stream");
+        var result = site.Run(html);
         Assert.Contains("true|true|65|66", result);
     }
 
@@ -2280,21 +2194,8 @@ fetch = window.fetch = originalFetch;
 <html><body>
 <div id=""result""></div>
 <script>
-var originalFetch = fetch;
-fetch = window.fetch = function() {
-    return {
-        then: function(resolve) {
-            resolve(new Response('AB', {
-                status: 200,
-                headers: { 'Content-Type': 'application/octet-stream' }
-            }));
-            return { catch: function() {} };
-        }
-    };
-};
-
 var xhr = new XMLHttpRequest();
-xhr.open('GET', 'http://example.com/data');
+xhr.open('GET', '/data');
 xhr.responseType = 'blob';
 xhr.onload = function() {
     xhr.response.text().then(function(text) {
@@ -2308,11 +2209,11 @@ xhr.onload = function() {
     });
 };
 xhr.send();
-fetch = window.fetch = originalFetch;
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        using var site = new LoopbackSite().Add("/data", "AB", "application/octet-stream");
+        var result = site.Run(html);
         Assert.Contains("true|2|application/octet-stream|true|AB", result);
     }
 
@@ -2323,21 +2224,8 @@ fetch = window.fetch = originalFetch;
 <html><body>
 <div id=""result""></div>
 <script>
-var originalFetch = fetch;
-fetch = window.fetch = function() {
-    return {
-        then: function(resolve) {
-            resolve(new Response('{""ok"":true,""count"":2}', {
-                status: 200,
-                headers: { 'Content-Type': 'application/json' }
-            }));
-            return { catch: function() {} };
-        }
-    };
-};
-
 var xhr = new XMLHttpRequest();
-xhr.open('GET', 'http://example.com/data');
+xhr.open('GET', '/data');
 xhr.responseType = 'json';
 xhr.onload = function() {
     document.getElementById('result').textContent = [
@@ -2347,11 +2235,11 @@ xhr.onload = function() {
     ].join('|');
 };
 xhr.send();
-fetch = window.fetch = originalFetch;
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        using var site = new LoopbackSite().Add("/data", "{\"ok\":true,\"count\":2}", "application/json");
+        var result = site.Run(html);
         Assert.Contains("true|2|true", result);
     }
 
@@ -2362,23 +2250,10 @@ fetch = window.fetch = originalFetch;
 <html><body>
 <div id=""result""></div>
 <script>
-var originalFetch = fetch;
-fetch = window.fetch = function() {
-    return {
-        then: function(resolve) {
-            resolve(new Response('{invalid json', {
-                status: 200,
-                headers: { 'Content-Type': 'application/json' }
-            }));
-            return { catch: function() {} };
-        }
-    };
-};
-
 var xhr = new XMLHttpRequest();
 var loadCalled = false;
 var errorCalled = false;
-xhr.open('GET', 'http://example.com/data');
+xhr.open('GET', '/data');
 xhr.responseType = 'json';
 xhr.onload = function() {
     loadCalled = true;
@@ -2396,11 +2271,11 @@ xhr.onloadend = function() {
     ].join('|');
 };
 xhr.send();
-fetch = window.fetch = originalFetch;
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        using var site = new LoopbackSite().Add("/data", "{invalid json", "application/json");
+        var result = site.Run(html);
         Assert.Contains("true|false|true|true|true", result);
     }
 
@@ -2411,21 +2286,10 @@ fetch = window.fetch = originalFetch;
 <html><body>
 <div id=""result""></div>
 <script>
-var originalFetch = fetch;
-fetch = window.fetch = function() {
-    return {
-        then: function(resolve, reject) {
-            if (typeof reject === 'function') {
-                reject(new Error('network failed'));
-            }
-        }
-    };
-};
-
 var xhr = new XMLHttpRequest();
 var loadCalled = false;
 var errorCalled = false;
-xhr.open('GET', 'http://example.com/data');
+xhr.open('GET', 'http://127.0.0.1:1/data');
 xhr.onload = function() { loadCalled = true; };
 xhr.onerror = function() { errorCalled = true; };
 xhr.onloadend = function() {
@@ -2439,11 +2303,11 @@ xhr.onloadend = function() {
     ].join('|');
 };
 xhr.send();
-fetch = window.fetch = originalFetch;
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        using var site = new LoopbackSite();
+        var result = site.Run(html);
         Assert.Contains("false|true|true|true|true|true", result);
     }
 
@@ -2454,34 +2318,11 @@ fetch = window.fetch = originalFetch;
 <html><body>
 <div id=""result""></div>
 <script>
-var originalFetch = fetch;
-fetch = window.fetch = function() {
-    return {
-        then: function(resolve) {
-            var response = new Response('payload', {
-                status: 200,
-                headers: { 'Content-Type': 'text/plain' }
-            });
-            response.text = function() {
-                return {
-                    then: function(resolve, reject) {
-                        if (typeof reject === 'function') {
-                            reject(new Error('read failed'));
-                        }
-                    }
-                };
-            };
-            resolve(response);
-            return { catch: function() {} };
-        }
-    };
-};
-
 var xhr = new XMLHttpRequest();
 var readyStates = [];
 var loadCalled = false;
 var errorCalled = false;
-xhr.open('GET', 'http://example.com/data');
+xhr.open('GET', '/data');
 xhr.onreadystatechange = function() {
     readyStates.push(xhr.readyState);
 };
@@ -2498,11 +2339,11 @@ xhr.onloadend = function() {
     ].join('|');
 };
 xhr.send();
-fetch = window.fetch = originalFetch;
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        using var site = new LoopbackSite().Add("/data", "payload", "text/plain", cutShort: true);
+        var result = site.Run(html);
         Assert.Contains("false|true|2,4|true|true|true", result);
     }
 
@@ -2513,21 +2354,8 @@ fetch = window.fetch = originalFetch;
 <html><body>
 <div id=""result""></div>
 <script>
-var originalFetch = fetch;
-fetch = window.fetch = function() {
-    return {
-        then: function(resolve) {
-            resolve(new Response('<section id=""payload""><span>OK</span></section>', {
-                status: 200,
-                headers: { 'Content-Type': 'text/html' }
-            }));
-            return { catch: function() {} };
-        }
-    };
-};
-
 var xhr = new XMLHttpRequest();
-xhr.open('GET', 'http://example.com/data');
+xhr.open('GET', '/data');
 xhr.responseType = 'document';
 xhr.onload = function() {
     var doc = xhr.response;
@@ -2541,11 +2369,11 @@ xhr.onload = function() {
     ].join('|');
 };
 xhr.send();
-fetch = window.fetch = originalFetch;
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        using var site = new LoopbackSite().Add("/data", "<section id=\"payload\"><span>OK</span></section>", "text/html");
+        var result = site.Run(html);
         Assert.Contains("true|true|true|true|OK", result);
     }
 
@@ -2556,21 +2384,8 @@ fetch = window.fetch = originalFetch;
 <html><body>
 <div id=""result""></div>
 <script>
-var originalFetch = fetch;
-fetch = window.fetch = function() {
-    return {
-        then: function(resolve) {
-            resolve(new Response('plain text payload', {
-                status: 200,
-                headers: { 'Content-Type': 'text/plain' }
-            }));
-            return { catch: function() {} };
-        }
-    };
-};
-
 var xhr = new XMLHttpRequest();
-xhr.open('GET', 'http://example.com/data');
+xhr.open('GET', '/data');
 xhr.responseType = 'document';
 xhr.onload = function() {
     document.getElementById('result').textContent = [
@@ -2580,11 +2395,11 @@ xhr.onload = function() {
     ].join('|');
 };
 xhr.send();
-fetch = window.fetch = originalFetch;
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        using var site = new LoopbackSite().Add("/data", "plain text payload", "text/plain");
+        var result = site.Run(html);
         Assert.Contains("true|true|true", result);
     }
 
@@ -2595,21 +2410,8 @@ fetch = window.fetch = originalFetch;
 <html><body>
 <div id=""result""></div>
 <script>
-var originalFetch = fetch;
-fetch = window.fetch = function() {
-    return {
-        then: function(resolve) {
-            resolve(new Response('<section id=""payload""><span>OK</span></section>', {
-                status: 200,
-                headers: { 'Content-Type': 'text/plain' }
-            }));
-            return { catch: function() {} };
-        }
-    };
-};
-
 var xhr = new XMLHttpRequest();
-xhr.open('GET', 'http://example.com/data');
+xhr.open('GET', '/data');
 xhr.responseType = 'document';
 xhr.overrideMimeType('text/html');
 xhr.onload = function() {
@@ -2623,11 +2425,11 @@ xhr.onload = function() {
     ].join('|');
 };
 xhr.send();
-fetch = window.fetch = originalFetch;
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        using var site = new LoopbackSite().Add("/data", "<section id=\"payload\"><span>OK</span></section>", "text/plain");
+        var result = site.Run(html);
         Assert.Contains("true|true|true|true|OK", result);
     }
 }

@@ -45,7 +45,7 @@ r.push(i.type === 'text');             // getter lowercases
 r.push(i.name === 'field');
 i.name = 'renamed';
 r.push(i.getAttribute('name') === 'renamed'); // name reflects
-r.push(i.tabIndex === -1);             // default when absent
+r.push(i.tabIndex === 0);              // default of a focusable control
 i.tabIndex = 3;
 r.push(i.getAttribute('tabindex') === '3');
 document.getElementById('result').textContent = r.join(',');

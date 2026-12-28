@@ -162,7 +162,7 @@ r.push(new ImageData(2, 2).data.length);
     }
 
     [Fact(Timeout = 600000)]
-    public void ToDataUrl_Encodes_Png_And_Jpeg_And_Falls_Back_For_Unsupported_Types()
+    public void ToDataUrl_Encodes_Png_Jpeg_And_Webp_And_Falls_Back_For_Unsupported_Types()
     {
         // HTML: an image format the user agent does not support falls back to image/png rather than
         // throwing, so the returned URL names the type actually produced.
@@ -175,13 +175,13 @@ ctx.fillRect(0, 0, 2, 2);
 r.push(c.toDataURL().substring(0, 22));
 r.push(c.toDataURL('image/png').substring(0, 22));
 r.push(c.toDataURL('image/jpeg').substring(0, 23));
-r.push(c.toDataURL('image/webp').substring(0, 22));
+r.push(c.toDataURL('image/webp').substring(0, 23));
 r.push(c.toDataURL('image/vnd.ms-photo').substring(0, 22));
 r.push(c.toDataURL().length > 30);
 ");
         Assert.Contains(
             "data:image/png;base64,,data:image/png;base64,,data:image/jpeg;base64,," +
-            "data:image/png;base64,,data:image/png;base64,,true",
+            "data:image/webp;base64,,data:image/png;base64,,true",
             result);
     }
 
@@ -464,10 +464,10 @@ r.push(passed);
     }
 
     [Fact(Timeout = 600000)]
-    public void Html5Test_Canvas_JpegXr_And_Webp_Probes_Still_Report_No()
+    public void Html5Test_Canvas_Probes_Report_Webp_But_Not_JpegXr()
     {
-        // engine.js:3084-3112. There is no JPEG-XR or WebP encoder, so the PNG fallback is the right
-        // answer and these must keep reporting "no" rather than becoming a false claim of support.
+        // engine.js:3084-3112. WebP is encoded; there is no JPEG-XR encoder, so the PNG fallback is the
+        // right answer there and it must keep reporting "no".
         var result = Run(@"
 var canvas = document.createElement('canvas');
 var jpegxr = false, webp = false;
@@ -476,6 +476,6 @@ try { webp = canvas.toDataURL('image/webp').substring(5, 15) == 'image/webp'; } 
 r.push(jpegxr);
 r.push(webp);
 ");
-        Assert.Contains("false,false", result);
+        Assert.Contains("false,true", result);
     }
 }

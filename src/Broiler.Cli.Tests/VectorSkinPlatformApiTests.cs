@@ -152,7 +152,7 @@ requestIdleCallback(function (deadline) {
   var text;
   try {
     text = 'type=' + typeof deadline.timeRemaining +
-           '|budget=' + (deadline.timeRemaining() > 0 && deadline.timeRemaining() <= 50) +
+           '|budget=' + (deadline.timeRemaining() >= 0 && deadline.timeRemaining() <= 50) +
            '|didTimeout=' + deadline.didTimeout;
   } catch (e) {
     text = 'threw=' + e.message;

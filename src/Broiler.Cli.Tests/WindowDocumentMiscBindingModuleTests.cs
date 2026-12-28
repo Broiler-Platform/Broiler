@@ -46,7 +46,7 @@ document.body.appendChild(out);
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        var result = CaptureService.ExecuteScriptsWithDom(html, "https://example.test/");
 
         Assert.Contains(">alert=true|now=true|scale=2|ct=text/html|cookie=a=1; b=2<", result);
     }

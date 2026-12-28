@@ -8,15 +8,14 @@ namespace Broiler.Cli.Tests;
 /// element interfaces (<see cref="SvgElementBinding"/>) — the <c>SVGAnimatedLength</c> stubs for the
 /// dimensional presentation attributes, the <c>viewBox</c> <c>SVGAnimatedRect</c>, the
 /// <c>SVGTextContentElement</c> text-metric methods, the <c>SVGSVGElement</c> animation timeline and the
-/// SMIL animation-element no-ops. Every accessor is an attribute/font-size estimation stub (no layout
-/// geometry), so the module is a pure <c>internal static</c> class with <b>no host contract</b> (like
-/// <c>ClassListBinding</c>/<c>WebStorageBinding</c>). Was the bridge's
+/// SMIL animation-element no-ops. The lengths are read from the attributes; bounds and
+/// text metrics come from the layout, through the one contract the module has, <c>ISvgGeometryHost</c>. Was the bridge's
 /// <c>JsElementInterfacesCallback086Core</c>..<c>SetCurrentTime095Core</c>.
 /// </summary>
 public sealed class SvgElementBindingModuleTests
 {
     [Fact(Timeout = 600000)]
-    public void Svg_Feature_Module_Is_Internal_Static_With_No_Host_Contract()
+    public void Svg_Feature_Module_Is_Internal_Static_With_One_Host_Contract()
     {
         var moduleType = typeof(SvgElementBinding);
         Assert.Equal("Broiler.HtmlBridge.Dom.Features", moduleType.Namespace);
@@ -24,10 +23,10 @@ public sealed class SvgElementBindingModuleTests
         Assert.False(moduleType.IsPublic);
         Assert.True(moduleType.IsAbstract && moduleType.IsSealed); // C# static class
 
-        // No ISvg*Host contract exists — the module reaches the bridge only through neutral internal statics.
-        Assert.Empty(moduleType.Assembly.GetTypes()
+        var contract = Assert.Single(moduleType.Assembly.GetTypes()
             .Where(t => t.IsInterface && t.Namespace == "Broiler.HtmlBridge.Dom.Features"
                         && t.Name.StartsWith("ISvg", StringComparison.Ordinal)));
+        Assert.Equal("ISvgGeometryHost", contract.Name);
     }
 
     [Fact(Timeout = 600000)]
@@ -79,29 +78,33 @@ document.getElementById('result').textContent = r.join(',');
     }
 
     [Fact(Timeout = 600000)]
-    public void Svg_Text_Metric_Stubs_Estimate_From_Content_And_FontSize()
+    public void Svg_Text_Metrics_Measure_The_Text()
     {
         var html = @"<!DOCTYPE html>
 <html><body>
+<svg id=""svg"" width=""300"" height=""50""></svg>
 <div id=""result""></div>
 <script>
 var svgns = 'http://www.w3.org/2000/svg';
 var text = document.createElementNS(svgns, 'text');
 text.setAttribute('font-size', '20');
 text.textContent = 'abcde';           // 5 chars
+document.getElementById('svg').appendChild(text);
+var whole = text.getComputedTextLength();
 var r = [];
 r.push(text.getNumberOfChars() === 5);
-r.push(text.getComputedTextLength() === 5 * 20 * 0.6);      // 60
-r.push(text.getSubStringLength(0, 2) === 2 * 20 * 0.6);     // 24
+r.push(whole > 0);
+r.push(Math.abs(text.getSubStringLength(0, 5) - whole) < 0.01);
+r.push(text.getSubStringLength(0, 2) > 0 && text.getSubStringLength(0, 2) < whole);
 r.push(text.getStartPositionOfChar(0).x === 0);
-r.push(text.getEndPositionOfChar(0).x === 1 * 20 * 0.6);    // 12
+r.push(Math.abs(text.getEndPositionOfChar(4).x - whole) < 0.01);
 r.push(text.getRotationOfChar(0) === 0);
 document.getElementById('result').textContent = r.join(',');
 </script>
 </body></html>";
 
         var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
-        Assert.Contains(">true,true,true,true,true,true<", result);
+        Assert.Contains(">true,true,true,true,true,true,true<", result);
     }
 
     [Fact(Timeout = 600000)]

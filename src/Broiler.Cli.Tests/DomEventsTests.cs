@@ -998,6 +998,7 @@ target.addEventListener('blur', function(e) {
     r.push(e.eventPhase);
     r.push(typeof e.timeStamp);
 }, false);
+target.focus();   // blur() does nothing on an element that has no focus
 target.blur();
 document.getElementById('result').textContent = r.join(',');
 </script>

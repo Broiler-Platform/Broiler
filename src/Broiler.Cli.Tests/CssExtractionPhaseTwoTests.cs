@@ -11,21 +11,22 @@ public sealed class CssExtractionPhaseTwoTests
     {
         var root = FindRepositoryRoot();
 
-        AssertProjectReferences(
+        AssertPackageReference(
             Path.Combine(
                 root,
                 "Broiler.HTML",
                 "Source",
                 "Broiler.HTML.Orchestration",
                 "Broiler.HTML.Orchestration.csproj"),
-            @"..\..\..\Broiler.CSS\Broiler.CSS\Broiler.CSS.csproj");
-        AssertProjectReferences(
+            "Broiler.CSS.Dom"); // brings Broiler.CSS with it
+        AssertPackageReference(
             Path.Combine(
                 root,
+                "Broiler.HtmlBridge",
                 "src",
-                "Broiler.HtmlBridge.Dom",
-                "Broiler.HtmlBridge.Dom.csproj"),
-            @"..\..\Broiler.CSS\Broiler.CSS\Broiler.CSS.csproj");
+                "Broiler.HtmlBridge.Core",
+                "Broiler.HtmlBridge.Core.csproj"),
+            "Broiler.CSS.Dom");
     }
 
     [Fact(Timeout = 600000)]
@@ -69,16 +70,18 @@ public sealed class CssExtractionPhaseTwoTests
         var root = FindRepositoryRoot();
         var source = File.ReadAllText(Path.Combine(
             root,
+            "Broiler.HtmlBridge",
             "src",
             "Broiler.HtmlBridge.Dom",
             "DomBridge",
             "Css.cs"));
         var animationSource = File.ReadAllText(Path.Combine(
             root,
+            "Broiler.HtmlBridge",
             "src",
             "Broiler.HtmlBridge.Dom",
             "DomBridge",
-            "AnimationResolver.cs"));
+            "Animations.cs"));
 
         Assert.DoesNotContain("CssRulePattern", source, StringComparison.Ordinal);
         Assert.DoesNotContain("MediaQueryPattern", source, StringComparison.Ordinal);
@@ -87,10 +90,10 @@ public sealed class CssExtractionPhaseTwoTests
         Assert.DoesNotContain("AnimCssRulePattern", animationSource, StringComparison.Ordinal);
     }
 
-    private static void AssertProjectReferences(string projectPath, string expectedReference)
+    private static void AssertPackageReference(string projectPath, string expectedReference)
     {
         var references = XDocument.Load(projectPath)
-            .Descendants("ProjectReference")
+            .Descendants("PackageReference")
             .Select(static element => (string?)element.Attribute("Include"))
             .Where(static include => include is not null)
             .ToArray();

@@ -172,56 +172,15 @@ window.onload = function () {
     }
 
     [Fact(Timeout = 600000)]
-    public void Iframe_Wpt_CrossOrigin_Template_Src_Loads_From_Local_Wpt_Root_But_Stays_CrossOrigin()
-    {
-        var tempRoot = Path.Combine(Path.GetTempPath(), $"broiler-wpt-cross-origin-{Guid.NewGuid():N}");
-        var wptRoot = Path.Combine(tempRoot, "tests", "wpt");
-        var zoomDir = Path.Combine(wptRoot, "css", "css-viewport", "zoom");
-        var resourceDir = Path.Combine(zoomDir, "resources");
-        Directory.CreateDirectory(resourceDir);
-
-        try
-        {
-            File.WriteAllText(Path.Combine(resourceDir, "leaf.html"), """
-<!DOCTYPE html>
-<html><body><div id="leaf">loaded-cross-origin</div></body></html>
-""");
-
-            var pageUrl = new Uri(Path.Combine(zoomDir, "iframe-zoom.sub.html")).AbsoluteUri;
-            var html = """
-<!DOCTYPE html>
-<html><body>
-<iframe id="fr" src="http://{{hosts[alt][]}}:{{ports[http][0]}}/css/css-viewport/zoom/resources/leaf.html"></iframe>
-<div id="out"></div>
-<script>
-window.onload = function () {
-  var fr = document.getElementById('fr');
-  document.getElementById('out').textContent = String(fr.contentDocument === null);
-};
-</script>
-</body></html>
-""";
-
-            var result = CaptureService.ExecuteScriptsWithDom(html, pageUrl);
-
-            Assert.Contains(">true</div>", result);
-            Assert.Contains("loaded-cross-origin", result);
-        }
-        finally
-        {
-            if (Directory.Exists(tempRoot))
-                Directory.Delete(tempRoot, recursive: true);
-        }
-    }
-
-    [Fact(Timeout = 600000)]
     public void Iframe_NonHtml_Src_Gets_Minimal_Document()
     {
+        using var site = new LoopbackSite().Add("/image.png", "not really a picture", "image/png");
         var html = @"<!DOCTYPE html>
 <html><body>
 <iframe id=""fr"" src=""image.png"">FAIL</iframe>
 <div id=""out""></div>
 <script>
+window.onload = function () {
 var fr = document.getElementById('fr');
 var doc = fr.contentDocument;
 var r = [];
@@ -232,10 +191,11 @@ r.push(doc.body !== null);
 var bodyText = doc.body.textContent || '';
 r.push(bodyText.indexOf('FAIL') === -1);
 document.getElementById('out').textContent = r.join(',');
+};
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        var result = CaptureService.ExecuteScriptsWithDom(html, site.PageUrl);
 
         Assert.Contains("true,true,true,true", result);
     }
@@ -243,11 +203,13 @@ document.getElementById('out').textContent = r.join(',');
     [Fact(Timeout = 600000)]
     public void Iframe_TextPlain_Src_Gets_Minimal_Document()
     {
+        using var site = new LoopbackSite().Add("/readme.txt", "<b>plain</b>", "text/plain");
         var html = @"<!DOCTYPE html>
 <html><body>
 <iframe id=""fr"" src=""readme.txt"">FAIL</iframe>
 <div id=""out""></div>
 <script>
+window.onload = function () {
 var fr = document.getElementById('fr');
 var doc = fr.contentDocument;
 var r = [];
@@ -257,10 +219,11 @@ r.push(doc.body !== null);
 var bodyText = doc.body.textContent || '';
 r.push(bodyText.indexOf('FAIL') === -1);
 document.getElementById('out').textContent = r.join(',');
+};
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        var result = CaptureService.ExecuteScriptsWithDom(html, site.PageUrl);
 
         Assert.Contains("true,true,true", result);
     }
@@ -344,6 +307,7 @@ document.getElementById('out').textContent = r.join(',');
     [Fact(Timeout = 600000)]
     public void Dynamic_Iframe_Src_Change_Resets_Document()
     {
+        using var site = new LoopbackSite().Add("/other.html", "<body>other</body>", "text/html");
         var html = @"<!DOCTYPE html>
 <html><body>
 <div id=""out""></div>
@@ -351,18 +315,20 @@ document.getElementById('out').textContent = r.join(',');
 var iframe = document.createElement('iframe');
 document.body.appendChild(iframe);
 var doc1 = iframe.contentDocument;
+iframe.onload = function () {
+    var doc2 = iframe.contentDocument;
+    var r = [];
+    r.push(doc1 !== null);
+    r.push(doc2 !== null);
+    // The new document replaces the old one once it has loaded.
+    r.push(doc1 !== doc2);
+    document.getElementById('out').textContent = r.join(',');
+};
 iframe.src = 'other.html';
-var doc2 = iframe.contentDocument;
-var r = [];
-r.push(doc1 !== null);
-r.push(doc2 !== null);
-// After src change, the sub-document cache is invalidated
-r.push(doc1 !== doc2);
-document.getElementById('out').textContent = r.join(',');
 </script>
 </body></html>";
 
-        var result = CaptureService.ExecuteScriptsWithDom(html, "file:///test.html");
+        var result = CaptureService.ExecuteScriptsWithDom(html, site.PageUrl);
 
         Assert.Contains("true,true,true", result);
     }

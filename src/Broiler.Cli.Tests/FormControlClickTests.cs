@@ -237,7 +237,7 @@ public class FormControlClickTests
 
         var summaryBox = FindBoxByTag(root, "summary");
         Assert.NotNull(summaryBox);
-        Assert.StartsWith("▾ ", CollectRenderedText(summaryBox));
+        Assert.StartsWith("▼ ", CollectRenderedText(summaryBox));
     }
 
     [Fact(Timeout = 600000)]
@@ -254,6 +254,6 @@ public class FormControlClickTests
 
         var summaryBox = FindBoxByTag(root, "summary");
         Assert.NotNull(summaryBox);
-        Assert.StartsWith("▸ ", CollectRenderedText(summaryBox));
+        Assert.StartsWith("► ", CollectRenderedText(summaryBox));
     }
 }

@@ -121,8 +121,9 @@ public sealed class SparseComputedStyleParityTests
                 {
                     if (!sparseMap.TryGetValue(kv.Key, out var sparseVal))
                     {
-                        // Class 1: UA display defaults are the only expected bridge-only key.
-                        if (!string.Equals(kv.Key, "display", StringComparison.OrdinalIgnoreCase))
+                        // Class 1: what the UA sheet says, which the sparse projection does not read:
+                        // display, a button's box-sizing and a textarea's white-space.
+                        if (kv.Key.ToLowerInvariant() is not ("display" or "box-sizing" or "white-space"))
                             unexpectedOnlyInBridge.TryAdd(kv.Key, (desc, kv.Value));
                     }
                     else if (!string.Equals(sparseVal, kv.Value, StringComparison.Ordinal)

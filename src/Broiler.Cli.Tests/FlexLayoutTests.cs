@@ -116,10 +116,10 @@ public class FlexLayoutTests
     }
 
     /// <summary>
-    /// Grid children with display:block should also use content sizing.
+    /// A grid child fills its column: <c>justify-self</c> is <c>stretch</c> unless said otherwise.
     /// </summary>
     [Fact(Timeout = 600000)]
-    public void GridChild_UsesContentSizing()
+    public void GridChild_FillsItsColumn()
     {
         var html = "<html><body style='margin:0'>" +
             "<div style='display:grid; width:600px'>" +
@@ -139,8 +139,8 @@ public class FlexLayoutTests
             }
         }
 
-        Assert.True(maxRight < 300,
-            $"Grid child should use content sizing, not full 600px. maxRight={maxRight}");
+        Assert.True(maxRight is >= 598 and <= 600,
+            $"Grid child should span its 600px column. maxRight={maxRight}");
     }
 
     /// <summary>

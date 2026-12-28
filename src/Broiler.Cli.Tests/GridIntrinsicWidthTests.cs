@@ -68,15 +68,13 @@ public sealed class GridIntrinsicWidthTests
     }
 
     [Fact(Timeout = 600000)]
-    public void NonFixedTracks_DeclineAndKeepPriorBehaviour()
+    public void NonFixedTracks_AreSizedByTheTrackPass()
     {
-        // auto-fill / fr / auto need the real track pass, so the intrinsic-width
-        // shortcut declines and the grid keeps the existing shrink-to-fit path
-        // (which, for these empty grids, does NOT sum the tracks). A mixed
-        // fixed+auto template must therefore NOT resolve to just its fixed track.
+        // auto-fill / fr / auto need the real track pass. In an empty grid auto-fill
+        // repeats once, and an auto track has nothing to be wide for.
         double autoFill = ContainerWidth(Base + "float:left;grid-template-columns:repeat(auto-fill,100px);");
         Assert.True(autoFill < 150, $"auto-fill grid must decline the fixed-track shortcut (got {autoFill})");
         double mixed = ContainerWidth(Base + "width:max-content;grid-template-columns:100px auto;");
-        Assert.True(Math.Abs(mixed - 100) > 0.5, $"fixed+auto template must decline the shortcut (got {mixed})");
+        Assert.Equal(100, mixed, 1);
     }
 }
