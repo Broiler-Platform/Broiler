@@ -40,14 +40,15 @@ public class WmAbsPosGeometryTests
     public void Bottom_Inset_Resolves_Against_Physical_Height()
     {
         // bottom:0 -> the box's bottom meets the CB's physical bottom (y=200): top = 200-30 = 170.
-        Assert.Equal("0,170,50,30", Rect("writing-mode:vertical-rl", "bottom:0"));
+        // left and right are auto, so the box stays where the text begins: at the right edge, left = 300-50 = 250.
+        Assert.Equal("250,170,50,30", Rect("writing-mode:vertical-rl", "bottom:0"));
     }
 
     [Fact(Timeout = 600000)]
     public void Auto_Height_Between_Top_And_Bottom_Fills_Physical_Height()
     {
-        // top:0; bottom:0; height auto -> height = CB physical height 200 (not the width 300).
-        Assert.Equal("0,0,50,200", Rect("writing-mode:vertical-rl", "top:0;bottom:0"));
+        // top:0; bottom:0; height auto -> height = CB physical height 200 (not the width 300). left = 250 as above.
+        Assert.Equal("250,0,50,200", Rect("writing-mode:vertical-rl", "top:0;bottom:0"));
     }
 
     [Fact(Timeout = 600000)]

@@ -494,9 +494,11 @@ public class GraphicsAbstractionTests
             fontCompatFactory: compatFactory);
 
         var height = font.Height;
+        var ascent = font.Ascent;
         var underlineOffset = font.UnderlineOffset;
 
         Assert.Equal(18d, height);
+        Assert.Equal(14d, ascent);
         Assert.Equal(7d, underlineOffset);
         Assert.Equal(["CreateFont:12", "GetMetrics"], compatFactory.Calls);
     }
@@ -576,6 +578,9 @@ public class GraphicsAbstractionTests
         var size = graphics.MeasureString("abc", font);
 
         Assert.True(size.Width > 0);
+
+        // Measuring asks for a registered face only if the typeface is a real font. A render list always asks.
+        Assert.Null(font.Face);
         Assert.Equal(
             [
                 "RegisterFontFile",
@@ -1766,7 +1771,7 @@ public class GraphicsAbstractionTests
         {
             Calls.Add("GetMetrics");
             Assert.IsType<SKFont>(font);
-            return new FontCompatMetrics(18d, 7d);
+            return new FontCompatMetrics(Height: 18d, Ascent: 14d, UnderlineOffset: 7d);
         }
     }
 
