@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Broiler.HTML\Source\Broiler.HTML.Image.Compat\Broiler.HTML.Image.Compat.csproj" />
     <ProjectReference Include="..\..\Broiler.HTML\Source\Broiler.HTML.Image\Broiler.HTML.Image.csproj" />
     <ProjectReference Include="..\Broiler.Headless\Broiler.Headless.csproj" />
     <ProjectReference Include="..\..\Broiler.JS\Broiler.JS\Broiler.JavaScript.All\Broiler.JavaScript.All.csproj" />
@@ -14,5 +15,11 @@
     <ProjectReference Include="..\..\Broiler.JS\Broiler.JS\Broiler.JavaScript.BuiltIns\Broiler.JavaScript.BuiltIns.csproj" />
     <ProjectReference Include="..\..\Broiler.HtmlBridge\src\Broiler.HtmlBridge.Dom\Broiler.HtmlBridge.Dom.csproj" />
     <ProjectReference Include="..\..\Broiler.HtmlBridge\src\Broiler.HtmlBridge.Scripting\Broiler.HtmlBridge.Scripting.csproj" />
+  </ItemGroup>
+
+  <!-- The engine is built from source here. The bridge asks for these two as packages, which do not fit that source. -->
+  <ItemGroup>
+    <PrunePackageReference Include="Broiler.JavaScript.Engine" Version="999.0.0" />
+    <PrunePackageReference Include="Broiler.JavaScript.Modules" Version="999.0.0" />
   </ItemGroup>
 </Project>

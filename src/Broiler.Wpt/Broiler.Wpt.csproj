@@ -46,4 +46,10 @@
     <DefineConstants Condition="'$(BroilerCssPagedMedia)' == 'true'">$(DefineConstants);BROILER_CSS_PAGED_MEDIA</DefineConstants>
   </PropertyGroup>
 
+  <!-- The engine is built from source here. The bridge asks for these two as packages, which do not fit that source. -->
+  <ItemGroup>
+    <PrunePackageReference Include="Broiler.JavaScript.Engine" Version="999.0.0" />
+    <PrunePackageReference Include="Broiler.JavaScript.Modules" Version="999.0.0" />
+  </ItemGroup>
+
 </Project>
