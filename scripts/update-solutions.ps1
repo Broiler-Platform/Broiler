@@ -50,6 +50,15 @@ $duplicateCheckoutMappings = [ordered]@{
     'Broiler.Writer/Broiler.UI/' = 'Broiler.UI/'
 }
 
+# Conditions that are false in a default build. A reference behind one of them is not part of
+# the closure, so it does not belong in a solution.
+#
+# Broiler.Writer takes Broiler.UI.RichEdit.Standard as a package. Only a build that sets
+# UseBroilerUiSource takes it from the checkout that $(BroilerUiSourceRoot) names instead.
+$inactiveReferenceConditions = @(
+    "'`$(UseBroilerUiSource)' == 'true'"
+)
+
 $referenceCache = @{}
 
 function Convert-ToRepositoryPath {
@@ -137,6 +146,7 @@ function Get-ProjectReferences {
     [xml] $project = Get-Content -Raw -LiteralPath $projectFullPath
     $references = @(
         $project.SelectNodes('//ProjectReference[@Include]') |
+            Where-Object { $_.GetAttribute('Condition') -notin $inactiveReferenceConditions } |
             ForEach-Object {
                 foreach ($include in ([string] $_.Include).Split(';', [StringSplitOptions]::RemoveEmptyEntries)) {
                     Resolve-ProjectReference -ProjectPath $ProjectPath -Include $include
@@ -199,6 +209,20 @@ function New-SolutionText {
         [void] $rootSet.Add((Convert-ToRepositoryPath -FullPath (Join-Path $repositoryRoot $root)))
     }
 
+    # Build types beside Debug and Release. The projects an entry names build with it, all
+    # others as the type in otherProjects. They live in the manifest for the same reason as
+    # the deploy flags below.
+    $buildTypes = @($Definition.buildTypes | Where-Object { $null -ne $_ })
+    foreach ($buildType in $buildTypes) {
+        foreach ($project in $buildType.projects) {
+            if ($project -notin $Projects) {
+                throw (
+                    "$($Definition.path) declares the build type '$($buildType.name)' for " +
+                    "'$project', which is not in its project closure.")
+            }
+        }
+    }
+
     # Solution-level deploy flags. Visual Studio's F5 and `msbuild /t:Deploy` on
     # the solution use these to install an application head; `dotnet build` does
     # not, which is why nothing in CI depends on them. They live in the manifest
@@ -242,6 +266,10 @@ function New-SolutionText {
     $lines.Add('  <Configurations>')
     $lines.Add('    <BuildType Name="Debug" />')
     $lines.Add('    <BuildType Name="Release" />')
+    foreach ($buildType in $buildTypes) {
+        $buildTypeName = Convert-ToXmlAttribute -Value $buildType.name
+        $lines.Add("    <BuildType Name=`"$buildTypeName`" />")
+    }
     $lines.Add('  </Configurations>')
 
     foreach ($group in $groups.GetEnumerator()) {
@@ -253,10 +281,22 @@ function New-SolutionText {
         $lines.Add("  <Folder Name=`"$folderName`">")
         foreach ($project in $group.Value | Sort-Object) {
             $projectPath = Convert-ToXmlAttribute -Value $project
-            if ($deployByProject.ContainsKey($project)) {
-                $deploySolution = Convert-ToXmlAttribute -Value $deployByProject[$project]
+            $settings = @(
+                foreach ($buildType in $buildTypes | Where-Object { $project -notin $_.projects }) {
+                    $solutionType = Convert-ToXmlAttribute -Value "$($buildType.name)|*"
+                    $projectType = Convert-ToXmlAttribute -Value $buildType.otherProjects
+                    "      <BuildType Solution=`"$solutionType`" Project=`"$projectType`" />"
+                }
+                if ($deployByProject.ContainsKey($project)) {
+                    $deploySolution = Convert-ToXmlAttribute -Value $deployByProject[$project]
+                    "      <Deploy Solution=`"$deploySolution`" />"
+                }
+            )
+            if ($settings.Count -gt 0) {
                 $lines.Add("    <Project Path=`"$projectPath`">")
-                $lines.Add("      <Deploy Solution=`"$deploySolution`" />")
+                foreach ($setting in $settings) {
+                    $lines.Add($setting)
+                }
                 $lines.Add('    </Project>')
             }
             else {
