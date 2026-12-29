@@ -34,8 +34,11 @@ jobs:
 
     steps:
       - uses: actions/checkout@v5
-        # No submodules. Nothing under scripts/tests/ reads a component checkout; the
-        # suites build their own fixtures in temporary directories.
+        with:
+          # Two suites read component checkouts: test_nuget_pilot_release loads a script of
+          # Broiler.DateTime, and test_office_artifacts compares a script of the office
+          # products and audits their licenses and package versions against SBOM.cdx.json.
+          submodules: true
 
       - uses: actions/setup-python@v6
         with:

@@ -139,10 +139,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.CSS.Dom@0.1.0-preview.18",
+      "bom-ref": "pkg:nuget/Broiler.CSS.Dom@0.1.0-preview.23",
       "name": "Broiler.CSS.Dom",
-      "version": "0.1.0-preview.18",
-      "purl": "pkg:nuget/Broiler.CSS.Dom@0.1.0-preview.18",
+      "version": "0.1.0-preview.23",
+      "purl": "pkg:nuget/Broiler.CSS.Dom@0.1.0-preview.23",
       "licenses": [
         {
           "license": {
@@ -289,10 +289,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.Documents.FormatCodes@0.1.0-preview.39",
+      "bom-ref": "pkg:nuget/Broiler.Documents.FormatCodes@0.1.0-preview.40",
       "name": "Broiler.Documents.FormatCodes",
-      "version": "0.1.0-preview.39",
-      "purl": "pkg:nuget/Broiler.Documents.FormatCodes@0.1.0-preview.39",
+      "version": "0.1.0-preview.40",
+      "purl": "pkg:nuget/Broiler.Documents.FormatCodes@0.1.0-preview.40",
       "licenses": [
         {
           "license": {
@@ -464,10 +464,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.Documents.Pagination@0.1.0-preview.39",
+      "bom-ref": "pkg:nuget/Broiler.Documents.Pagination@0.1.0-preview.40",
       "name": "Broiler.Documents.Pagination",
-      "version": "0.1.0-preview.39",
-      "purl": "pkg:nuget/Broiler.Documents.Pagination@0.1.0-preview.39",
+      "version": "0.1.0-preview.40",
+      "purl": "pkg:nuget/Broiler.Documents.Pagination@0.1.0-preview.40",
       "licenses": [
         {
           "license": {
@@ -639,10 +639,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.Dom.Html@0.1.0-preview.17",
+      "bom-ref": "pkg:nuget/Broiler.Dom.Html@0.1.0-preview.18",
       "name": "Broiler.Dom.Html",
-      "version": "0.1.0-preview.17",
-      "purl": "pkg:nuget/Broiler.Dom.Html@0.1.0-preview.17",
+      "version": "0.1.0-preview.18",
+      "purl": "pkg:nuget/Broiler.Dom.Html@0.1.0-preview.18",
       "licenses": [
         {
           "license": {
@@ -689,10 +689,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.Graphics@0.1.0-preview.20",
+      "bom-ref": "pkg:nuget/Broiler.Graphics@0.1.0-preview.24",
       "name": "Broiler.Graphics",
-      "version": "0.1.0-preview.20",
-      "purl": "pkg:nuget/Broiler.Graphics@0.1.0-preview.20",
+      "version": "0.1.0-preview.24",
+      "purl": "pkg:nuget/Broiler.Graphics@0.1.0-preview.24",
       "licenses": [
         {
           "license": {
@@ -714,10 +714,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.Graphics.Android@0.1.0-preview.20",
+      "bom-ref": "pkg:nuget/Broiler.Graphics.Android@0.1.0-preview.23",
       "name": "Broiler.Graphics.Android",
-      "version": "0.1.0-preview.20",
-      "purl": "pkg:nuget/Broiler.Graphics.Android@0.1.0-preview.20",
+      "version": "0.1.0-preview.23",
+      "purl": "pkg:nuget/Broiler.Graphics.Android@0.1.0-preview.23",
       "licenses": [
         {
           "license": {
@@ -764,10 +764,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.Graphics.Linux.OpenGL@0.1.0-preview.20",
+      "bom-ref": "pkg:nuget/Broiler.Graphics.Linux.OpenGL@0.1.0-preview.23",
       "name": "Broiler.Graphics.Linux.OpenGL",
-      "version": "0.1.0-preview.20",
-      "purl": "pkg:nuget/Broiler.Graphics.Linux.OpenGL@0.1.0-preview.20",
+      "version": "0.1.0-preview.23",
+      "purl": "pkg:nuget/Broiler.Graphics.Linux.OpenGL@0.1.0-preview.23",
       "licenses": [
         {
           "license": {
@@ -808,16 +808,16 @@
         },
         {
           "name": "broiler:repositories",
-          "value": "Broiler.Cells, Broiler.Plate, Broiler.Writer"
+          "value": "Broiler.Cells, Broiler.Mail, Broiler.Plate, Broiler.Writer"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.Graphics.Windows@0.1.0-preview.20",
+      "bom-ref": "pkg:nuget/Broiler.Graphics.Windows@0.1.0-preview.23",
       "name": "Broiler.Graphics.Windows",
-      "version": "0.1.0-preview.20",
-      "purl": "pkg:nuget/Broiler.Graphics.Windows@0.1.0-preview.20",
+      "version": "0.1.0-preview.23",
+      "purl": "pkg:nuget/Broiler.Graphics.Windows@0.1.0-preview.23",
       "licenses": [
         {
           "license": {
@@ -839,10 +839,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.HTML.Core@0.1.0-preview.35",
+      "bom-ref": "pkg:nuget/Broiler.HTML.Core@0.1.0-preview.37",
       "name": "Broiler.HTML.Core",
-      "version": "0.1.0-preview.35",
-      "purl": "pkg:nuget/Broiler.HTML.Core@0.1.0-preview.35",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.HTML.Core@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -864,10 +864,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.HTML.Graphics@0.1.0-preview.35",
+      "bom-ref": "pkg:nuget/Broiler.HTML.Graphics@0.1.0-preview.37",
       "name": "Broiler.HTML.Graphics",
-      "version": "0.1.0-preview.35",
-      "purl": "pkg:nuget/Broiler.HTML.Graphics@0.1.0-preview.35",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.HTML.Graphics@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -889,10 +889,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.HTML.Image@0.1.0-preview.35",
+      "bom-ref": "pkg:nuget/Broiler.HTML.Image@0.1.0-preview.37",
       "name": "Broiler.HTML.Image",
-      "version": "0.1.0-preview.35",
-      "purl": "pkg:nuget/Broiler.HTML.Image@0.1.0-preview.35",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.HTML.Image@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -914,10 +914,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.HTML.Image.Compat@0.1.0-preview.35",
+      "bom-ref": "pkg:nuget/Broiler.HTML.Image.Compat@0.1.0-preview.37",
       "name": "Broiler.HTML.Image.Compat",
-      "version": "0.1.0-preview.35",
-      "purl": "pkg:nuget/Broiler.HTML.Image.Compat@0.1.0-preview.35",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.HTML.Image.Compat@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -1039,10 +1039,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.HtmlBridge.Core@0.1.0-preview.29",
+      "bom-ref": "pkg:nuget/Broiler.HtmlBridge.Core@0.1.0-preview.31",
       "name": "Broiler.HtmlBridge.Core",
-      "version": "0.1.0-preview.29",
-      "purl": "pkg:nuget/Broiler.HtmlBridge.Core@0.1.0-preview.29",
+      "version": "0.1.0-preview.31",
+      "purl": "pkg:nuget/Broiler.HtmlBridge.Core@0.1.0-preview.31",
       "licenses": [
         {
           "license": {
@@ -1064,10 +1064,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.HtmlBridge.Dom@0.1.0-preview.29",
+      "bom-ref": "pkg:nuget/Broiler.HtmlBridge.Dom@0.1.0-preview.31",
       "name": "Broiler.HtmlBridge.Dom",
-      "version": "0.1.0-preview.29",
-      "purl": "pkg:nuget/Broiler.HtmlBridge.Dom@0.1.0-preview.29",
+      "version": "0.1.0-preview.31",
+      "purl": "pkg:nuget/Broiler.HtmlBridge.Dom@0.1.0-preview.31",
       "licenses": [
         {
           "license": {
@@ -1089,10 +1089,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.HtmlBridge.Scripting@0.1.0-preview.29",
+      "bom-ref": "pkg:nuget/Broiler.HtmlBridge.Scripting@0.1.0-preview.31",
       "name": "Broiler.HtmlBridge.Scripting",
-      "version": "0.1.0-preview.29",
-      "purl": "pkg:nuget/Broiler.HtmlBridge.Scripting@0.1.0-preview.29",
+      "version": "0.1.0-preview.31",
+      "purl": "pkg:nuget/Broiler.HtmlBridge.Scripting@0.1.0-preview.31",
       "licenses": [
         {
           "license": {
@@ -1489,10 +1489,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.Layout@0.1.0-preview.25",
+      "bom-ref": "pkg:nuget/Broiler.Layout@0.1.0-preview.31",
       "name": "Broiler.Layout",
-      "version": "0.1.0-preview.25",
-      "purl": "pkg:nuget/Broiler.Layout@0.1.0-preview.25",
+      "version": "0.1.0-preview.31",
+      "purl": "pkg:nuget/Broiler.Layout@0.1.0-preview.31",
       "licenses": [
         {
           "license": {
@@ -1714,10 +1714,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.UI.AboutDialog@0.1.0-preview.36",
+      "bom-ref": "pkg:nuget/Broiler.UI.AboutDialog@0.1.0-preview.37",
       "name": "Broiler.UI.AboutDialog",
-      "version": "0.1.0-preview.36",
-      "purl": "pkg:nuget/Broiler.UI.AboutDialog@0.1.0-preview.36",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.UI.AboutDialog@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -1739,10 +1739,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.UI.AboutDialog.Standard@0.1.0-preview.36",
+      "bom-ref": "pkg:nuget/Broiler.UI.AboutDialog.Standard@0.1.0-preview.37",
       "name": "Broiler.UI.AboutDialog.Standard",
-      "version": "0.1.0-preview.36",
-      "purl": "pkg:nuget/Broiler.UI.AboutDialog.Standard@0.1.0-preview.36",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.UI.AboutDialog.Standard@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -1764,10 +1764,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.UI.Button.Standard@0.1.0-preview.36",
+      "bom-ref": "pkg:nuget/Broiler.UI.Button.Standard@0.1.0-preview.37",
       "name": "Broiler.UI.Button.Standard",
-      "version": "0.1.0-preview.36",
-      "purl": "pkg:nuget/Broiler.UI.Button.Standard@0.1.0-preview.36",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.UI.Button.Standard@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -1789,10 +1789,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.UI.CheckBox.Standard@0.1.0-preview.36",
+      "bom-ref": "pkg:nuget/Broiler.UI.CheckBox.Standard@0.1.0-preview.37",
       "name": "Broiler.UI.CheckBox.Standard",
-      "version": "0.1.0-preview.36",
-      "purl": "pkg:nuget/Broiler.UI.CheckBox.Standard@0.1.0-preview.36",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.UI.CheckBox.Standard@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -1839,10 +1839,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.UI.ComboBox.Standard@0.1.0-preview.36",
+      "bom-ref": "pkg:nuget/Broiler.UI.ComboBox.Standard@0.1.0-preview.37",
       "name": "Broiler.UI.ComboBox.Standard",
-      "version": "0.1.0-preview.36",
-      "purl": "pkg:nuget/Broiler.UI.ComboBox.Standard@0.1.0-preview.36",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.UI.ComboBox.Standard@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -1864,10 +1864,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.UI.Dialog.Standard@0.1.0-preview.36",
+      "bom-ref": "pkg:nuget/Broiler.UI.Dialog.Standard@0.1.0-preview.37",
       "name": "Broiler.UI.Dialog.Standard",
-      "version": "0.1.0-preview.36",
-      "purl": "pkg:nuget/Broiler.UI.Dialog.Standard@0.1.0-preview.36",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.UI.Dialog.Standard@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -1914,10 +1914,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.UI.Edit.Standard@0.1.0-preview.36",
+      "bom-ref": "pkg:nuget/Broiler.UI.Edit.Standard@0.1.0-preview.37",
       "name": "Broiler.UI.Edit.Standard",
-      "version": "0.1.0-preview.36",
-      "purl": "pkg:nuget/Broiler.UI.Edit.Standard@0.1.0-preview.36",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.UI.Edit.Standard@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -1964,10 +1964,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.UI.FileDialog.Standard@0.1.0-preview.36",
+      "bom-ref": "pkg:nuget/Broiler.UI.FileDialog.Standard@0.1.0-preview.37",
       "name": "Broiler.UI.FileDialog.Standard",
-      "version": "0.1.0-preview.36",
-      "purl": "pkg:nuget/Broiler.UI.FileDialog.Standard@0.1.0-preview.36",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.UI.FileDialog.Standard@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -2064,10 +2064,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.UI.Forms.Standard@0.1.0-preview.36",
+      "bom-ref": "pkg:nuget/Broiler.UI.Forms.Standard@0.1.0-preview.37",
       "name": "Broiler.UI.Forms.Standard",
-      "version": "0.1.0-preview.36",
-      "purl": "pkg:nuget/Broiler.UI.Forms.Standard@0.1.0-preview.36",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.UI.Forms.Standard@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -2114,10 +2114,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.UI.Label.Standard@0.1.0-preview.36",
+      "bom-ref": "pkg:nuget/Broiler.UI.Label.Standard@0.1.0-preview.37",
       "name": "Broiler.UI.Label.Standard",
-      "version": "0.1.0-preview.36",
-      "purl": "pkg:nuget/Broiler.UI.Label.Standard@0.1.0-preview.36",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.UI.Label.Standard@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -2139,10 +2139,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.UI.ListView.Standard@0.1.0-preview.36",
+      "bom-ref": "pkg:nuget/Broiler.UI.ListView.Standard@0.1.0-preview.37",
       "name": "Broiler.UI.ListView.Standard",
-      "version": "0.1.0-preview.36",
-      "purl": "pkg:nuget/Broiler.UI.ListView.Standard@0.1.0-preview.36",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.UI.ListView.Standard@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -2164,10 +2164,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.UI.Menu.Standard@0.1.0-preview.36",
+      "bom-ref": "pkg:nuget/Broiler.UI.Menu.Standard@0.1.0-preview.37",
       "name": "Broiler.UI.Menu.Standard",
-      "version": "0.1.0-preview.36",
-      "purl": "pkg:nuget/Broiler.UI.Menu.Standard@0.1.0-preview.36",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.UI.Menu.Standard@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -2189,10 +2189,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.UI.Panel.Standard@0.1.0-preview.36",
+      "bom-ref": "pkg:nuget/Broiler.UI.Panel.Standard@0.1.0-preview.37",
       "name": "Broiler.UI.Panel.Standard",
-      "version": "0.1.0-preview.36",
-      "purl": "pkg:nuget/Broiler.UI.Panel.Standard@0.1.0-preview.36",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.UI.Panel.Standard@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -2214,10 +2214,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.UI.PrintDialog.Standard@0.1.0-preview.36",
+      "bom-ref": "pkg:nuget/Broiler.UI.PrintDialog.Standard@0.1.0-preview.37",
       "name": "Broiler.UI.PrintDialog.Standard",
-      "version": "0.1.0-preview.36",
-      "purl": "pkg:nuget/Broiler.UI.PrintDialog.Standard@0.1.0-preview.36",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.UI.PrintDialog.Standard@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -2239,10 +2239,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.UI.RadioButton.Standard@0.1.0-preview.36",
+      "bom-ref": "pkg:nuget/Broiler.UI.RadioButton.Standard@0.1.0-preview.37",
       "name": "Broiler.UI.RadioButton.Standard",
-      "version": "0.1.0-preview.36",
-      "purl": "pkg:nuget/Broiler.UI.RadioButton.Standard@0.1.0-preview.36",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.UI.RadioButton.Standard@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -2289,10 +2289,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.UI.RichEdit.Standard@0.1.0-preview.36",
+      "bom-ref": "pkg:nuget/Broiler.UI.RichEdit.Standard@0.1.0-preview.37",
       "name": "Broiler.UI.RichEdit.Standard",
-      "version": "0.1.0-preview.36",
-      "purl": "pkg:nuget/Broiler.UI.RichEdit.Standard@0.1.0-preview.36",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.UI.RichEdit.Standard@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -2339,10 +2339,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.UI.ScrollView.Standard@0.1.0-preview.36",
+      "bom-ref": "pkg:nuget/Broiler.UI.ScrollView.Standard@0.1.0-preview.37",
       "name": "Broiler.UI.ScrollView.Standard",
-      "version": "0.1.0-preview.36",
-      "purl": "pkg:nuget/Broiler.UI.ScrollView.Standard@0.1.0-preview.36",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.UI.ScrollView.Standard@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -2364,10 +2364,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.UI.Splitter.Standard@0.1.0-preview.36",
+      "bom-ref": "pkg:nuget/Broiler.UI.Splitter.Standard@0.1.0-preview.37",
       "name": "Broiler.UI.Splitter.Standard",
-      "version": "0.1.0-preview.36",
-      "purl": "pkg:nuget/Broiler.UI.Splitter.Standard@0.1.0-preview.36",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.UI.Splitter.Standard@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -2439,10 +2439,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.UI.TabView.Standard@0.1.0-preview.36",
+      "bom-ref": "pkg:nuget/Broiler.UI.TabView.Standard@0.1.0-preview.37",
       "name": "Broiler.UI.TabView.Standard",
-      "version": "0.1.0-preview.36",
-      "purl": "pkg:nuget/Broiler.UI.TabView.Standard@0.1.0-preview.36",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.UI.TabView.Standard@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -2464,10 +2464,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.UI.Toolbar.Standard@0.1.0-preview.36",
+      "bom-ref": "pkg:nuget/Broiler.UI.Toolbar.Standard@0.1.0-preview.37",
       "name": "Broiler.UI.Toolbar.Standard",
-      "version": "0.1.0-preview.36",
-      "purl": "pkg:nuget/Broiler.UI.Toolbar.Standard@0.1.0-preview.36",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.UI.Toolbar.Standard@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -2489,10 +2489,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.UI.Tooltip.Standard@0.1.0-preview.36",
+      "bom-ref": "pkg:nuget/Broiler.UI.Tooltip.Standard@0.1.0-preview.37",
       "name": "Broiler.UI.Tooltip.Standard",
-      "version": "0.1.0-preview.36",
-      "purl": "pkg:nuget/Broiler.UI.Tooltip.Standard@0.1.0-preview.36",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.UI.Tooltip.Standard@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -2539,10 +2539,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.UI.TreeView.Standard@0.1.0-preview.35",
+      "bom-ref": "pkg:nuget/Broiler.UI.TreeView.Standard@0.1.0-preview.37",
       "name": "Broiler.UI.TreeView.Standard",
-      "version": "0.1.0-preview.35",
-      "purl": "pkg:nuget/Broiler.UI.TreeView.Standard@0.1.0-preview.35",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.UI.TreeView.Standard@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -2558,16 +2558,16 @@
         },
         {
           "name": "broiler:repositories",
-          "value": "Broiler.Launcher"
+          "value": "Broiler.Launcher, Broiler.Mail"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Broiler.UI.Window.Standard@0.1.0-preview.36",
+      "bom-ref": "pkg:nuget/Broiler.UI.Window.Standard@0.1.0-preview.37",
       "name": "Broiler.UI.Window.Standard",
-      "version": "0.1.0-preview.36",
-      "purl": "pkg:nuget/Broiler.UI.Window.Standard@0.1.0-preview.36",
+      "version": "0.1.0-preview.37",
+      "purl": "pkg:nuget/Broiler.UI.Window.Standard@0.1.0-preview.37",
       "licenses": [
         {
           "license": {
@@ -2609,31 +2609,6 @@
         {
           "name": "broiler:repositories",
           "value": "."
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:nuget/Microsoft.Data.Sqlite@11.0.0",
-      "name": "Microsoft.Data.Sqlite",
-      "version": "11.0.0",
-      "purl": "pkg:nuget/Microsoft.Data.Sqlite@11.0.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "scope": "required",
-      "properties": [
-        {
-          "name": "broiler:dependencyScope",
-          "value": "runtime-mail-legacy"
-        },
-        {
-          "name": "broiler:repositories",
-          "value": "Broiler.Mail"
         }
       ]
     },
@@ -2689,10 +2664,10 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:nuget/Microsoft.NET.Test.Sdk@18.12.0",
+      "bom-ref": "pkg:nuget/Microsoft.NET.Test.Sdk@18.13.0",
       "name": "Microsoft.NET.Test.Sdk",
-      "version": "18.12.0",
-      "purl": "pkg:nuget/Microsoft.NET.Test.Sdk@18.12.0",
+      "version": "18.13.0",
+      "purl": "pkg:nuget/Microsoft.NET.Test.Sdk@18.13.0",
       "licenses": [
         {
           "license": {
