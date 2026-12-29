@@ -30,8 +30,8 @@ else
   log "Installing .NET 10 SDK ..."
   export DEBIAN_FRONTEND=noninteractive
 
-  # The Ubuntu 24.04 archive ships dotnet-sdk-10.0; the Microsoft prod feed is a
-  # fallback source for it. Add the feed only if it is reachable and not present.
+  # The Ubuntu 24.04 archive ships dotnet-sdk-10.0. The Microsoft prod feed for it has
+  # no SDK, only tools such as PowerShell. Add it only if it is reachable and not present.
   if [ ! -f /etc/apt/sources.list.d/microsoft-prod.list ] && \
      [ ! -f /etc/apt/sources.list.d/packages-microsoft-prod.list ]; then
     tmp_deb="$(mktemp --suffix=.deb)"
@@ -53,57 +53,62 @@ else
   fi
 fi
 
-# --- 1b. The SDK the Phase 0 fixture pins ---------------------------------------
-# Broiler.Code/tests/broiler-code-phase0/fixture/global.json pins an SDK *feature
-# band*, and the design-time evaluator honours it rather than substituting the SDK it
-# is running under — that is the behaviour Broiler.Code.Language.CSharp.Tests
-# exercises. So "a .NET 10 SDK" is not enough: the Ubuntu archive ships 10.0.1xx,
-# the fixture asks for 10.0.3xx, and `rollForward: latestFeature` will not go *down*
-# a band. Without a satisfying SDK those tests fail with "A compatible .NET SDK was
-# not found", which reads like a product bug and is not one.
+# --- 1b. A newer SDK beside it ---------------------------------------------------
+# "A .NET 10 SDK" is not enough: the Ubuntu archive ships 10.0.1xx, and two things need
+# a later *feature band*.
 #
-# Both the fixture and the tests live in the Broiler.Code submodule now, so the
-# guard below is a no-op until that submodule is checked out — which is what the
-# `[ -f "$fixture/global.json" ]` test already covers.
+#   - Broiler.JS pins Microsoft.Net.Compilers.Toolset, and its version 5.12.0 needs the
+#     MSBuild of 10.0.4xx or later. With an older SDK, everything that builds the engine
+#     from source fails with MSB4062 or MSB4018.
+#   - Broiler.Code/tests/broiler-code-phase0/fixture/global.json asks for 10.0.3xx, and
+#     `rollForward: latestFeature` will not go *down* a band. Without a satisfying SDK,
+#     Broiler.Code.Language.CSharp.Tests fail with "A compatible .NET SDK was not found".
 #
-# `dotnet --version` run inside the fixture is the resolver's own answer, so it is
-# the check: non-zero means nothing installed satisfies the pin.
-ensure_fixture_sdk() {
-  local fixture="$REPO_DIR/Broiler.Code/tests/broiler-code-phase0/fixture"
-  [ -f "$fixture/global.json" ] || return 0
+# Both read like a product bug and are not one.
+#
+# The SDK comes from packages.microsoft.com, because the hosts dotnet-install.sh loads
+# from are blocked under the default network access. That feed has it for Debian only, and
+# apt cannot install the Debian package here, because it wants another ICU. So the hook
+# only unpacks it: it holds the SDK alone, which then uses the runtime installed above.
+#
+# To take another version, look up its Filename and SHA256 in
+# https://packages.microsoft.com/debian/13/prod/dists/trixie/main/binary-amd64/Packages.gz
+# An SDK needs the runtime of its own release, so Ubuntu has to ship that one first.
+SDK_VERSION="10.0.405"
+SDK_PACKAGE="pool/main/d/dotnet-sdk-10.0/dotnet-sdk-10.0_10.0.405-1_amd64.deb"
+SDK_SHA256="a8d5b03dc12e5bdea958d42d3bf2ed1cb6a257051e164fcc3ac4114b072476e8"
+
+ensure_current_sdk() {
   command -v dotnet >/dev/null 2>&1 || return 0
 
-  if (cd "$fixture" && dotnet --version >/dev/null 2>&1); then
+  # Any SDK from 10.0.400 on will do.
+  local newest
+  newest="$(dotnet --list-sdks 2>/dev/null | sed 's/ .*//' | sort -V | tail -1)"
+  if printf '%s\n' "10.0.400" "$newest" | sort -V -C; then
     return 0
   fi
 
-  local pinned
-  pinned="$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' \
-    "$fixture/global.json" | head -1)"
-  if [ -z "$pinned" ]; then
-    log "war: could not read the SDK version pinned by the Phase 0 fixture"
-    return 0
-  fi
-
-  log "Installing the .NET SDK $pinned pinned by the Phase 0 fixture ..."
-  local script root
-  script="$(mktemp)"
-  # Install beside the SDK already on PATH so `dotnet` finds both bands.
+  log "Installing the .NET SDK $SDK_VERSION beside $newest ..."
+  local deb root
+  deb="$(mktemp --suffix=.deb)"
   root="$(dirname "$(readlink -f "$(command -v dotnet)")")"
-  if curl -sSL --connect-timeout 20 "https://dot.net/v1/dotnet-install.sh" -o "$script"; then
-    chmod +x "$script"
-    if "$script" --version "$pinned" --install-dir "$root" --no-path >/dev/null 2>&1; then
-      log ".NET SDK $pinned installed."
-    else
-      log "war: could not install the .NET SDK $pinned — the Phase 0 evaluation tests"
-      log "      (Broiler.Code.Language.CSharp.Tests) will report no compatible SDK."
-    fi
+  if curl -sSfL --connect-timeout 20 \
+        "https://packages.microsoft.com/debian/13/prod/$SDK_PACKAGE" -o "$deb" \
+     && echo "$SDK_SHA256  $deb" | sha256sum --check --status \
+     && dpkg-deb --fsys-tarfile "$deb" \
+        | tar -x --skip-old-files -C "$root" --strip-components=4 ./usr/share/dotnet \
+     && (cd / && dotnet --version >/dev/null 2>&1); then
+    log ".NET SDK $SDK_VERSION installed."
   else
-    log "war: dotnet-install.sh unreachable (egress policy?) — skipping the $pinned SDK"
+    # dotnet runs the newest SDK it finds. One that is incomplete or does not start would
+    # hide the one that works.
+    rm -rf "$root/sdk/$SDK_VERSION"
+    log "war: could not install the .NET SDK $SDK_VERSION — whatever builds Broiler.JS from"
+    log "      source will fail with MSB4062."
   fi
-  rm -f "$script"
+  rm -f "$deb"
 }
-ensure_fixture_sdk
+ensure_current_sdk
 
 # Make sure dotnet is on PATH for the rest of the session.
 if command -v dotnet >/dev/null 2>&1; then
