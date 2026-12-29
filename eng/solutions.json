@@ -10,6 +10,15 @@
         "Broiler.Cells/src/Broiler.Cells.WebAssembly/Broiler.Cells.WebAssembly.csproj",
         "Broiler.Plate/src/Broiler.Plate.WebAssembly/Broiler.Plate.WebAssembly.csproj"
       ],
+      "buildTypes": [
+        {
+          "name": "Publish-Release",
+          "projects": [
+            "Broiler.Office.Server/Broiler.Office.Server.csproj"
+          ],
+          "otherProjects": "Release"
+        }
+      ],
       "forbiddenProjectPatterns": [
         "(?i)(^|[./])[^/]*(Windows|Win32|MediaFoundation|Linux)[^/]*\\.csproj$"
       ]

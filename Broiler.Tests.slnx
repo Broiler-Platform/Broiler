@@ -11,12 +11,14 @@
     <Project Path="src/Broiler.Playback.Tests/Broiler.Playback.Tests.csproj" />
     <Project Path="src/Broiler.Wpt.Tests/Broiler.Wpt.Tests.csproj" />
   </Folder>
+  <Folder Name="/Dependencies/Broiler.Documents.Codecs/">
+    <Project Path="Broiler.Documents.Codecs/src/Broiler.Documents.Docx/Broiler.Documents.Docx.csproj" />
+    <Project Path="Broiler.Documents.Codecs/src/Broiler.Documents.Html/Broiler.Documents.Html.csproj" />
+    <Project Path="Broiler.Documents.Codecs/src/Broiler.Documents.Markdown/Broiler.Documents.Markdown.csproj" />
+    <Project Path="Broiler.Documents.Codecs/src/Broiler.Documents.Rtf/Broiler.Documents.Rtf.csproj" />
+  </Folder>
   <Folder Name="/Dependencies/Broiler.Documents/">
-    <Project Path="Broiler.Documents/src/Broiler.Documents.Docx/Broiler.Documents.Docx.csproj" />
-    <Project Path="Broiler.Documents/src/Broiler.Documents.Html/Broiler.Documents.Html.csproj" />
-    <Project Path="Broiler.Documents/src/Broiler.Documents.Markdown/Broiler.Documents.Markdown.csproj" />
     <Project Path="Broiler.Documents/src/Broiler.Documents.Model/Broiler.Documents.Model.csproj" />
-    <Project Path="Broiler.Documents/src/Broiler.Documents.Rtf/Broiler.Documents.Rtf.csproj" />
     <Project Path="Broiler.Documents/src/Broiler.Documents/Broiler.Documents.csproj" />
   </Folder>
   <Folder Name="/Dependencies/Broiler.DOM/">
@@ -40,7 +42,6 @@
     <Project Path="Broiler.HtmlBridge/src/Broiler.HtmlBridge.Scripting/Broiler.HtmlBridge.Scripting.csproj" />
   </Folder>
   <Folder Name="/Dependencies/Broiler.JS/">
-    <Project Path="Broiler.JS/Broiler.ECMAScript/Broiler.ECMAScript.Algorithms/Broiler.ECMAScript.Algorithms.csproj" />
     <Project Path="Broiler.JS/Broiler.JS/Broiler.JavaScript.All/Broiler.JavaScript.All.csproj" />
     <Project Path="Broiler.JS/Broiler.JS/Broiler.JavaScript.Ast/Broiler.JavaScript.Ast.csproj" />
     <Project Path="Broiler.JS/Broiler.JS/Broiler.JavaScript.BuiltIns/Broiler.JavaScript.BuiltIns.csproj" />
@@ -66,6 +67,7 @@
   <Folder Name="/Dependencies/Broiler.Media/">
     <Project Path="Broiler.Media/src/Broiler.Media.Audio.Managed/Broiler.Media.Audio.Managed.csproj" />
     <Project Path="Broiler.Media/src/Broiler.Media.Audio/Broiler.Media.Audio.csproj" />
+    <Project Path="Broiler.Media/src/Broiler.Media.Containers/Broiler.Media.Containers.csproj" />
     <Project Path="Broiler.Media/src/Broiler.Media.Video/Broiler.Media.Video.csproj" />
     <Project Path="Broiler.Media/src/Broiler.Media/Broiler.Media.csproj" />
   </Folder>

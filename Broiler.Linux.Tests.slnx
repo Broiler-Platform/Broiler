@@ -20,6 +20,8 @@
     <Project Path="Broiler.Input/src/Broiler.Input.Linux/Broiler.Input.Linux.csproj" />
     <Project Path="Broiler.Input/src/Broiler.Input.Mouse.Linux/Broiler.Input.Mouse.Linux.csproj" />
     <Project Path="Broiler.Input/src/Broiler.Input.Mouse/Broiler.Input.Mouse.csproj" />
+    <Project Path="Broiler.Input/src/Broiler.Input.Scanner.Linux/Broiler.Input.Scanner.Linux.csproj" />
+    <Project Path="Broiler.Input/src/Broiler.Input.Scanner/Broiler.Input.Scanner.csproj" />
     <Project Path="Broiler.Input/src/Broiler.Input/Broiler.Input.csproj" />
   </Folder>
 </Solution>

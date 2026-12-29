@@ -18,6 +18,8 @@
     <Project Path="Broiler.Input/src/Broiler.Input.Keyboard/Broiler.Input.Keyboard.csproj" />
     <Project Path="Broiler.Input/src/Broiler.Input.Pen.Android/Broiler.Input.Pen.Android.csproj" />
     <Project Path="Broiler.Input/src/Broiler.Input.Pen/Broiler.Input.Pen.csproj" />
+    <Project Path="Broiler.Input/src/Broiler.Input.Scanner.Android/Broiler.Input.Scanner.Android.csproj" />
+    <Project Path="Broiler.Input/src/Broiler.Input.Scanner/Broiler.Input.Scanner.csproj" />
     <Project Path="Broiler.Input/src/Broiler.Input.Text.Android/Broiler.Input.Text.Android.csproj" />
     <Project Path="Broiler.Input/src/Broiler.Input.Text/Broiler.Input.Text.csproj" />
     <Project Path="Broiler.Input/src/Broiler.Input.Touch.Android/Broiler.Input.Touch.Android.csproj" />
