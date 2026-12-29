@@ -151,7 +151,7 @@ something to attempt from inside the container.
 
 ## Build & test
 
-- .NET 10 SDK; build with `dotnet build <project> -c Release`.
+- .NET SDK 10.0.400 or later; build with `dotnet build <project> -c Release`.
 - The `SessionStart` hook (`.claude/hooks/session-start.sh`) provisions the SDK,
   initializes submodules, and warns if the branch has diverged from
   `origin/main` (see "Start of task" above).
