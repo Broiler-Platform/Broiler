@@ -1376,7 +1376,7 @@ express those, and does not claim to.
 - **Tests:** `css-images/image-set/image-set-resolution-001`, `-002`, `-003` — the three the
   [selection fix](wpt-rendering-gaps-fixed.md#image-set-selected-nothing-whatever-it-held) left
   behind, out of that directory's 37.
-- **Owner:** main repo. `Broiler.Layout/IR/CssImageSet.cs` already computes the number; nothing
+- **Owner:** `Broiler.Layout`, whose `IR/CssImageSet.cs` already computes the number; nothing
   carries it past the selection.
 - **What it is.** CSS Images 4 §5.4: the chosen option's resolution divides the image's intrinsic
   size, so `image-set(url(green.png) 0.5x)` on a 100×50 file is a 200×100 image. The resolver picks
@@ -1388,9 +1388,11 @@ express those, and does not claim to.
   number is indeed already computed, but nothing downstream can use it where it is. The
   intrinsic-size arithmetic for a background lives in `Broiler.HTML`'s
   `PaintWalker.Parsing.cs`, so the resolution has to be carried onto the box or the fragment
-  in the main repo *and* divided into the intrinsic size in the submodule — and then the same
-  again for `content` and `list-style-image`, neither of which resolves `image-set()` at all
-  today. It is the shape `CLAUDE.md` recommends, but the submodule half is not a call.
+  in `Broiler.Layout` *and* divided into the intrinsic size in `Broiler.HTML` — and then the
+  same again for `content` and `list-style-image`, neither of which resolves `image-set()` at
+  all today. The `Broiler.HTML` half is more than a call, and `Broiler.Layout` has to come
+  first, because `Broiler.HTML` takes it
+  [as a package](../CLAUDE.md#checking-a-component-that-comes-as-a-package).
 - **Its sibling is closed and does not help.**
   [The negative-resolution drop](#an-invalid-image-set-does-not-drop-its-declaration--fixed)
   landed, taking `css/css-images/image-set` to 28 of 31; these three are the whole remainder.
@@ -1457,8 +1459,9 @@ this one is a submodule patch with no main-repo half.
   strings and add `Resolve(objectBoundingBox, viewportW, viewportH)`. The CSS
   `filter: url(#id)` path for HTML elements has the identical defect in
   `PaintWalker.Stacking.cs`, which emits the element's border box verbatim; with the
-  resolver in the main repo **that submodule patch is two lines**. This is the shape
-  `CLAUDE.md` recommends and the reason to do it in that order.
+  resolver in `Broiler.Layout` **the change in `Broiler.HTML` is two lines**.
+  `Broiler.Layout` has to come first, because `Broiler.HTML` takes it
+  [as a package](../CLAUDE.md#checking-a-component-that-comes-as-a-package).
 - **Two adjacent defects on the same path, both `Broiler.HTML`, both small.** The HTML
   flood rect is emitted *before* the element's transform layer and then returns early, so a
   transform never applies to it — the in-code comment justifies this by pointing at
@@ -1467,8 +1470,8 @@ this one is a submodule patch with no main-repo half.
   `visibility: hidden` takes an early return above the flood branch entirely, where an
   `feFlood` ignores its input and must still paint.
 - **Re-measured on 2026-08-23, and it is not the small job the split makes it sound.** The
-  main-repo/submodule shape is right — the region type and resolver here, a two-line call
-  there — but the *resolver* is the work, and the targets are near-misses rather than
+  split is right — the region type and resolver in `Broiler.Layout`, a two-line call in
+  `Broiler.HTML` — but the *resolver* is the work, and the targets are near-misses rather than
   blanks: `svg-filter-filter-units-user-space` **95.3%**, `svg-feflood-001` **97.6%**,
   `empty-element-with-filter-002`/`-004` **98.7%** each, with
   `feflood-with-filter-reference` already passing. `css/filter-effects` is 185 of 318.
