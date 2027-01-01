@@ -8495,7 +8495,7 @@ function scrollWindow(scrollingWindow, scrollFunction, behavior, elementToReveal
 </div>";
 
         using var ctx = new Broiler.JavaScript.Engine.JSContext();
-        var bridge = new Broiler.HtmlBridge.DomBridge();
+        var bridge = new Broiler.HtmlBridge.DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
         bridge.Attach(ctx, html, "file:///test.html");
         ctx.Eval("""
             var sc = document.getElementById('sc');
@@ -8523,7 +8523,7 @@ function scrollWindow(scrollingWindow, scrollFunction, behavior, elementToReveal
 </body>";
 
         using var ctx = new Broiler.JavaScript.Engine.JSContext();
-        var bridge = new Broiler.HtmlBridge.DomBridge();
+        var bridge = new Broiler.HtmlBridge.DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
         bridge.Attach(ctx, html, "file:///test.html");
         var result = ctx.Eval("""
             (() => {
@@ -8548,7 +8548,7 @@ function scrollWindow(scrollingWindow, scrollFunction, behavior, elementToReveal
 </body>";
 
         using var ctx = new Broiler.JavaScript.Engine.JSContext();
-        var bridge = new Broiler.HtmlBridge.DomBridge();
+        var bridge = new Broiler.HtmlBridge.DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
         bridge.Attach(ctx, html, "file:///test.html");
         bridge.FireWindowLoadEvent();
         var result = ctx.Eval("""
@@ -8612,7 +8612,7 @@ function scrollWindow(scrollingWindow, scrollFunction, behavior, elementToReveal
 </body>";
 
         using var ctx = new Broiler.JavaScript.Engine.JSContext();
-        var bridge = new Broiler.HtmlBridge.DomBridge();
+        var bridge = new Broiler.HtmlBridge.DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
         bridge.Attach(ctx, html, "file:///test.html");
         bridge.FireWindowLoadEvent();
         var result = ctx.Eval("""
@@ -8702,7 +8702,7 @@ function scrollWindow(scrollingWindow, scrollFunction, behavior, elementToReveal
 </body>";
 
         using var ctx = new Broiler.JavaScript.Engine.JSContext();
-        var bridge = new Broiler.HtmlBridge.DomBridge();
+        var bridge = new Broiler.HtmlBridge.DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
         bridge.Attach(ctx, html, "file:///test.html");
         var result = ctx.Eval("""
             (() => {
@@ -8737,14 +8737,14 @@ function scrollWindow(scrollingWindow, scrollFunction, behavior, elementToReveal
 </body>";
 
         using var ctx = new Broiler.JavaScript.Engine.JSContext();
-        var bridge = new Broiler.HtmlBridge.DomBridge();
+        var bridge = new Broiler.HtmlBridge.DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
         bridge.Attach(ctx, html, "file:///test.html");
         var result = ctx.Eval("""
             (() => {
                 var firstRect = document.getElementById('firstSvg').getBoundingClientRect();
                 var secondRect = document.getElementById('secondSvg').getBoundingClientRect();
-                var hit = document.elementFromPoint(80, 160);
-                var hits = document.elementsFromPoint(80, 160);
+                var hit = document.elementFromPoint(264, 80);
+                var hits = document.elementsFromPoint(264, 80);
                 return [
                     firstRect.top,
                     secondRect.top,
@@ -8755,7 +8755,9 @@ function scrollWindow(scrollingWindow, scrollFunction, behavior, elementToReveal
             })()
             """);
 
-        Assert.Equal("0|98|secondRect|secondRect|secondSvg", result.ToString());
+        // Chromium's: the roots sit side by side, the shorter standing on the taller's bottom (42 = 140 - 98),
+        // so the point is on the shape of the second root, to the right of the first.
+        Assert.Equal("42|0|secondRect|secondRect|secondSvg", result.ToString());
     }
 
     [Fact(Timeout = 600000)]
@@ -8787,7 +8789,7 @@ function scrollWindow(scrollingWindow, scrollFunction, behavior, elementToReveal
 </body>";
 
         using var ctx = new Broiler.JavaScript.Engine.JSContext();
-        var bridge = new Broiler.HtmlBridge.DomBridge();
+        var bridge = new Broiler.HtmlBridge.DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
         bridge.Attach(ctx, html, "file:///test.html");
         var result = ctx.Eval("""
             (() => {
@@ -8804,8 +8806,9 @@ function scrollWindow(scrollingWindow, scrollFunction, behavior, elementToReveal
             })()
             """);
 
+        // Chromium's. A <g> is not hit itself, only the shapes in it.
         Assert.Equal(
-            "middleRect2,middleRect1,middleG2,middleG1,svgRoot|image2,image1,imageGroup,svgRoot|foDiv,fo,svgRoot|translatedRect2,translatedRect1,translatedInner,translatedOuter,svgRoot",
+            "middleRect2,middleRect1,svgRoot,BODY,HTML|image2,image1,svgRoot,BODY|foDiv,fo,svgRoot|translatedRect2,translatedRect1,svgRoot,BODY,HTML",
             result.ToString());
     }
 
@@ -8826,7 +8829,7 @@ function scrollWindow(scrollingWindow, scrollFunction, behavior, elementToReveal
 </body>";
 
         using var ctx = new Broiler.JavaScript.Engine.JSContext();
-        var bridge = new Broiler.HtmlBridge.DomBridge();
+        var bridge = new Broiler.HtmlBridge.DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
         bridge.Attach(ctx, html, "file:///test.html");
         var result = ctx.Eval("""
             (() => {
@@ -8908,7 +8911,7 @@ function scrollWindow(scrollingWindow, scrollFunction, behavior, elementToReveal
 </body>";
 
         using var ctx = new Broiler.JavaScript.Engine.JSContext();
-        var bridge = new Broiler.HtmlBridge.DomBridge();
+        var bridge = new Broiler.HtmlBridge.DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
         bridge.Attach(ctx, html, "file:///test.html");
         var result = ctx.Eval("""
             (() => {
@@ -8921,7 +8924,8 @@ function scrollWindow(scrollingWindow, scrollFunction, behavior, elementToReveal
             })()
             """);
 
-        Assert.Equal("rectG|rectG,dinos,BODY,HTML|dinos", result.ToString());
+        // Chromium's. An area has no box: it stands in for the image as the topmost hit and is no entry of its own.
+        Assert.Equal("rectG|dinos,BODY,HTML|dinos", result.ToString());
     }
 
     [Fact(Timeout = 600000)]
@@ -8938,7 +8942,7 @@ function scrollWindow(scrollingWindow, scrollFunction, behavior, elementToReveal
 </body>";
 
         using var ctx = new Broiler.JavaScript.Engine.JSContext();
-        var bridge = new Broiler.HtmlBridge.DomBridge();
+        var bridge = new Broiler.HtmlBridge.DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
         bridge.Attach(ctx, html, "file:///test.html");
         var result = ctx.Eval("""
             (() => {
@@ -8970,7 +8974,7 @@ function scrollWindow(scrollingWindow, scrollFunction, behavior, elementToReveal
 </body>";
 
         using var ctx = new Broiler.JavaScript.Engine.JSContext();
-        var bridge = new Broiler.HtmlBridge.DomBridge();
+        var bridge = new Broiler.HtmlBridge.DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
         bridge.Attach(ctx, html, "file:///test.html");
         var result = ctx.Eval("""
             (() => {
@@ -9011,7 +9015,7 @@ function scrollWindow(scrollingWindow, scrollFunction, behavior, elementToReveal
 </div>";
 
         using var ctx = new Broiler.JavaScript.Engine.JSContext();
-        var bridge = new Broiler.HtmlBridge.DomBridge();
+        var bridge = new Broiler.HtmlBridge.DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
         bridge.Attach(ctx, html, "file:///test.html");
         ctx.Eval("""
             var rtl = document.getElementById('rtl');
@@ -9054,7 +9058,7 @@ function scrollWindow(scrollingWindow, scrollFunction, behavior, elementToReveal
 </div>";
 
         using var ctx = new Broiler.JavaScript.Engine.JSContext();
-        var bridge = new Broiler.HtmlBridge.DomBridge();
+        var bridge = new Broiler.HtmlBridge.DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
         bridge.Attach(ctx, html, "file:///test.html");
         ctx.Eval("""
             var hidden = document.getElementById('hidden');
@@ -9282,7 +9286,7 @@ function scrollWindow(scrollingWindow, scrollFunction, behavior, elementToReveal
 """;
 
         using var ctx = new Broiler.JavaScript.Engine.JSContext();
-        var bridge = new Broiler.HtmlBridge.DomBridge();
+        var bridge = new Broiler.HtmlBridge.DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
         bridge.Attach(ctx, html, "file:///test.html");
         bridge.FireWindowLoadEvent();
 
@@ -9318,7 +9322,7 @@ function scrollWindow(scrollingWindow, scrollFunction, behavior, elementToReveal
 """;
 
         using var ctx = new Broiler.JavaScript.Engine.JSContext();
-        var bridge = new Broiler.HtmlBridge.DomBridge();
+        var bridge = new Broiler.HtmlBridge.DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
         bridge.Attach(ctx, html, "file:///test.html");
         bridge.FireWindowLoadEvent();
 
@@ -9351,7 +9355,7 @@ function scrollWindow(scrollingWindow, scrollFunction, behavior, elementToReveal
 """;
 
         using var ctx = new Broiler.JavaScript.Engine.JSContext();
-        var bridge = new Broiler.HtmlBridge.DomBridge();
+        var bridge = new Broiler.HtmlBridge.DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
         bridge.Attach(ctx, html, "file:///test.html");
         bridge.FireWindowLoadEvent();
 
@@ -9447,7 +9451,7 @@ function scrollWindow(scrollingWindow, scrollFunction, behavior, elementToReveal
 """;
 
         using var ctx = new Broiler.JavaScript.Engine.JSContext();
-        var bridge = new Broiler.HtmlBridge.DomBridge();
+        var bridge = new Broiler.HtmlBridge.DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
         bridge.Attach(ctx, html, "file:///test.html");
 
         var result = ctx.Eval("""
@@ -9487,7 +9491,9 @@ function scrollWindow(scrollingWindow, scrollFunction, behavior, elementToReveal
             })()
             """);
 
-        Assert.Equal("-200,200|-150,100|-100,-150", result.ToString());
+        // Chromium's. An axis that runs backwards is scrolled from 0 to less, and the target, placed from the
+        // top left of the box, sticks out of it at the end that 0 shows. So it is as much in view as it can be.
+        Assert.Equal("0,200|0,100|0,0", result.ToString());
     }
 
     [Fact(Timeout = 600000)]
@@ -9600,7 +9606,7 @@ function scrollWindow(scrollingWindow, scrollFunction, behavior, elementToReveal
 """;
 
         using var ctx = new Broiler.JavaScript.Engine.JSContext();
-        var bridge = new Broiler.HtmlBridge.DomBridge();
+        var bridge = new Broiler.HtmlBridge.DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
         bridge.Attach(ctx, html, "file:///test.html");
 
         var result = ctx.Eval("""
@@ -9643,7 +9649,7 @@ function scrollWindow(scrollingWindow, scrollFunction, behavior, elementToReveal
 """;
 
         using var ctx = new Broiler.JavaScript.Engine.JSContext();
-        var bridge = new Broiler.HtmlBridge.DomBridge();
+        var bridge = new Broiler.HtmlBridge.DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
         bridge.Attach(ctx, html, "file:///test.html");
 
         var result = ctx.Eval("""
