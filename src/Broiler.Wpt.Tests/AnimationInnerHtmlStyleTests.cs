@@ -31,7 +31,7 @@ public sealed class AnimationInnerHtmlStyleTests
 <div id=""box"" style=""animation: slide 10s linear -10s;""></div>
 <style id=""sheet"">@keyframes slide { from { margin-left: 0px; } to { margin-left: 200px; } }</style>";
         using var ctx = new Broiler.JavaScript.Engine.JSContext();
-        var bridge = new Broiler.HtmlBridge.DomBridge();
+        var bridge = new Broiler.HtmlBridge.DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
         bridge.Attach(ctx, html, "file:///test.html");
 
         var sheet = FindById(bridge.DocumentElement, "sheet");
@@ -58,7 +58,7 @@ public sealed class AnimationInnerHtmlStyleTests
 <div id=""box""></div>
 <style id=""sheet"">#box { animation: slide 10s linear -10s; } @keyframes slide { from { margin-left: 0px; } to { margin-left: 200px; } }</style>";
         using var ctx = new Broiler.JavaScript.Engine.JSContext();
-        var bridge = new Broiler.HtmlBridge.DomBridge();
+        var bridge = new Broiler.HtmlBridge.DomBridge(HeadlessLayoutViewRegistration.SessionOptions);
         bridge.Attach(ctx, html, "file:///test.html");
 
         var sheet = FindById(bridge.DocumentElement, "sheet");
