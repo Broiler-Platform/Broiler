@@ -51,10 +51,11 @@ in `docs/broiler-js-gaps-closed.md` and the changelog — so this stays a list o
 work rather than a changelog of it.
 
 **Diff a failure list against a baseline from the same machine before attributing any
-of it to a change.** The pixel comparisons depend on the fonts, and four tests need
-the network. For comparison, on 29 December 2026 the WPT suite had 69 failures on a
-Windows machine ([#1873](https://github.com/Broiler-Platform/Broiler/pull/1873)), and
-the CLI suite had 20 ([#1872](https://github.com/Broiler-Platform/Broiler/pull/1872)).
+of it to a change.** The pixel comparisons depend on the fonts, and five tests race an
+answer from `example.com`. For comparison, two runs of 29 December 2026: 69 failures in
+the WPT suite, on Windows
+([#1873](https://github.com/Broiler-Platform/Broiler/pull/1873)), and 20 in the CLI suite
+([#1872](https://github.com/Broiler-Platform/Broiler/pull/1872)).
 
 ## These failures are not new
 
@@ -79,15 +80,15 @@ showed every frame unscrolled.
 | No layout view in the test | 15 | Not a defect in Broiler. A bridge takes its layout view from its session options, and `new DomBridge()` without them answers every geometry query empty. `WptTestRunnerTests` and `AnimationInnerHtmlStyleTests` still do that in 43 places. With `HeadlessLayoutViewRegistration.SessionOptions` in all of them, these 15 pass and no other test breaks. |
 | The same, and an outdated expectation | 4 | `Wpt_CssomView_ElementFromPoint_Keeps_Inline_Svg_Roots_In_Normal_Flow`, `…_Uses_Image_Map_Areas_Before_Associated_Images`, `…_Uses_Svg_Groups_Images_ForeignObject_And_Translate` and `Wpt_CssomView_ScrollIntoView_Maps_WritingMode_Block_And_Inline_Axes`. Their twins in `Broiler.Cli.Tests` were corrected to Chromium's answers in [#1871](https://github.com/Broiler-Platform/Broiler/pull/1871) and pass. With the options and the twin's expectation, the last three pass here too. The first asks at a point that only fits the old layout. |
 | Pixel comparison below 99% | 24 | The render differs from the checked-in reference, by 1.1% to 25% of the pixels. Five of them show the red that marks a failed test: both `Wpt_Selectors4_Lang*`, both `Wpt_Harness_*` and `Wpt_CssomView_OffsetTopLeft_BorderBoxPaddingEdge_MatchReference`. `Wpt_AlignContentBlock004`, `006`, `008` and `010` differ in the same number of pixels, so they probably have one cause. |
-| Fails in `Broiler.Cli.Tests` too | 4 | Hit testing of table cells in `rtl` and vertical writing modes, `scrollIntoView` into an assigned slot, `scrollParent()` across shadow roots, and interrupting a smooth scroll. A fix on the bridge side closes two failures at once. |
+| Fails in `Broiler.Cli.Tests` too | 4 | Hit testing of table cells in `rtl` and vertical writing modes, `scrollIntoView` into an assigned slot, `scrollParent()` across shadow roots, and interrupting a smooth scroll. A fix on the bridge side closes two failures at once. Only the smooth scroll needs a new expectation here as well: the test wants the end of the animation in the call itself, and Chromium has not moved by then. |
 | Other scripted or geometry assertion | 14 | Anchor positioning (6), frames and the visual viewport (4), animations collected from a `<style>` element (2), rendered fieldset legends (2). |
 
 ## `src/Broiler.Cli.Tests` — 24 distinct tests (25 cases)
 
 | Kind | Count | Examples |
 | --- | --- | --- |
-| Needs the network | 4 | Three of `FetchPromiseConformanceTests` and `NetworkAndHttpTests.Fetch_Accepts_Request_Instance_And_Headers_Object` fetch from `example.com`. They fail only where that host does not answer. |
-| `fetch`, `Request` and `Response` | 4 | `Await_Resolves_To_The_Response` fails with the network too, because a capture does not wait for a request in flight. `Request.clone()` doubles `Content-Type`. Two are about reading a body twice. |
+| `fetch` from `example.com` | 5 | Four of `FetchPromiseConformanceTests` and `NetworkAndHttpTests.Fetch_Accepts_Request_Instance_And_Headers_Object`. `CaptureService` does not wait for a request in flight, so these pass only if the answer arrives in time. Against a local server that answered at once, only the first test to connect failed. At 100 ms per answer all five did, as they do without the network. |
+| `Request` and `Response` | 3 | `Request.clone()` doubles `Content-Type`, and a second read of a body throws instead of returning a rejected promise (two tests). |
 | Scrolling, hit testing and geometry | 6 | The four that fail in `Broiler.Wpt.Tests` too, pinch zoom applied twice, and the client rectangles of a range over `display: contents`. |
 | Layout and painting | 6 | `<meter>` paints nothing in `vertical-rl` (two cases), `content: url()` on a pseudo-element, a dialog's backdrop in a frame, margins that collapse through a block, and two sizes in a grid. |
 | CSSOM and DOM interfaces | 4 | `@layer`, `@namespace` and `@page` rules in `cssRules`, and `new Document()`, `new Text()` and `new Comment()`, which throw. |
