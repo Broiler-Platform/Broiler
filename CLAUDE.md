@@ -52,9 +52,13 @@ tool the root `human-review.yml` runs is built out of that submodule
 (`Broiler.Code/src/Broiler.Code.Review.Cli`); the `.broiler-review/` records it
 evaluates still live in each repository beside the source they describe.
 
-The component repositories publish their projects under `src/` (with tests in
-`src/tests/`; `Broiler.HTML` still uses its older `Source/` layout) and consume
-each other only as NuGet packages, pinned in each component's
+Most component repositories keep their projects under `src/`. `Broiler.HTML` has
+them under `Source/`, `Broiler.JS` and `Broiler.ECMAScript` under a folder with the
+repository's own name, and `Broiler.CSS`, `Broiler.DOM`, `Broiler.JSeal`,
+`Broiler.Layout` and `Broiler.RegEx` at the top level. The tests are in
+`src/tests/`, in `tests/` or beside the projects.
+
+The components consume each other only as NuGet packages, pinned in each component's
 `Directory.Packages.props`. Only `Broiler.JS` still carries a nested checkout: the
 engine embeds generated data files from its own `Broiler.ECMAScript` submodule and
 does not build without it (`git submodule update --init --recursive`). So a
