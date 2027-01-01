@@ -55,7 +55,9 @@ evaluates still live in each repository beside the source they describe.
 The component repositories publish their projects under `src/` (with tests in
 `src/tests/`; `Broiler.HTML` still uses its older `Source/` layout) and consume
 each other only as NuGet packages, pinned in each component's
-`Directory.Packages.props` — none carries nested checkouts any more. So a
+`Directory.Packages.props`. Only `Broiler.JS` still carries a nested checkout: the
+engine embeds generated data files from its own `Broiler.ECMAScript` submodule and
+does not build without it (`git submodule update --init --recursive`). So a
 component builds the same inside this checkout as standalone, and the root no
 longer rewrites any component's references: there is no root
 `Directory.Build.targets`. A change spanning components is verified by packing
@@ -201,20 +203,20 @@ subject** instead, and check whether a submodule fix is live with
 `git -C <Submodule> log --oneline --grep '<subject>'` followed by
 `git merge-base --is-ancestor <sha> HEAD`.
 
-### Keep the patch small: put the *type* in the main repo, the *call* in the submodule
+### Keep the main repo buildable without the patch
 
-A feature whose code sits entirely in a submodule makes a large patch, and it also
-makes the main repo unbuildable the moment the submodule tree is reverted (step 3)
-— main-repo benchmarks and tests that name the new type stop compiling. Where the
-dependency direction allows it, define the type in the main repo (`Broiler.Layout`
-is usually the right home: the submodules reference it, not the other way round)
-and let the submodule patch be the one or two lines that call it.
-`Broiler.Layout.IR.TileParallelReplay` (item #5),
-`Broiler.Layout.Engine.CssStyleRecalc` and `Broiler.Layout.Diagnostics.RenderStageTrace`
-(item #12) are all shaped that way, and each submodule patch is a handful of lines
-as a result. The alternative — the `#if` file-existence probe in
-`Broiler.Render.Stage.Benchmarks.csproj` for `--graphics-raster-scaling` — is what
-to fall back to when the type genuinely cannot move.
+Main-repo tools, tests and benchmarks that name a new type of a submodule stop
+compiling the moment the submodule tree is reverted (step 3 of the workflow). Guard
+such code with an `#if` file-existence probe, as `Broiler.Cli.csproj` does for
+`JSPromiseRejectionTracker`. The probe looks at the submodule's source, so it only
+helps where the build takes the component
+[from source](#what-a-build-takes-from-source). For one that comes as a package, it
+turns the code on before the package has the type, and the build fails. That code
+has to wait until the component is published and its version is raised.
+
+Defining the type in the main repo, so that the submodule patch is only the call,
+is no longer possible. It worked while `Broiler.Layout` was part of this
+repository; now no component refers to a project here.
 
 ### Watch the line endings when editing submodule sources
 
