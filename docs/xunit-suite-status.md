@@ -134,10 +134,6 @@ green together, from one change on the bridge side.
 | Architecture guards the code has drifted past | 4 | `HtmlBridgeArchitectureGuardTests` (files over the 750-line limit), `HtmlBridgeBoundaryGuardTests` (the frozen `Broiler.JavaScript.*` dependency set has grown to three), `DomWrapperFunctionTests` (`new JSFunction(` where `DomFunction` is wanted), `CssExtractionPhaseThreeTests`. Each names the refactor it wants; none can be closed by editing the test, which is the difference between these and the `CssExtractionPhaseZeroTests` fixed above. |
 | Missing artifact | 1 | `AcidRenderComparisonInfrastructureTests.Acid_Umbrella_Roadmap_Covers_All_Three_Tests` requires `docs/roadmap/acid-test-triage.md` with `## Acid1`, `## Acid2` and `## Acid3` headings. No such file has existed in this history, and writing one to satisfy the assertion would be inventing the plan it is meant to check. |
 
-One more is load-sensitive rather than broken:
-`ScriptCompileAheadOverlapTests.Every_Source_Is_Compiled_By_A_Worker_When_The_Budget_Is_On`
-failed in one full run and passed in the next and in isolation.
-
 ## Running it
 
 * **The Phase 0 fixture pins an SDK feature band.**
@@ -166,29 +162,6 @@ failed in one full run and passed in the next and in isolation.
   needs a drain that nothing in the test performs, which is a real gap in the
   engine-only module path and is listed above. With that unblocked the project
   runs end to end for the first time — 3 485 tests in 5.3 minutes.
-* **`ScriptCompileAheadOverlapTests` is a benchmark, not a unit test.** Its
-  collection compiles ~60 000 functions across its repetitions and takes a
-  couple of minutes; filter it out when running the project for a quick answer.
-
-  It used to take the test host from nothing to **8.7 GB in 140 seconds**, and
-  the memory was *reachable*, not garbage — an aggressive blocking compacting
-  `GC.Collect` after every test in the class recovered almost none of it. That
-  was not the benchmark's doing. `MethodRepository` addressed each compiled
-  inner-lambda site by the address of a `GCHandle` it never freed, so every site
-  a compilation registered was rooted for the life of the process: a
-  `DynamicMethod` for an eagerly generated site, and for a deferred one the
-  whole un-emitted expression tree — and a function that is compiled and never
-  called never reaches `DeferredMethod.Force`, which is what would have released
-  it. It measured ~86 KB retained per compiled function, linear, on any path
-  that compiles (the ahead compile, the serial compile and the full capture all
-  showed it; a bare `JSContext` showed none).
-
-  A site is addressed by its index in the repository now, so the sites live and
-  die with the compiled code that can still reach them. Same 49 tests, same
-  runtime, ~1 KB retained per function instead of ~86 KB, and the collection's
-  peak is ~1.5 GB and bounded rather than 8.7 GB and climbing. The fix is
-  upstream in `Broiler.JS` — "Address a compiled site by its index, not by a
-  GCHandle never freed" — and the pinned pointer carries it.
 * Some `Wpt_*_MatchesReference` tests and the PDF conversion tests can fail in a
   bare container for environmental reasons. Baseline before attributing a
   failure to your change.
