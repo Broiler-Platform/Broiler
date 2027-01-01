@@ -1994,6 +1994,7 @@ internal sealed partial class WptTestRunner
         try
         {
             using var presentation = ImageAnimationClock.Pin(presentationTime);
+            using var animations = Broiler.Layout.Engine.AnimationTime.Pin(AnimationTimeAt(presentationTime));
             // The checkout is the document root a `/`-rooted <frame>/<iframe> src resolves against,
             // matching what the stylesheet/image handlers above already do for their own URLs — and
             // it is what WPT's own hosts serve, so a substituted `.sub` template's cross-origin
@@ -2833,6 +2834,7 @@ internal sealed partial class WptTestRunner
         }
 
         using var presentation = ImageAnimationClock.Pin(presentationTime);
+        using var animations = Broiler.Layout.Engine.AnimationTime.Pin(AnimationTimeAt(presentationTime));
         // The checkout is the document root a `/`-rooted <frame>/<iframe> src resolves against,
         // matching what the stylesheet/image handlers above already do for their own URLs — and
         // it is what WPT's own hosts serve, so a substituted `.sub` template's cross-origin frame
@@ -3052,14 +3054,15 @@ internal sealed partial class WptTestRunner
     /// (<c>/common/reftest-wait.js</c>) is stating that its result is only correct once N
     /// milliseconds of the page's timeline have passed — the reference generator honours that
     /// by waiting, so the runner has to render *as of* the same instant or the two disagree by
-    /// construction. Anything driven by that timeline reads this: today that is animated image
-    /// frame selection, through <see cref="ImageAnimationClock"/>.
+    /// construction. Anything driven by that timeline reads this: animated image frame
+    /// selection, through <see cref="ImageAnimationClock"/>, and CSS animations
+    /// (<see cref="AnimationTimeAt"/>).
     /// </para>
     /// <para>
     /// This is not a substitute for actually running the page for N milliseconds — no timers
-    /// fire and no animations are ticked. It is the one number those mechanisms need to agree
-    /// on, and it is read from the test source before scripts run, because the post-processor
-    /// strips the <c>&lt;script&gt;</c> that carries it.
+    /// fire and no script sees an animation go on. It is the one number those mechanisms need
+    /// to agree on, and it is read from the test source before scripts run, because the
+    /// post-processor strips the <c>&lt;script&gt;</c> that carries it.
     /// </para>
     /// <para>
     /// A test with no delayed screenshot renders at zero — the first frame, which is what every
@@ -3091,6 +3094,19 @@ internal sealed partial class WptTestRunner
     // a test's own `myTakeScreenshotDelayed` helper from being read as the WPT one.
     [GeneratedRegex(@"\btakeScreenshotDelayed\s*\(\s*(?<ms>[0-9]*\.?[0-9]+)\s*\)")]
     private static partial Regex ScreenshotDelayRegex();
+
+    /// <summary>
+    /// The time that CSS animations are drawn at for a screenshot at <paramref name="presentationTime"/>: one frame at
+    /// 60 Hz later, as the reference generator's Chromium has shown a first frame when it takes its picture.
+    /// </summary>
+    /// <remarks>
+    /// Without a time, <c>Broiler.Layout</c> draws an animation as it ends. That is for a page that somebody looks at, which
+    /// is not drawn again for it, and not for a comparison with a browser right after loading. The frame counts: of the 568
+    /// pages with <c>@keyframes</c> under <c>css</c> and <c>web-animations</c>, four fewer pass at the time 0, and it makes
+    /// no difference whether it is one frame or 200 ms.
+    /// </remarks>
+    private static TimeSpan AnimationTimeAt(TimeSpan presentationTime) =>
+        presentationTime + TimeSpan.FromSeconds(1.0 / 60);
 
     internal HTML.Image.BBitmap RenderHtmlFileBitmapPublic(string htmlPath, string? wptRoot)
     {
