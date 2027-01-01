@@ -505,8 +505,8 @@ above, not here.
 - **Tests:** `css-position/sticky/position-sticky-flex-item-001` … `-004`, all four at
   99.0% against their own reference (a 100×80 red band showing where the reference
   has none), against a 99% threshold.
-- **Owner:** `src/Broiler.HtmlBridge.Dom` (`DomBridge/LayoutMetrics.cs`,
-  `TryGetSharedScrollExtent`) with a `Broiler.HTML` half — see the exit gate.
+- **Owner:** `Broiler.HtmlBridge` (`src/Broiler.HtmlBridge.Dom/DomBridge/LayoutMetrics.cs`,
+  `TryGetSharedScrollExtent`) with a `Broiler.Layout` half — see the exit gate.
 - **Root cause.** The scrollable overflow region is the union of the container's
   padding box and its descendants' **border boxes**, read from the layout snapshot
   *after* the sticky pass has moved them. CSS Positioned Layout 3 §6.3 says the
@@ -523,11 +523,14 @@ above, not here.
   show. They now fail exactly as their `row` twins -002/-004 always have — the same
   bug, no longer masked by a second one.
 - **Exit gate:** all four match. The obstacle is plumbing, not the rule: the shift is
-  computed in `Broiler.Layout` (`Engine/CssBox.Sticky.cs`, main repo) but reaches the
+  computed in `Broiler.Layout` (`Engine/CssBox.Sticky.cs`) but reaches the
   bridge through `BoxGeometry`, which `HtmlContainerInt.CollectLayoutGeometry`
-  populates inside `Broiler.HTML` — so carrying the pre-sticky position across needs a
-  submodule patch, and `wpt-tests.yml` does not run `apply-pending-wpt-patches.sh`.
-  Landing it upstream and bumping the pointer is the route.
+  populates inside `Broiler.HTML`. As of 2027-01-01, `BoxGeometry.Sticky` carries the
+  pre-sticky position across, but only for a box that sticks to the window. For one in a
+  scroll container, as here, it is null, so `Broiler.Layout` has to record the position
+  there too. The tools here take that component
+  [as a package](../CLAUDE.md#checking-a-component-that-comes-as-a-package), so the change
+  arrives with a published version, not with the submodule pointer.
 
 ### An inline-block's height ignores `line-height`
 
@@ -783,12 +786,12 @@ the two defects at the end of this entry.
   `<polygon>` now renders, but they are blocked on the two defects below. Four improved against the
   Chromium golden — `transform-root-bg-001`/`-004` and `transform-background-007` from 49.1% to 60.8%,
   `perspective-svg-001` from 27.3% to 47.1%.
-- **Where it landed.** `SvgImageRaster` and the percentage support are main repo. The image backend's
-  six-line call site shipped as a patch while the push to `Broiler.HTML` was denied (403); it has
-  since landed upstream as `Broiler.HTML` **`c77f0f0`** ("image: render an SVG image through
-  Broiler.Layout's SvgRenderer") and the submodule pointer is bumped, so it reaches CI through the
-  pointer. **The two halves must stay together:** the submodule half alone regresses ~70
-  `background-size/vector` tests, which is exactly what percentages fix.
+- **Where it landed.** `SvgImageRaster` and the percentage support are in `Broiler.Layout`. The
+  image backend's six-line call site shipped as a patch while the push to `Broiler.HTML` was denied
+  (403); it has since landed upstream as `Broiler.HTML` **`c77f0f0`** ("image: render an SVG image
+  through Broiler.Layout's SvgRenderer") and the submodule pointer is bumped, so it reaches CI
+  through the pointer. **The two halves must stay together:** the `Broiler.HTML` half alone
+  regresses ~70 `background-size/vector` tests, which is exactly what percentages fix.
 - **Two smaller things the attempt exposed**, both pre-existing and both invisible while SVG images
   rendered nothing:
   - **A supersampled SVG tiles at its raster size, not its intrinsic size.** `GetSvgRasterizationScale`
@@ -833,10 +836,10 @@ the two defects at the end of this entry.
 - **Re-scoped on 2026-08-23: well specified, but a feature rather than a patch.** The three
   rules are named precisely and none is a one-liner, and they land in two places rather than
   one: the interpolation space is *parsed* in `PaintWalker.Gradients.cs` and carried on the
-  display item (`DisplayList.GradientInterpolationSpace`, main repo, already there), while the
-  ramp is *evaluated* in the image backend. Premultiplying before interpolating and taking a
-  hue arc both change the evaluator; carrying a `none` component forward changes the
-  normaliser that runs before it. Nothing here is main-repo-only, so it ships as a patch of
+  display item (`DisplayList.GradientInterpolationSpace` in `Broiler.Layout`, already there),
+  while the ramp is *evaluated* in the image backend. Premultiplying before interpolating and
+  taking a hue arc both change the evaluator; carrying a `none` component forward changes the
+  normaliser that runs before it. None of this is in the main repo, so it ships as a patch of
   real size.
 - **Exit gate:** the three tests pass, and `gradient-single-stop-none-interpolation` and the
   four `gradient-powerless-hue-*` stay passing.
@@ -1284,9 +1287,9 @@ Closed: see
 primitives going out as polygons under a rotation and `PushClip` becoming a polygon clip.
 What landed instead leaves every primitive exactly as it was: the contents draw into an
 offscreen with the mapping unchanged, and the *finished layer* is resampled through the
-matrix (`Broiler.Layout.IR.AffineLayerMap` in the main repo, the call as a submodule
-patch). Same result for one tenth of the surface area, and the arithmetic ends up on the
-side of the boundary this session can test.
+matrix (`Broiler.Layout.IR.AffineLayerMap`, at the time still in the main repo, and the
+call as a patch to `Broiler.HTML`). Same result for one tenth of the surface area, and the
+arithmetic ends up on the side of the boundary this session can test.
 
 **What is still open here is the 3D half**, which that entry already separated out:
 `perspective-split-by-zero-w` belongs with
@@ -1305,7 +1308,7 @@ express those, and does not claim to.
 - **Owner:** `Broiler.HTML` (`Source/Broiler.HTML.Orchestration/IR/PaintWalker.Stacking.cs`)
   for the call, with the box choice belonging in `Broiler.Layout` beside
   `CssTransformOrigin` — the same split the rotation fix used. Needs
-  `ComputedStyle.TransformBox` plumbed through first, which is main repo.
+  `ComputedStyle.TransformBox` plumbed through first, which is `Broiler.Layout` too.
 - **What it is.** The reference box for a CSS transform is always the border box:
   `PaintWalker.Stacking` passes `bounds` to both `ParseCssTransformMatrix` (which resolves
   percentage translations against it) and `CssTransformOrigin.Resolve`. CSS Transforms 1 §6
@@ -1500,8 +1503,8 @@ fix beside the data: one — the runner could not read a corpus path back out of
 
 ### A linked sheet is listed, and carries no rules
 
-- **Owner:** main repo, `src/Broiler.HtmlBridge.Dom` (the `CSSStyleSheet` projection in
-  `DomBridge/StyleSheets.cs`, and the computed-style path).
+- **Owner:** `Broiler.HtmlBridge`, `src/Broiler.HtmlBridge.Dom` (the `CSSStyleSheet` projection
+  in `DomBridge/StyleSheets.cs`, and the computed-style path).
 - **The collection itself is
   [fixed](wpt-rendering-gaps-fixed.md#documentstylesheets-listed-no-link-sheet-at-all)** —
   `document.styleSheets` now lists a `<link rel=stylesheet>` beside a `<style>`, in document

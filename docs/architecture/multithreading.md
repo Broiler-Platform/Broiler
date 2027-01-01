@@ -1407,8 +1407,9 @@ build and the execution of every script ahead of them.
 Three consequences, and the third is the one worth carrying forward:
 
 1. **No engine change, no submodule patch.** The whole item is one main-repo
-   type plus a two-line call site — the reverse of the situation the "keep the
-   patch small" note in `CLAUDE.md` exists to engineer, arrived at for free.
+   type plus a two-line call site — the reverse of the situation that the "keep the
+   patch small" note, in `CLAUDE.md` at the time, existed to engineer, arrived at for
+   free.
 2. **The cache-ownership branch of the cross-document question does not arise for this
    host slice.** It was a consequence of the *other* option §6 floated (making the bridge
    take the process-shared cache); a per-context cache handed to a per-document worker has
