@@ -34,7 +34,7 @@ public sealed class DocumentStyleContextTests
         var el = NewElement();
         var props = new Dictionary<string, string> { ["color"] = "red" };
 
-        ctx.SetComputedProps(el, props);
+        ctx.SetComputedProps(el, props, new CssStyleEngine(), ctx.ComputedPropsGeneration);
 
         Assert.True(ctx.TryGetComputedProps(el, out var got));
         Assert.Same(props, got);
@@ -45,7 +45,7 @@ public sealed class DocumentStyleContextTests
     {
         var ctx = new DocumentStyleContext();
         var el = NewElement();
-        ctx.SetComputedProps(el, new Dictionary<string, string>());
+        ctx.SetComputedProps(el, [], new CssStyleEngine(), ctx.ComputedPropsGeneration);
 
         ctx.InvalidateComputedStyle();
 
