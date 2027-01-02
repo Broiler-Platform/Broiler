@@ -3,10 +3,24 @@
 What compiling a document's classic scripts on a thread budget, ahead of the
 ordered loop that evaluates them, is worth.
 
-Reproduce with:
+> **What this measured is no longer in the code.** `ScriptCompileAhead` was removed as
+> unused, and its tests, which took these figures, went with it
+> ([how that came about](../../../docs/architecture/multithreading.md#8-item-16s-blocker-did-not-exist-the-store-is-the-contexts-own-cache)).
+> The figures stay as the record of what the item was worth when it was built.
+>
+> The tests still run at `ac913fd43` (2026-09-04, just before "Mono-repo prepare"), the
+> last commit of this repository that has both. Two runs there on 2027-01-01, on another
+> four-core machine, gave smaller factors for the compile-heavy document: 1.14× and 1.19×
+> for the whole capture, 1.16× and 1.23× for the compile stage at budget 4. The modestly
+> scripted page came out as before, at 1.18× and 1.24×.
+
+Reproduce at that commit with the following. `NuGetAudit` has to be off, because a package
+used there has had a security advisory since, which stops the build:
 
 ```sh
+git checkout ac913fd43 && git submodule update --init --recursive
 dotnet test src/Broiler.Cli.Tests/Broiler.Cli.Tests.csproj -c Release \
+  -p:NuGetAudit=false \
   --filter "FullyQualifiedName~ScriptCompileAheadOverlap" \
   --logger "console;verbosity=detailed"
 ```
