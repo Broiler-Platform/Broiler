@@ -2,9 +2,9 @@
 
 What `dotnet test` reports across the main repo's xUnit projects, why the failures
 are there, and what it takes to run the suites at all. Measured on 1 January 2027 at
-`main` 3842604, on Linux with 4 cores, 16 GB and the .NET SDK 10.0.405, submodules at
-the pinned pointers. The two big suites ran twice and failed on the same tests both
-times.
+`main` 3842604, and `src/Broiler.Wpt.Tests` again on 2 January at 3da02ef, on Linux with
+4 cores, 16 GB and the .NET SDK 10.0.405, submodules at the pinned pointers. The two big
+suites ran twice and failed on the same tests both times.
 
 Keep it current when a project's result changes — the point of the file is that
 "is this failure mine?" is answerable without a bisect.
@@ -27,7 +27,7 @@ Seven xUnit projects are owned by this repository:
 
 | Project | Tests | Result |
 | --- | --- | --- |
-| `src/Broiler.Wpt.Tests` | 1 200 | **61 failing** |
+| `src/Broiler.Wpt.Tests` | 1 200 | **42 failing** |
 | `src/Broiler.Cli.Tests` | 4 205 | **25 failing** (24 distinct tests) |
 | `src/Broiler.App.Tests` | 11 | green |
 | `src/Broiler.DevConsole.Tests` | 33 | green |
@@ -54,8 +54,9 @@ work rather than a changelog of it.
 of it to a change.** The pixel comparisons depend on the fonts, and five tests race an
 answer from `example.com`. For comparison, two runs of 29 December 2026: 69 failures in
 the WPT suite, on Windows
-([#1873](https://github.com/Broiler-Platform/Broiler/pull/1873)), and 20 in the CLI suite
-([#1872](https://github.com/Broiler-Platform/Broiler/pull/1872)).
+([#1873](https://github.com/Broiler-Platform/Broiler/pull/1873)) and before 19 of its
+tests were corrected ([#1879](https://github.com/Broiler-Platform/Broiler/pull/1879)),
+and 20 in the CLI suite ([#1872](https://github.com/Broiler-Platform/Broiler/pull/1872)).
 
 ## These failures are not new
 
@@ -73,12 +74,10 @@ real gap.
 did both: editing the assertion alone would have made it pass while the capture still
 showed every frame unscrolled.
 
-## `src/Broiler.Wpt.Tests` — 61
+## `src/Broiler.Wpt.Tests` — 42
 
 | Kind | Count | What it means |
 | --- | --- | --- |
-| No layout view in the test | 15 | Not a defect in Broiler. A bridge takes its layout view from its session options, and `new DomBridge()` without them answers every geometry query empty. `WptTestRunnerTests` and `AnimationInnerHtmlStyleTests` still do that in 43 places. With `HeadlessLayoutViewRegistration.SessionOptions` in all of them, these 15 pass and no other test breaks. |
-| The same, and an outdated expectation | 4 | `Wpt_CssomView_ElementFromPoint_Keeps_Inline_Svg_Roots_In_Normal_Flow`, `…_Uses_Image_Map_Areas_Before_Associated_Images`, `…_Uses_Svg_Groups_Images_ForeignObject_And_Translate` and `Wpt_CssomView_ScrollIntoView_Maps_WritingMode_Block_And_Inline_Axes`. Their twins in `Broiler.Cli.Tests` were corrected to Chromium's answers in [#1871](https://github.com/Broiler-Platform/Broiler/pull/1871) and pass. With the options and the twin's expectation, the last three pass here too. The first asks at a point that only fits the old layout. |
 | Pixel comparison below 99% | 24 | The render differs from the checked-in reference, by 1.1% to 25% of the pixels. Five of them show the red that marks a failed test: both `Wpt_Selectors4_Lang*`, both `Wpt_Harness_*` and `Wpt_CssomView_OffsetTopLeft_BorderBoxPaddingEdge_MatchReference`. `Wpt_AlignContentBlock004`, `006`, `008` and `010` differ in the same number of pixels, so they probably have one cause. |
 | Fails in `Broiler.Cli.Tests` too | 4 | Hit testing of table cells in `rtl` and vertical writing modes, `scrollIntoView` into an assigned slot, `scrollParent()` across shadow roots, and interrupting a smooth scroll. A fix on the bridge side closes two failures at once. Only the smooth scroll needs a new expectation here as well: the test wants the end of the animation in the call itself, and Chromium has not moved by then. |
 | Other scripted or geometry assertion | 14 | Anchor positioning (6), frames and the visual viewport (4), animations collected from a `<style>` element (2), rendered fieldset legends (2). |
