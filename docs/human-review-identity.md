@@ -34,6 +34,24 @@ The workflow publishes that status on the verified PR head commit. A push
 workflow reports commits after the push, so the PR requirement is how to prevent
 direct pushes from bypassing the merge gate.
 
+GitHub blocks the `pull_request_target` event in public repositories by default.
+Without an exception the check never starts for a pull request: the run ends as a
+startup failure, and the pull request shows no status. Add an exception under
+**Settings → Actions → Policies**, in the organization for all repositories or in
+a single one:
+
+- Set the enforcement status to **Active**.
+- Target only the workflow `.github/workflows/reviewer-identity.yml`. A policy
+  without a target applies to every workflow, and this one would stop CI for pull
+  requests.
+- Under **Restrict events**, allow `push`, `pull_request_target` and
+  `workflow_dispatch`. Events that are missing here are blocked.
+
+The check then starts with the next push to the pull request or an edit of its
+description. Allowing the event is safe here, because the check never runs code
+from the pull request. See GitHub's guide to
+[controlling workflow execution](https://docs.github.com/en/actions/how-tos/administer/control-workflow-execution).
+
 Use the **Human Review identity** workflow's manual dispatch with a pull request
 number to recheck an open PR after rollout. Broiler.VM also dispatches a recheck
 after its review generator pushes a follow-up commit.
